@@ -1,0 +1,78 @@
+import { useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { ArrowLeft, Lock } from 'lucide-react'
+import { getDoor } from '../lib/doors'
+import { daysUntilDoor, isDoorUnlocked } from '../lib/time'
+import { useApp } from '../context/AppContext'
+import { useMusic } from '../context/MusicContext'
+import Day1VideoScratch from './doors/Day1VideoScratch'
+import Day2Vlog from './doors/Day2Vlog'
+import Day3Quiz from './doors/Day3Quiz'
+import { ComingSoonPage, MemoryPage, TicketPage } from './doors/TemplatePages'
+
+// Seiten nach Typ (aus doors.json)
+const BY_TYPE = {
+  'video-scratch': Day1VideoScratch,
+  vlog: Day2Vlog,
+  quiz: Day3Quiz,
+  ticket: TicketPage,
+  memory: MemoryPage,
+  comingsoon: ComingSoonPage,
+}
+
+// Optional: eigene Seite für einen bestimmten Tag (z. B. 24: MyFinalePage)
+const BY_DAY = {}
+
+export default function DoorPage() {
+  const { day } = useParams()
+  const navigate = useNavigate()
+  const door = getDoor(day)
+  const app = useApp()
+  const music = useMusic()
+  const unlocked = door && isDoorUnlocked(door.day)
+
+  useEffect(() => {
+    if (door && unlocked) app.markOpened(door.day)
+    window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [door?.day, unlocked])
+
+  // Beim Verlassen: Musik weiterlaufen lassen, falls sie für ein Video pausiert wurde
+  useEffect(() => () => music.resumeFromMedia(), [music.resumeFromMedia])
+
+  if (!door) {
+    return <LockedNotice title="Dieses Türchen gibt es nicht" text="Zurück zum Nordpol – dort warten 24 Türchen auf dich." onBack={() => navigate('/')} />
+  }
+
+  if (!unlocked) {
+    const n = daysUntilDoor(door.day)
+    return (
+      <LockedNotice
+        title={`Türchen ${door.day} ist noch zu`}
+        text={`Geduld! Noch ${n} ${n === 1 ? 'Tag' : 'Tage'} – dann darfst du hier rein.`}
+        onBack={() => navigate('/')}
+      />
+    )
+  }
+
+  const Page = BY_DAY[door.day] || BY_TYPE[door.type] || ComingSoonPage
+  return <Page door={door} />
+}
+
+function LockedNotice({ title, text, onBack }) {
+  return (
+    <div className="door-page fixed inset-0 z-50 flex items-center justify-center px-6 text-white">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-strong w-full max-w-sm rounded-[28px] p-7 text-center">
+        <motion.div animate={{ rotate: [0, -10, 10, -6, 6, 0] }} transition={{ duration: 0.7, delay: 0.3 }} className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white/10">
+          <Lock className="h-8 w-8 text-gold-300" />
+        </motion.div>
+        <h1 className="mt-4 font-display text-2xl font-bold">{title}</h1>
+        <p className="mt-2 text-[15px] text-white/75">{text}</p>
+        <button type="button" onClick={onBack} className="btn-gold mt-6 w-full">
+          <ArrowLeft className="h-4 w-4" /> Zurück zum Nordpol
+        </button>
+      </motion.div>
+    </div>
+  )
+}
