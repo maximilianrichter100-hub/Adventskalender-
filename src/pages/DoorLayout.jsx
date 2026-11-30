@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { ArrowLeft, MapPin } from 'lucide-react'
 import { LOCATIONS } from '../lib/doors'
 import MusicPill from '../components/ui/MusicPill'
@@ -26,7 +27,7 @@ export default function DoorLayout({ door, children, wide = false }) {
       <div className="mx-auto max-w-2xl px-3 pt-2 flex justify-end">
         <MusicPill paper />
       </div>
-      <main className={`mx-auto ${wide ? 'max-w-2xl' : 'max-w-lg'} px-4 pb-[calc(env(safe-area-inset-bottom)+40px)] pt-3`}>{children}</main>
+      <motion.main initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className={`mx-auto ${wide ? 'max-w-2xl' : 'max-w-lg'} px-4 pb-[calc(env(safe-area-inset-bottom)+40px)] pt-3`}>{children}</motion.main>
     </div>
   )
 }
