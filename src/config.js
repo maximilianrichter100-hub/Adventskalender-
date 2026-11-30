@@ -2,6 +2,8 @@
 
 export const config = {
   recipientName: 'Angelina',
+  senderName: 'Maximilian',
+  address: '700 Hunt Lane',
 
   // Countdown-Ziel: dein Flug in die USA (lokale Uhrzeit auf ihrem Handy)
   reunionDate: '2026-12-25T12:00:00',

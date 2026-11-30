@@ -10,7 +10,7 @@ import Snow from './Snow'
 import Santa from './Santa'
 import FrontDoors from './FrontDoors'
 import { SLOTS, VIEW_H, VIEW_W, WORLDS } from './slots'
-import IntroOverlay from '../ui/IntroOverlay'
+import LetterIntro from '../ui/LetterIntro'
 import MusicPill from '../ui/MusicPill'
 import { THEMES, useApp } from '../../context/AppContext'
 import { useMusic } from '../../context/MusicContext'
@@ -133,11 +133,6 @@ export default function WorldLayer({ active }) {
     }
   }
 
-  const start = () => {
-    music.play() // direkt im Klick → iOS-konform
-    app.setIntroDone(true)
-  }
-
   const cd = getCountdown(now)
   const themeName = THEMES.find((t) => t.id === app.theme)?.name
   const sceneW = VIEW_W * size.scale
@@ -208,7 +203,7 @@ export default function WorldLayer({ active }) {
       </div>
       {app.introDone && active && <Santa onTap={() => app.showToast('Ho ho ho! 🎅 Santa hat schon was für dich im Sack …')} />}
 
-      <AnimatePresence>{active && !app.introDone && <IntroOverlay openedCount={app.opened.length} onStart={start} />}</AnimatePresence>
+      <AnimatePresence>{active && !app.introDone && <LetterIntro onAccept={() => music.play()} onDone={() => app.setIntroDone(true)} />}</AnimatePresence>
 
       <AnimatePresence>
         {active && app.introDone && (
