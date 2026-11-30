@@ -8,8 +8,7 @@ export function getDoor(day) {
 
 export const LOCATIONS = {
   home: { id: 'home', name: 'Angelinas Haus', short: 'Haus', badge: 'Angelinas Haus' },
-  rockefeller: { id: 'rockefeller', name: 'Rockefeller', short: 'Rockefeller', badge: 'Rockefeller Center' },
-  newyork: { id: 'newyork', name: 'New York', short: 'New York', badge: 'Little New York' },
+  newyork: { id: 'newyork', name: 'New York', short: 'New York', badge: 'New York' },
 }
 
-export const LOCATION_ORDER = ['home', 'rockefeller', 'newyork']
+export const LOCATION_ORDER = ['home', 'newyork']

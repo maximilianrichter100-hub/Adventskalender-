@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+const GLITTER = ['#ffd36b', '#ff8fbf', '#ffffff']
+
 /** Fallender Schnee als Retina-Canvas über der ganzen Welt */
 export default function Snow({ active = true, color = '#ffffff' }) {
   const ref = useRef(null)
@@ -36,6 +38,7 @@ export default function Snow({ active = true, color = '#ffffff' }) {
         a: 0.55 + Math.random() * 0.45,
         star: r > 3,
         rot: Math.random() * Math.PI,
+        glit: Math.random() < 0.14 ? GLITTER[Math.floor(Math.random() * GLITTER.length)] : null,
       }
     }
     const draw = (now) => {
@@ -51,7 +54,25 @@ export default function Snow({ active = true, color = '#ffffff' }) {
         const x = f.x + Math.sin(f.phase) * f.sway
         if (f.y > h + 10) Object.assign(f, makeFlake(false))
         ctx.globalAlpha = f.a
-        if (f.star) {
+        if (f.glit) {
+          // funkelnder Glitzer-Flake
+          const tw = 0.5 + 0.5 * Math.sin(f.phase * 4)
+          ctx.save()
+          ctx.translate(x, f.y)
+          ctx.rotate(f.rot)
+          ctx.globalAlpha = 0.35 + tw * 0.65
+          ctx.fillStyle = f.glit
+          const s = 1.6 + f.r * (0.8 + tw * 0.7)
+          ctx.beginPath()
+          ctx.moveTo(0, -s * 1.6)
+          ctx.quadraticCurveTo(0, 0, s * 1.6, 0)
+          ctx.quadraticCurveTo(0, 0, 0, s * 1.6)
+          ctx.quadraticCurveTo(0, 0, -s * 1.6, 0)
+          ctx.quadraticCurveTo(0, 0, 0, -s * 1.6)
+          ctx.fill()
+          ctx.restore()
+          ctx.fillStyle = color
+        } else if (f.star) {
           ctx.save()
           ctx.translate(x, f.y)
           ctx.rotate(f.rot)

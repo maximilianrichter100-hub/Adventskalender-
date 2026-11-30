@@ -143,18 +143,19 @@ p {
    Gezeichnete Winterwelt (Rosa · Creme · Tinte)
    ========================================================= */
 .world-root {
-  --sky: #f5d3dc;
-  --sky-light: #a9c9ec;
+  --sky: #f8bfd3;
+  --sky-light: #b7d2f2;
   --ink: #2d4fa8;
-  --paper: #fdf7ea;
-  --glass: #eaf2fd;
-  --accent: #e4577a;
-  --gold: #f6c453;
-  --mint: #8fd3b4;
-  --tree: #cfe8d8;
-  --ground: #ffffff;
-  --road: #5b6f99;
-  --skyline: #ecc3ce;
+  --paper: #fff6f8;
+  --glass: #fde8f0;
+  --accent: #ec4f8c;
+  --pink: #f78db3;
+  --gold: #f7c95c;
+  --mint: #9fdcc2;
+  --tree: #cdeedb;
+  --ground: #fff8fb;
+  --road: #9a7aa8;
+  --skyline: #f4a6c3;
   --star: #ffffff;
   font-family: 'Nunito', system-ui, sans-serif;
   color: var(--ink);
@@ -279,7 +280,7 @@ p {
 @keyframes star-pulse { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.12) rotate(8deg); } }
 @keyframes steam { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 25% { opacity: 0.8; } 100% { opacity: 0; transform: translate(-6px, -40px) scale(1.8); } }
 @keyframes steam-line { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
-@keyframes taxi { from { transform: translate(-100px, 702px); } to { transform: translate(490px, 702px); } }
+@keyframes taxi { from { transform: translate(-100px, 678px); } to { transform: translate(490px, 678px); } }
 @keyframes nyc-plane { 0% { transform: translate(-30px, 260px); } 100% { transform: translate(560px, 150px); } }
 
 /* ---------- Türchen ---------- */
@@ -360,3 +361,26 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .taxi, .nyc-plane, .santa, .bulb, .star, .smoke, .flag, .door-ring { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- Mehr Glitzer & Leben ---------- */
+.world-root.theme-nacht { --pink: #f39bbd; }
+.world-root.theme-gold { --pink: #f2a28a; }
+.roof-pink { fill: var(--pink); }
+.roof-pink-line { fill: none; stroke: var(--pink); stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+.scallop { fill: var(--pink); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.flowerbox { fill: var(--pink); stroke: var(--ink); stroke-width: 1.8; }
+.flower-alt { fill: #fff; stroke: var(--ink); stroke-width: 1.4; }
+.wreath-heart { fill: none; stroke: #3f8a5e; stroke-width: 7; stroke-linejoin: round; }
+.glint { opacity: 0; animation: glint 3.2s ease-in-out infinite; }
+.glint-gold { fill: var(--gold); stroke: #fff; stroke-width: 0.8; }
+.glint-white { fill: #fff; }
+.shooting-star { opacity: 0; animation: shooting 9s ease-out infinite; }
+.shooting-tail { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 60; }
+.shooting-head { fill: #fff; }
+.float-heart { fill: var(--accent); stroke: var(--ink); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; animation: float-heart 6.4s ease-out infinite; }
+.door-available .shutter:not(.single) { background-color: #fff2c6; }
+.door-available .shutter:not(.single)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.9) 45%, transparent 60%); background-size: 250% 100%; animation: shimmer 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes glint { 0%, 70%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 80% { opacity: 1; transform: scale(1.2) rotate(45deg); } 90% { opacity: 0.6; transform: scale(0.8) rotate(90deg); } }
+@keyframes shooting { 0%, 82% { opacity: 0; transform: translate(0, 0); } 84% { opacity: 1; } 100% { opacity: 0; transform: translate(-180px, 70px); } }
+@keyframes float-heart { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-18px, -90px) scale(1.3) rotate(-15deg); } }
+@keyframes shimmer { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }

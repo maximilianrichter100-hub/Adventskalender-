@@ -2,8 +2,8 @@
 
 Ein gezeichneter Adventskalender als Web-App (DE ✈ USA) – Vite + React, läuft auf GitHub Pages und als App auf dem iPhone-Homescreen.
 
-Drei Welten zum Durchwischen: **Angelinas Haus**, **Rockefeller Center** und **Little New York** – mit Schnee, Santa, Lichterketten und Fenstern, die aufklappen.
-Welche Tür in welcher Welt liegt, steht in `src/data/doors.json` (`locationId`: `home`, `rockefeller`, `newyork` + `slot` 0–7). Die Positionen der Slots stehen in `src/components/world/slots.js`.
+Zwei Welten zum Durchwischen: **Angelinas Haus** und **New York** (mit Rockefeller-Baum und Eisbahn) – mit Schnee, Santa, Lichterketten und Fenstern, die aufklappen.
+Welche Tür in welcher Welt liegt, steht in `src/data/doors.json` (`locationId`: `home` oder `newyork` + `slot` 0–11). Die Positionen der Slots stehen in `src/components/world/slots.js`.
 
 ## Lokal testen
 

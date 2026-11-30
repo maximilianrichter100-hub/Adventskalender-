@@ -1,5 +1,14 @@
 import { config } from '../../../config'
-import { Ground, Pine, Smoke, SnowCap, Stars, StringLights, WindowFrame } from './shared'
+import { Glitter, Ground, Hearts, Pine, ShootingStar, Smoke, SnowCap, Stars, StringLights, WindowFrame } from './shared'
+
+const FlowerBox = ({ x, y, w }) => (
+  <g>
+    <rect x={x} y={y} width={w} height="9" rx="2" className="flowerbox" />
+    {Array.from({ length: Math.floor(w / 11) }, (_, i) => (
+      <circle key={i} cx={x + 6 + i * 11} cy={y - 2} r="4" className={i % 2 ? 'flower' : 'flower-alt'} />
+    ))}
+  </g>
+)
 
 // Welt 1: Angelinas Haus – im Stil des gezeichneten Adventshauses
 export default function HomeScene({ flapsOpen }) {
@@ -7,6 +16,9 @@ export default function HomeScene({ flapsOpen }) {
     <svg viewBox="0 0 400 760" className="scene-svg" aria-hidden="true">
       <rect x="-20" y="-20" width="440" height="800" className="sky" />
       <Stars items={[[40, 60], [96, 120, 2], [330, 50], [370, 140, 2], [28, 260, 2], [368, 300, 2.5], [150, 40, 2]]} />
+      <g transform="translate(330 70)">
+        <ShootingStar />
+      </g>
       {/* Mond */}
       <path d="M70 70 a26 26 0 1 0 30 34 a20 20 0 1 1 -30 -34 Z" className="moon" />
 
@@ -19,25 +31,31 @@ export default function HomeScene({ flapsOpen }) {
       <g className={`flap flap-left ${flapsOpen ? 'is-open' : ''}`}>
         <path d="M70 304 L30 330 L26 655 L70 646 Z" className="paper" />
         <path d="M60 318 L38 334 L35 636 L60 630 Z" className="ink thin" />
+        <path d="M48 420 c-6 -6 -12 0 0 10 c12 -10 6 -16 0 -10" className="heart" />
       </g>
       <g className={`flap flap-right ${flapsOpen ? 'is-open' : ''}`}>
         <path d="M330 304 L370 330 L374 655 L330 646 Z" className="paper" />
         <path d="M340 318 L362 334 L365 636 L340 630 Z" className="ink thin" />
+        <path d="M352 420 c-6 -6 -12 0 0 10 c12 -10 6 -16 0 -10" className="heart" />
       </g>
 
-      {/* Schornstein */}
-      <rect x="268" y="168" width="30" height="62" className="paper" />
+      {/* Schornstein mit Rauch & Herzchen */}
+      <rect x="268" y="168" width="30" height="62" className="paper roof-pink" />
       <SnowCap x={264} y={170} w={38} />
       <Smoke x={283} y={158} />
+      <Hearts x={283} y={150} />
 
       {/* Hauskörper + Giebel */}
       <path d="M70 302 L330 302 L331 648 L69 648 Z" className="paper" />
       <path d="M52 308 L200 126 L348 308 Z" className="paper" />
       <path d="M78 296 L200 146 L322 296 Z" className="ink thin" />
+      {/* rosa Zierkante unter dem Giebel */}
+      <path d={`M70 308 ${Array.from({ length: 13 }, (_, i) => `q10 12 20 0`).join(' ')}`} className="scallop" />
       {/* Schnee auf dem Dach */}
+      <path d="M50 309 L200 124 L350 309" className="roof-pink-line" />
       <path d="M50 309 L200 124 L350 309" className="roof-snow" />
       <path d="M50 309 L200 124 L350 309" className="ink" />
-      <StringLights points={[[58, 318], [200, 140], [342, 318]]} count={11} r={3.6} />
+      <StringLights points={[[58, 318], [200, 140], [342, 318]]} count={12} r={3.6} />
 
       {/* Schleife oben */}
       <g className="bow">
@@ -47,7 +65,7 @@ export default function HomeScene({ flapsOpen }) {
       </g>
 
       {/* Name im Giebel */}
-      <text x="200" y="284" textAnchor="middle" className="name-text">
+      <text x="200" y="286" textAnchor="middle" className="name-text">
         {config.recipientName}
       </text>
 
@@ -60,56 +78,27 @@ export default function HomeScene({ flapsOpen }) {
       </g>
 
       {/* Fensterrahmen */}
-      <WindowFrame world="home" i={0} />
-      <WindowFrame
-        world="home"
-        i={1}
-        deco={
-          <g>
-            <path d="M135 308 c-10 -12 -22 -4 -12 4 c-8 -10 2 -20 12 -10 c10 -10 20 0 12 10 c10 -8 -2 -16 -12 -4" className="ink thin" />
-            <circle cx="135" cy="306" r="3" className="bulb" style={{ fill: 'var(--accent)' }} />
-          </g>
-        }
-      />
-      <WindowFrame
-        world="home"
-        i={2}
-        deco={
-          <g>
-            <path d="M218 312 h94 v-6 h-94 Z" className="paper" />
-            <ellipse cx="265" cy="311" rx="14" ry="6" className="paper" />
-          </g>
-        }
-      />
-      <WindowFrame world="home" i={3} />
-      <WindowFrame world="home" i={4} />
-      <WindowFrame
-        world="home"
-        i={5}
-        deco={
-          <g>
-            <path d="M106 628 v-10 h12 v10 M150 628 v-10 h12 v10" className="ink thin" />
-            <circle cx="112" cy="612" r="5" className="flower" />
-            <circle cx="156" cy="612" r="5" className="flower" />
-          </g>
-        }
-      />
-      <WindowFrame world="home" i={6} />
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+        <WindowFrame key={i} world="home" i={i} />
+      ))}
+      <FlowerBox x={80} y={406} w={68} />
+      <FlowerBox x={252} y={406} w={68} />
+      <FlowerBox x={166} y={514} w={68} />
+      <path d="M200 320 c-8 -10 -18 -2 -8 2 M200 320 c8 -10 18 -2 8 2" className="ink thin" style={{ stroke: 'var(--accent)' }} />
 
       {/* Haustür-Bogen, Kranz, Laternen */}
       <path d="M170 648 V560 a30 30 0 0 1 60 0 V648" className="paper" />
-      <circle cx="200" cy="527" r="12" className="wreath" />
-      <circle cx="200" cy="527" r="5" className="sky" />
-      <path d="M196 538 l-4 8 M204 538 l4 8" className="ink thin" style={{ stroke: 'var(--accent)' }} />
+      <path d="M200 538 c-14 -12 -26 0 0 18 c26 -18 14 -30 0 -18" className="wreath-heart" />
       <g className="lantern-glow">
-        <circle cx="160" cy="560" r="9" />
-        <circle cx="240" cy="560" r="9" />
+        <circle cx="160" cy="566" r="10" />
+        <circle cx="240" cy="566" r="10" />
       </g>
-      <rect x="155" y="552" width="10" height="14" rx="2" className="paper" />
-      <rect x="235" y="552" width="10" height="14" rx="2" className="paper" />
+      <rect x="155" y="558" width="10" height="14" rx="2" className="paper" />
+      <rect x="235" y="558" width="10" height="14" rx="2" className="paper" />
 
       <Ground y={648} bumps={[[-10, 10], [70, 6], [150, 4], [230, 6], [310, 10]]} />
       <path d="M160 648 h80 l6 10 h-92 Z" className="paper" />
+      <path d="M186 660 q-10 30 -26 60 M214 660 q10 30 30 60" className="ink thin faint" />
 
       {/* Schneemann */}
       <g className="snowman">
@@ -120,13 +109,17 @@ export default function HomeScene({ flapsOpen }) {
         <circle cx="361" cy="657" r="1.6" className="dot" />
         <path d="M356 661 l9 2 l-9 2 Z" style={{ fill: '#f08a3c' }} />
         <path d="M346 648 h20 v-12 h-20 Z M342 648 h28" className="hat" />
+        <path d="M336 680 l-14 -12 M376 680 l12 -14" className="ink thin" />
       </g>
-      {/* Geschenke vor der Tür */}
-      <g>
-        <rect x="26" y="676" width="34" height="28" className="gift-a" />
-        <path d="M43 676 v28 M26 688 h34" className="ink thin" style={{ stroke: 'var(--paper)', strokeWidth: 4 }} />
-        <rect x="62" y="690" width="24" height="16" className="gift-b" />
-      </g>
+
+      <Glitter
+        items={[
+          [120, 230, 7], [282, 232, 6, 'white'], [200, 300, 5], [62, 330, 6, 'white'], [338, 330, 6],
+          [150, 140, 5, 'white'], [250, 112, 6], [96, 470, 5, 'white'], [306, 474, 5, 'white'],
+          [24, 640, 6], [380, 640, 6, 'white'], [210, 700, 6], [110, 690, 5, 'white'], [300, 610, 5],
+          [60, 190, 5], [350, 210, 7, 'white'],
+        ]}
+      />
     </svg>
   )
 }

@@ -2,9 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Building2, House, Palette, Search, TreePine } from 'lucide-react'
+import { Building2, House, Palette, Search } from 'lucide-react'
 import HomeScene from './scenes/HomeScene'
-import RockefellerScene from './scenes/RockefellerScene'
 import NewYorkScene from './scenes/NewYorkScene'
 import Door from './Door'
 import Snow from './Snow'
@@ -19,8 +18,8 @@ import { useNow } from '../../lib/useNow'
 import { daysUntilDoor, formatToday, getCountdown, getDecemberDay, isDoorUnlocked, isPreview } from '../../lib/time'
 import { load, save } from '../../lib/storage'
 
-const SCENES = { home: HomeScene, rockefeller: RockefellerScene, newyork: NewYorkScene }
-const DOCK_ICONS = { home: House, rockefeller: TreePine, newyork: Building2 }
+const SCENES = { home: HomeScene, newyork: NewYorkScene }
+const DOCK_ICONS = { home: House, newyork: Building2 }
 const HUD_TOP = 112
 
 export default function WorldLayer({ active }) {
@@ -240,7 +239,7 @@ export default function WorldLayer({ active }) {
 
             {/* Dock */}
             <div className="pointer-events-auto absolute inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
-              <div className="paper-card mx-auto grid max-w-md grid-cols-3 gap-1 p-1.5">
+              <div className="paper-card mx-auto grid max-w-md grid-cols-2 gap-1 p-1.5">
                 {WORLDS.map((w, i) => {
                   const Icon = DOCK_ICONS[w.id]
                   const sel = world === i
@@ -251,7 +250,7 @@ export default function WorldLayer({ active }) {
                         <Icon className="w-5 h-5" strokeWidth={2.2} />
                         {openCount > 0 && <span className="dock-badge">{openCount}</span>}
                       </span>
-                      <span className="text-[11px] font-bold truncate max-w-full px-1">{w.title.replace('Center', '').replace('Little ', '')}</span>
+                      <span className="text-[11px] font-bold truncate max-w-full px-1">{w.title}</span>
                     </button>
                   )
                 })}

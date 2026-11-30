@@ -124,3 +124,60 @@ export function Ground({ y = 640, bumps = [] }) {
     </g>
   )
 }
+
+/** Glitzer-Funkeln (4-zackige Sterne, die aufblitzen) */
+export function Glitter({ items }) {
+  return items.map(([x, y, r = 5, c = 'gold'], i) => (
+    <path
+      key={i}
+      className={`glint glint-${c}`}
+      style={{ animationDelay: `${((i * 0.71) % 4).toFixed(2)}s`, transformOrigin: `${x}px ${y}px` }}
+      d={`M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z`}
+    />
+  ))
+}
+
+/** Sternschnuppe */
+export function ShootingStar({ delay = '0s' }) {
+  return (
+    <g className="shooting-star" style={{ animationDelay: delay }}>
+      <path d="M0 0 L-60 -22" className="shooting-tail" />
+      <circle cx="0" cy="0" r="3" className="shooting-head" />
+    </g>
+  )
+}
+
+/** Aufsteigende Herzchen */
+export function Hearts({ x, y, count = 4 }) {
+  return Array.from({ length: count }, (_, i) => (
+    <path
+      key={i}
+      className="float-heart"
+      style={{ animationDelay: `${i * 1.6}s` }}
+      d={`M${x} ${y + 4} c-7 -6 -7 -12 -2 -12 c2 0 2 2 2 3 c0 -1 0 -3 2 -3 c5 0 5 6 -2 12 Z`}
+    />
+  ))
+}
+
+/** Lichter-Girlande, die zwischen zwei Punkten durchhängt */
+export function Swag({ from, to, sag = 26, count = 12 }) {
+  const [x1, y1] = from
+  const [x2, y2] = to
+  const mx = (x1 + x2) / 2
+  const my = (y1 + y2) / 2 + sag
+  const pts = []
+  for (let k = 0; k <= count; k++) {
+    const t = k / count
+    const x = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * mx + t * t * x2
+    const y = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * my + t * t * y2
+    pts.push([x, y])
+  }
+  return (
+    <g>
+      <path d={`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`} className="ink thin" />
+      {pts.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y + 3} r="3.4" className="bulb" style={{ fill: LIGHT_COLORS[i % 4], animationDelay: `${(i % 6) * 0.29}s` }} />
+      ))}
+    </g>
+  )
+}
