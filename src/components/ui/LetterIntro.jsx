@@ -1,109 +1,161 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Gift } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronsRight, Heart } from 'lucide-react'
 import { config } from '../../config'
-import { useNow } from '../../lib/useNow'
-import { getCountdown } from '../../lib/time'
+import { SCENES } from './StoryScenes'
+
+const PAGE_MS = 4200
 
 /**
- * Einstieg wie ein Brief: elegante Karte, „Geschenk annehmen“ → Brief öffnet sich,
- * die Karte kommt heraus, man fliegt hinein in die Winterwelt.
+ * Einstieg: versiegelter Brief → erste Berührung startet die Musik → Brief öffnet sich →
+ * kleines Pixi-Buch mit unserer Geschichte → „A little love – just for you.“ → hinein in die Winterwelt.
  */
 export default function LetterIntro({ onAccept, onDone }) {
-  const [phase, setPhase] = useState('idle') // idle → opening → card → zoom
-  const now = useNow(30000)
-  const cd = getCountdown(now)
+  const [phase, setPhase] = useState('sealed') // sealed → opening → story → final → zoom
+  const [page, setPage] = useState(0)
+  const timer = useRef(null)
+  const started = useRef(false)
 
-  const accept = () => {
-    if (phase !== 'idle') return
-    onAccept() // Musik direkt im Klick starten (iOS)
-    setPhase('opening')
-    setTimeout(() => setPhase('card'), 750)
-    setTimeout(() => setPhase('zoom'), 1700)
-    setTimeout(onDone, 2650)
-  }
-  const skip = () => {
+  const startMusic = () => {
+    if (started.current) return
+    started.current = true
     onAccept()
-    onDone()
   }
 
-  const textHidden = phase !== 'idle'
+  // Musik schon bei der allerersten Berührung irgendwo starten
+  useEffect(() => {
+    const first = () => startMusic()
+    window.addEventListener('pointerdown', first, { once: true })
+    window.addEventListener('touchstart', first, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', first)
+      window.removeEventListener('touchstart', first)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const next = () => {
+    if (page < SCENES.length - 1) setPage((p) => p + 1)
+    else setPhase('final')
+  }
+
+  // Seiten blättern automatisch weiter
+  useEffect(() => {
+    clearTimeout(timer.current)
+    if (phase !== 'story') return
+    timer.current = setTimeout(next, PAGE_MS)
+    return () => clearTimeout(timer.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, page])
+
+  const open = () => {
+    startMusic()
+    if (phase !== 'sealed') return
+    setPhase('opening')
+    setTimeout(() => setPhase('story'), 1500)
+  }
+  const finish = (e) => {
+    e?.stopPropagation()
+    startMusic()
+    setPhase('zoom')
+    setTimeout(onDone, 1100)
+  }
+
+  const bookOpen = phase === 'story' || phase === 'final' || phase === 'zoom'
 
   return (
     <motion.div
-      className="letter-intro absolute inset-0 z-40 flex flex-col items-center justify-center overflow-hidden px-7 pt-[calc(env(safe-area-inset-top)+var(--banner-h)+12px)] pb-[calc(env(safe-area-inset-bottom)+16px)]"
+      className="letter-intro absolute inset-0 z-40 flex flex-col items-center justify-center overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: phase === 'zoom' ? 0 : 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: phase === 'zoom' ? 0.9 : 0.6, delay: phase === 'zoom' ? 0.25 : 0 }}
+      transition={{ duration: phase === 'zoom' ? 1 : 0.6, delay: phase === 'zoom' ? 0.2 : 0 }}
+      onClick={phase === 'sealed' ? open : undefined}
     >
-      <motion.div animate={{ opacity: textHidden ? 0 : 1, y: textHidden ? -10 : 0 }} transition={{ duration: 0.4 }} className="li-eyebrow">
-        Ein Geschenk von {config.senderName}
-      </motion.div>
-
-      {/* Briefumschlag */}
-      <motion.div
-        className="envelope"
-        animate={
-          phase === 'zoom'
-            ? { y: 40, scale: 1.1, opacity: 0 }
-            : phase === 'idle'
-              ? { y: 0, scale: 1 }
-              : { y: 60, scale: 1.12 }
-        }
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="env-back" />
-        <motion.div
-          className="env-card"
-          animate={
-            phase === 'zoom'
-              ? { y: '-120%', scale: 7, opacity: 0 }
-              : phase === 'card'
-                ? { y: '-78%', scale: 1.05 }
-                : { y: '-22%', scale: 1 }
-          }
-          transition={{ duration: phase === 'zoom' ? 1.1 : 0.8, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="env-card-name">{config.recipientName}</div>
-          <div className="env-card-sub">Für dich</div>
+      <AnimatePresence>
+        {!bookOpen && (
+          <motion.div
+            key="env"
+            className="envelope big"
+            initial={{ y: 40, opacity: 0, rotate: -4 }}
+            animate={phase === 'opening' ? { y: 30, scale: 1.08, rotate: 0, opacity: 1 } : { y: [0, -8, 0], rotate: [-2, 2, -2], opacity: 1 }}
+            exit={{ scale: 2.2, opacity: 0, y: -40 }}
+            transition={phase === 'opening' ? { duration: 0.6 } : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <div className="env-back" />
+            <motion.div className="env-card" animate={phase === 'opening' ? { y: '-70%' } : { y: '-8%' }} transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+              <div className="env-card-name">{config.recipientName}</div>
+            </motion.div>
+            <svg className="env-front" viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M1 40 L120 108 L239 40 V159 H1 Z" className="env-pocket" />
+              <path d="M1 159 L100 96 M239 159 L140 96" className="env-line" />
+            </svg>
+            <motion.div className="env-flap" animate={{ rotateX: phase === 'opening' ? 180 : 0 }} transition={{ duration: 0.6 }} style={{ zIndex: phase === 'opening' ? 1 : 4 }} />
+            <motion.div className="env-seal" animate={phase === 'opening' ? { scale: 0, opacity: 0 } : { scale: [1, 1.12, 1] }} transition={phase === 'opening' ? { duration: 0.25 } : { duration: 1.4, repeat: Infinity }}>
+              ♥
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {phase === 'sealed' && (
+        <motion.div className="tap-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
+          <span className="tap-ring" /> tap
         </motion.div>
-        <svg className="env-front" viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M1 40 L120 108 L239 40 V159 H1 Z" className="env-pocket" />
-          <path d="M1 159 L100 96 M239 159 L140 96" className="env-line" />
-        </svg>
-        <motion.div
-          className="env-flap"
-          initial={false}
-          animate={{ rotateX: phase === 'idle' ? 0 : 180 }}
-          transition={{ duration: 0.7, ease: 'easeInOut' }}
-          style={{ zIndex: phase === 'idle' ? 4 : 1 }}
-        />
-        <motion.div className="env-seal" animate={{ scale: phase === 'idle' ? 1 : 0, opacity: phase === 'idle' ? 1 : 0 }} transition={{ duration: 0.3 }}>
-          ♥
-        </motion.div>
-      </motion.div>
+      )}
 
-      <motion.div animate={{ opacity: textHidden ? 0 : 1, y: textHidden ? 12 : 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-center text-center">
-        <h1 className="li-title">
-          {config.introTitle}
-          <br />
-          <em>{config.introTitleAccent}</em>
-        </h1>
-        <p className="li-sub">24 Überraschungen für {config.recipientName}</p>
-        <p className="li-small">Jeden Tag um 0:00 Uhr wartet eine neue Überraschung (deine Ortszeit)</p>
-        <button type="button" onClick={accept} className="li-button">
-          <Gift className="h-4 w-4" strokeWidth={2.2} /> Geschenk annehmen
-        </button>
-        <button type="button" onClick={skip} className="li-skip">
-          Animation überspringen
-        </button>
-        {!cd.done && <p className="li-small mt-5">Noch {cd.days} Tage, bis wir uns sehen ✈</p>}
-      </motion.div>
+      <AnimatePresence>
+        {bookOpen && (
+          <motion.div
+            key="book"
+            className="story-book"
+            initial={{ scale: 0.3, opacity: 0, rotate: -6 }}
+            animate={phase === 'zoom' ? { scale: 3, opacity: 0 } : { scale: 1, opacity: 1, rotate: 0 }}
+            transition={phase === 'zoom' ? { duration: 1 } : { type: 'spring', stiffness: 120, damping: 14 }}
+            onClick={phase === 'story' ? next : undefined}
+          >
+            <AnimatePresence mode="wait">
+              {phase === 'story' ? (
+                <motion.div
+                  key={page}
+                  className="story-page"
+                  initial={{ rotateY: 95, opacity: 0.4 }}
+                  animate={{ rotateY: 0, opacity: 1 }}
+                  exit={{ rotateY: -95, opacity: 0.4 }}
+                  transition={{ duration: 0.55, ease: 'easeInOut' }}
+                >
+                  <svg viewBox="0 0 300 210" className="story-svg">
+                    {SCENES[page].render()}
+                  </svg>
+                  <div className="story-caption">{SCENES[page].caption}</div>
+                  <div className="story-num">{page + 1}</div>
+                </motion.div>
+              ) : (
+                <motion.div key="final" className="story-page final" initial={{ rotateY: 95 }} animate={{ rotateY: 0 }} transition={{ duration: 0.55 }}>
+                  <h1 className="li-title">
+                    {config.introTitle}
+                    <br />
+                    <em>{config.introTitleAccent}</em>
+                  </h1>
+                  <button type="button" onClick={finish} className="li-button">
+                    <Heart className="h-4 w-4" fill="currentColor" /> open
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <motion.div animate={{ opacity: textHidden ? 0 : 1 }} className="li-made">
-        Mit Liebe gemacht von {config.senderName}
-      </motion.div>
+      {phase === 'story' && (
+        <div className="story-dots">
+          {SCENES.map((_, i) => (
+            <span key={i} className={i === page ? 'on' : ''} />
+          ))}
+          <button type="button" className="story-skip" onClick={() => setPhase('final')} aria-label="Überspringen">
+            <ChevronsRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
     </motion.div>
   )
 }

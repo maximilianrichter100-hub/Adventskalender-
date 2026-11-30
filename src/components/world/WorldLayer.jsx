@@ -2,13 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Building2, ChevronDown, ChevronUp, House, Palette, Search } from 'lucide-react'
+import { Building2, ChevronDown, ChevronUp, House, Minus, Palette, Plus, Search } from 'lucide-react'
 import HomeScene from './scenes/HomeScene'
 import NewYorkScene from './scenes/NewYorkScene'
 import Door from './Door'
 import Snow from './Snow'
 import Santa from './Santa'
 import FrontDoors from './FrontDoors'
+import BigDoorOpen from './BigDoorOpen'
 import { HiddenHearts, Hotspots } from './Surprises'
 import { HEARTS_DONE_MESSAGE, HIDDEN_HEARTS } from './surprises'
 import { celebrate } from '../../lib/confetti'
@@ -116,7 +117,7 @@ export default function WorldLayer({ active }) {
         disableForReducedMotion: true,
       })
     }
-    setTimeout(() => navigate(`/tag/${day}`), 950)
+    setTimeout(() => navigate(`/tag/${day}`), 2300)
   }
 
   const findDoor = () => {
@@ -156,84 +157,95 @@ export default function WorldLayer({ active }) {
     return { cx: r.left + r.width / 2, cy: r.top + r.height - DOCK_PAD - sceneH / 2 }
   }
 
-  const gesture = {
-    down: (e) => {
+  // Kern der Gestensteuerung – wird von Touch (iPhone) und Maus gemeinsam genutzt
+  const core = {
+    start(id, x, y) {
       if (!app.introDone) return
       const st = g.current
-      st.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      st.pts.set(id, { x, y })
       if (st.pts.size === 1) {
-        st.start = { x: e.clientX, y: e.clientY, t: performance.now() }
+        st.start = { x, y, t: performance.now() }
         st.startZoom = zoomRef.current
         st.mode = 'pending'
       } else if (st.pts.size === 2) {
         const [a, b] = [...st.pts.values()]
         st.mode = 'pinch'
-        st.d0 = Math.hypot(a.x - b.x, a.y - b.y)
+        st.d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1
         st.mid0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
         st.startZoom = zoomRef.current
         dragging.current = true
         setGesturing(true)
+        track.set({ y: -world * size.h })
       }
     },
-    move: (e) => {
+    move(id, x, y) {
       const st = g.current
-      if (!st.pts.has(e.pointerId)) return
-      st.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (!st.pts.has(id)) return
+      st.pts.set(id, { x, y })
       if (st.mode === 'pinch' && st.pts.size >= 2) {
         const [a, b] = [...st.pts.values()]
         const d = Math.hypot(a.x - b.x, a.y - b.y)
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
         const z0 = st.startZoom
-        const s = Math.min(3, Math.max(1, (z0.s * d) / st.d0))
+        const sc = Math.min(3, Math.max(1, (z0.s * d) / st.d0))
         const { cx, cy } = sceneCenter()
         const px = st.mid0.x - cx - z0.x
         const py = st.mid0.y - cy - z0.y
-        setZoom(clampZoom({ s, x: z0.x + px * (1 - s / z0.s) + (mid.x - st.mid0.x), y: z0.y + py * (1 - s / z0.s) + (mid.y - st.mid0.y) }))
+        const nz = clampZoom({ s: sc, x: z0.x + px * (1 - sc / z0.s) + (mid.x - st.mid0.x), y: z0.y + py * (1 - sc / z0.s) + (mid.y - st.mid0.y) })
+        zoomRef.current = nz
+        setZoom(nz)
         return
       }
-      if (st.pts.size !== 1) return
-      const dx = e.clientX - st.start.x
-      const dy = e.clientY - st.start.y
-      if (st.mode === 'pending' && Math.hypot(dx, dy) > 8) {
-        st.mode = zoomRef.current.s > 1.02 ? 'pan' : Math.abs(dy) > Math.abs(dx) ? 'swipe' : 'none'
+      if (st.pts.size !== 1 || !st.start) return
+      const dx = x - st.start.x
+      const dy = y - st.start.y
+      if (st.mode === 'pending' && Math.hypot(dx, dy) > 10) {
+        st.mode = zoomRef.current.s > 1.02 ? 'pan' : Math.abs(dy) >= Math.abs(dx) * 0.8 ? 'swipe' : 'none'
         if (st.mode !== 'none') {
           dragging.current = true
           setGesturing(true)
         }
       }
-      if (st.mode === 'pan') setZoom(clampZoom({ ...st.startZoom, x: st.startZoom.x + dx, y: st.startZoom.y + dy }))
+      if (st.mode === 'pan') {
+        const nz = clampZoom({ ...st.startZoom, x: st.startZoom.x + dx, y: st.startZoom.y + dy })
+        zoomRef.current = nz
+        setZoom(nz)
+      }
       if (st.mode === 'swipe') {
         const edge = (world === 0 && dy > 0) || (world === WORLDS.length - 1 && dy < 0)
         track.set({ y: -world * size.h + dy * (edge ? 0.25 : 1) })
       }
     },
-    up: (e) => {
+    end(id, x, y) {
       const st = g.current
-      if (!st.pts.has(e.pointerId)) return
-      st.pts.delete(e.pointerId)
+      if (!st.pts.has(id)) return
+      st.pts.delete(id)
       if (st.mode === 'swipe' && st.pts.size === 0) {
-        const dy = e.clientY - st.start.y
+        const dy = y - st.start.y
         const v = dy / Math.max(1, performance.now() - st.start.t)
-        if (dy < -size.h * 0.12 || v < -0.5) goWorld(world + 1)
-        else if (dy > size.h * 0.12 || v > 0.5) goWorld(world - 1)
-        track.start({ y: -Math.max(0, Math.min(WORLDS.length - 1, world + (dy < -size.h * 0.12 || v < -0.5 ? 1 : dy > size.h * 0.12 || v > 0.5 ? -1 : 0))) * size.h })
+        const dir = dy < -size.h * 0.1 || v < -0.4 ? 1 : dy > size.h * 0.1 || v > 0.4 ? -1 : 0
+        const target = Math.max(0, Math.min(WORLDS.length - 1, world + dir))
+        if (target !== world) goWorld(target)
+        else track.start({ y: -world * size.h, transition: { type: 'spring', stiffness: 260, damping: 30 } })
       }
       if (st.mode === 'pending' && st.pts.size === 0) {
-        // Doppeltippen = hinein-/herauszoomen
         const now = performance.now()
-        if (now - st.lastTap < 300) {
+        if (now - st.lastTap < 320 && Math.hypot(x - st.lastTapPos.x, y - st.lastTapPos.y) < 40) {
           const { cx, cy } = sceneCenter()
-          const nz = zoomRef.current.s > 1.05 ? { s: 1, x: 0, y: 0 } : clampZoom({ s: 2.2, x: -(e.clientX - cx) * 1.2, y: -(e.clientY - cy) * 1.2 })
+          const nz = zoomRef.current.s > 1.05 ? { s: 1, x: 0, y: 0 } : clampZoom({ s: 2.2, x: -(x - cx) * 1.2, y: -(y - cy) * 1.2 })
           zoomRef.current = nz
           setZoom(nz)
           st.lastTap = 0
-        } else st.lastTap = now
+        } else {
+          st.lastTap = now
+          st.lastTapPos = { x, y }
+        }
       }
       if (st.pts.size === 0) {
-        if (zoomRef.current.s < 1.04) setZoom({ s: 1, x: 0, y: 0 })
+        if (zoomRef.current.s < 1.04 && st.mode !== 'pending') setZoom((zz) => (zz.s < 1.04 ? { s: 1, x: 0, y: 0 } : zz))
         st.mode = null
         setGesturing(false)
-        setTimeout(() => (dragging.current = false), 60)
+        setTimeout(() => (dragging.current = false), 80)
       } else if (st.pts.size === 1 && st.mode === 'pinch') {
         const [p] = [...st.pts.values()]
         st.start = { x: p.x, y: p.y, t: performance.now() }
@@ -241,11 +253,52 @@ export default function WorldLayer({ active }) {
         st.mode = 'pan'
       }
     },
+  }
+  const coreRef = useRef(core)
+  coreRef.current = core
+
+  // iPhone: native Touch-Events (zuverlässiger als Pointer-Events), Scrollen/Seitenzoom unterdrücken
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const each = (e, fn) => {
+      for (const t of e.changedTouches) coreRef.current[fn](t.identifier, t.clientX, t.clientY)
+    }
+    const ts = (e) => each(e, 'start')
+    const tm = (e) => {
+      e.preventDefault()
+      each(e, 'move')
+    }
+    const te = (e) => each(e, 'end')
+    el.addEventListener('touchstart', ts, { passive: true })
+    el.addEventListener('touchmove', tm, { passive: false })
+    el.addEventListener('touchend', te, { passive: true })
+    el.addEventListener('touchcancel', te, { passive: true })
+    const stopZoom = (e) => e.preventDefault()
+    document.addEventListener('gesturestart', stopZoom)
+    return () => {
+      el.removeEventListener('touchstart', ts)
+      el.removeEventListener('touchmove', tm)
+      el.removeEventListener('touchend', te)
+      el.removeEventListener('touchcancel', te)
+      document.removeEventListener('gesturestart', stopZoom)
+    }
+  }, [])
+
+  const zoomBy = (f) => {
+    const nz = clampZoom({ ...zoomRef.current, s: zoomRef.current.s * f })
+    zoomRef.current = nz.s < 1.04 ? { s: 1, x: 0, y: 0 } : nz
+    setZoom(zoomRef.current)
+  }
+
+  const gesture = {
+    down: (e) => e.pointerType === 'mouse' && core.start('m', e.clientX, e.clientY),
+    move: (e) => e.pointerType === 'mouse' && core.move('m', e.clientX, e.clientY),
+    up: (e) => e.pointerType === 'mouse' && core.end('m', e.clientX, e.clientY),
     wheel: (e) => {
       if (!app.introDone) return
-      if (e.ctrlKey || zoomRef.current.s > 1) {
-        setZoom((z) => clampZoom({ ...z, s: z.s * (e.deltaY < 0 ? 1.1 : 0.9) }))
-      } else if (Math.abs(e.deltaY) > 30 && !g.current.wheelLock) {
+      if (e.ctrlKey || zoomRef.current.s > 1) zoomBy(e.deltaY < 0 ? 1.1 : 0.9)
+      else if (Math.abs(e.deltaY) > 30 && !g.current.wheelLock) {
         g.current.wheelLock = true
         goWorld(world + (e.deltaY > 0 ? 1 : -1))
         setTimeout(() => (g.current.wheelLock = false), 700)
@@ -322,6 +375,8 @@ export default function WorldLayer({ active }) {
         </motion.div>
       </div>
 
+      <AnimatePresence>{active && opening && <BigDoorOpen key={opening} day={opening} />}</AnimatePresence>
+
       {/* Himmel-Effekte */}
       <div className="pointer-events-none absolute inset-0">
         <Snow active={active} />
@@ -357,6 +412,14 @@ export default function WorldLayer({ active }) {
                 </AnimatePresence>
                 <MusicPill paper />
               </div>
+            </div>
+
+            {/* Steuerung rechts */}
+            <div className="pointer-events-auto absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+              <button type="button" className="ctrl-btn" onClick={() => zoomBy(1.4)} aria-label="Hineinzoomen"><Plus className="w-4 h-4" /></button>
+              <button type="button" className="ctrl-btn" onClick={() => zoomBy(1 / 1.4)} aria-label="Herauszoomen"><Minus className="w-4 h-4" /></button>
+              <button type="button" className="ctrl-btn" onClick={() => goWorld(world - 1)} disabled={world === 0} aria-label="Nach oben"><ChevronUp className="w-4 h-4" /></button>
+              <button type="button" className="ctrl-btn" onClick={() => goWorld(world + 1)} disabled={world === WORLDS.length - 1} aria-label="Nach unten"><ChevronDown className="w-4 h-4" /></button>
             </div>
 
             {/* Wisch-Hinweis */}
