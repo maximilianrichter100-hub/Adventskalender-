@@ -474,3 +474,18 @@ p {
 
 .swipe-hint { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 2px 2px 0 var(--ink); animation: hint-bob 1.8s ease-in-out infinite; }
 @keyframes hint-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }
+
+/* ---------- Zoomen & Überraschungen ---------- */
+.zoom-layer { position: absolute; inset: 0; transform-origin: center center; will-change: transform; }
+.zoom-layer.is-smooth { transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.hotspot { position: absolute; z-index: 9; padding: 0; border: 0; background: none; border-radius: 12px; }
+.hotspot:active { background: rgb(var(--ink-rgb) / 0.06); }
+.hidden-heart { position: absolute; z-index: 10; width: 4.2%; aspect-ratio: 24 / 22; margin: -1.2% 0 0 -2.1%; padding: 0; border: 0; background: none; animation: heart-peek 5s ease-in-out infinite; }
+.hidden-heart svg path { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.hidden-heart.is-found { animation: heart-pop 0.7s ease-out forwards; }
+.hidden-heart.is-found svg path { fill: var(--pink); }
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst-bit { position: absolute; left: -6px; top: -8px; font-size: 14px; color: var(--ink); animation: burst 0.8s ease-out forwards; }
+@keyframes burst { from { opacity: 1; transform: translate(0, 0) scale(0.6); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); } }
+@keyframes heart-peek { 0%, 85%, 100% { transform: scale(1); opacity: 0.75; } 90% { transform: scale(1.3); opacity: 1; } }
+@keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.8); } 100% { transform: scale(0); opacity: 0; } }

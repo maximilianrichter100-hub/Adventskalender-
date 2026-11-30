@@ -9,6 +9,9 @@ import Door from './Door'
 import Snow from './Snow'
 import Santa from './Santa'
 import FrontDoors from './FrontDoors'
+import { HiddenHearts, Hotspots } from './Surprises'
+import { HEARTS_DONE_MESSAGE, HIDDEN_HEARTS } from './surprises'
+import { celebrate } from '../../lib/confetti'
 import { SLOTS, VIEW_H, VIEW_W, WORLDS } from './slots'
 import LetterIntro from '../ui/LetterIntro'
 import MusicPill from '../ui/MusicPill'
@@ -134,6 +137,137 @@ export default function WorldLayer({ active }) {
     }
   }
 
+  // ---------- Zoomen, Ziehen & Wischen (eine Gestensteuerung) ----------
+  const [zoom, setZoom] = useState({ s: 1, x: 0, y: 0 })
+  const [gesturing, setGesturing] = useState(false)
+  const g = useRef({ pts: new Map(), mode: null, lastTap: 0 })
+  const zoomRef = useRef(zoom)
+  zoomRef.current = zoom
+  useEffect(() => setZoom({ s: 1, x: 0, y: 0 }), [world])
+
+  const clampZoom = (z) => {
+    const s = Math.min(3, Math.max(1, z.s))
+    const mx = ((s - 1) * sceneW) / 2
+    const my = ((s - 1) * sceneH) / 2
+    return { s, x: Math.min(mx, Math.max(-mx, z.x)), y: Math.min(my, Math.max(-my, z.y)) }
+  }
+  const sceneCenter = () => {
+    const r = stage.current.getBoundingClientRect()
+    return { cx: r.left + r.width / 2, cy: r.top + r.height - DOCK_PAD - sceneH / 2 }
+  }
+
+  const gesture = {
+    down: (e) => {
+      if (!app.introDone) return
+      const st = g.current
+      st.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (st.pts.size === 1) {
+        st.start = { x: e.clientX, y: e.clientY, t: performance.now() }
+        st.startZoom = zoomRef.current
+        st.mode = 'pending'
+      } else if (st.pts.size === 2) {
+        const [a, b] = [...st.pts.values()]
+        st.mode = 'pinch'
+        st.d0 = Math.hypot(a.x - b.x, a.y - b.y)
+        st.mid0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+        st.startZoom = zoomRef.current
+        dragging.current = true
+        setGesturing(true)
+      }
+    },
+    move: (e) => {
+      const st = g.current
+      if (!st.pts.has(e.pointerId)) return
+      st.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (st.mode === 'pinch' && st.pts.size >= 2) {
+        const [a, b] = [...st.pts.values()]
+        const d = Math.hypot(a.x - b.x, a.y - b.y)
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+        const z0 = st.startZoom
+        const s = Math.min(3, Math.max(1, (z0.s * d) / st.d0))
+        const { cx, cy } = sceneCenter()
+        const px = st.mid0.x - cx - z0.x
+        const py = st.mid0.y - cy - z0.y
+        setZoom(clampZoom({ s, x: z0.x + px * (1 - s / z0.s) + (mid.x - st.mid0.x), y: z0.y + py * (1 - s / z0.s) + (mid.y - st.mid0.y) }))
+        return
+      }
+      if (st.pts.size !== 1) return
+      const dx = e.clientX - st.start.x
+      const dy = e.clientY - st.start.y
+      if (st.mode === 'pending' && Math.hypot(dx, dy) > 8) {
+        st.mode = zoomRef.current.s > 1.02 ? 'pan' : Math.abs(dy) > Math.abs(dx) ? 'swipe' : 'none'
+        if (st.mode !== 'none') {
+          dragging.current = true
+          setGesturing(true)
+        }
+      }
+      if (st.mode === 'pan') setZoom(clampZoom({ ...st.startZoom, x: st.startZoom.x + dx, y: st.startZoom.y + dy }))
+      if (st.mode === 'swipe') {
+        const edge = (world === 0 && dy > 0) || (world === WORLDS.length - 1 && dy < 0)
+        track.set({ y: -world * size.h + dy * (edge ? 0.25 : 1) })
+      }
+    },
+    up: (e) => {
+      const st = g.current
+      if (!st.pts.has(e.pointerId)) return
+      st.pts.delete(e.pointerId)
+      if (st.mode === 'swipe' && st.pts.size === 0) {
+        const dy = e.clientY - st.start.y
+        const v = dy / Math.max(1, performance.now() - st.start.t)
+        if (dy < -size.h * 0.12 || v < -0.5) goWorld(world + 1)
+        else if (dy > size.h * 0.12 || v > 0.5) goWorld(world - 1)
+        track.start({ y: -Math.max(0, Math.min(WORLDS.length - 1, world + (dy < -size.h * 0.12 || v < -0.5 ? 1 : dy > size.h * 0.12 || v > 0.5 ? -1 : 0))) * size.h })
+      }
+      if (st.mode === 'pending' && st.pts.size === 0) {
+        // Doppeltippen = hinein-/herauszoomen
+        const now = performance.now()
+        if (now - st.lastTap < 300) {
+          const { cx, cy } = sceneCenter()
+          const nz = zoomRef.current.s > 1.05 ? { s: 1, x: 0, y: 0 } : clampZoom({ s: 2.2, x: -(e.clientX - cx) * 1.2, y: -(e.clientY - cy) * 1.2 })
+          zoomRef.current = nz
+          setZoom(nz)
+          st.lastTap = 0
+        } else st.lastTap = now
+      }
+      if (st.pts.size === 0) {
+        if (zoomRef.current.s < 1.04) setZoom({ s: 1, x: 0, y: 0 })
+        st.mode = null
+        setGesturing(false)
+        setTimeout(() => (dragging.current = false), 60)
+      } else if (st.pts.size === 1 && st.mode === 'pinch') {
+        const [p] = [...st.pts.values()]
+        st.start = { x: p.x, y: p.y, t: performance.now() }
+        st.startZoom = zoomRef.current
+        st.mode = 'pan'
+      }
+    },
+    wheel: (e) => {
+      if (!app.introDone) return
+      if (e.ctrlKey || zoomRef.current.s > 1) {
+        setZoom((z) => clampZoom({ ...z, s: z.s * (e.deltaY < 0 ? 1.1 : 0.9) }))
+      } else if (Math.abs(e.deltaY) > 30 && !g.current.wheelLock) {
+        g.current.wheelLock = true
+        goWorld(world + (e.deltaY > 0 ? 1 : -1))
+        setTimeout(() => (g.current.wheelLock = false), 700)
+      }
+    },
+  }
+
+  // ---------- Versteckte Herzen ----------
+  const [hearts, setHearts] = useState(() => load('hearts', []))
+  const findHeart = (id) => {
+    setHearts((h) => {
+      if (h.includes(id)) return h
+      const next = [...h, id]
+      save('hearts', next)
+      if (next.length === HIDDEN_HEARTS.length) {
+        app.showToast(HEARTS_DONE_MESSAGE)
+        celebrate()
+      } else app.showToast(`Verstecktes Herz gefunden ♥ ${next.length} / ${HIDDEN_HEARTS.length}`)
+      return next
+    })
+  }
+
   const cd = getCountdown(now)
   const themeName = THEMES.find((t) => t.id === app.theme)?.name
   const sceneW = VIEW_W * size.scale
@@ -145,33 +279,24 @@ export default function WorldLayer({ active }) {
       <div
         ref={stage}
         className="absolute inset-x-0 bottom-0 overflow-hidden"
-        style={{ top: `calc(env(safe-area-inset-top) + var(--banner-h) + ${HUD_TOP}px)` }}
+        style={{ top: `calc(env(safe-area-inset-top) + var(--banner-h) + ${HUD_TOP}px)`, touchAction: 'none' }}
+        onPointerDown={gesture.down}
+        onPointerMove={gesture.move}
+        onPointerUp={gesture.up}
+        onPointerCancel={gesture.up}
+        onWheel={gesture.wheel}
       >
-        <motion.div
-          className="flex flex-col w-full"
-          style={{ height: size.h * WORLDS.length || '200%' }}
-          animate={track}
-          drag={app.introDone ? 'y' : false}
-          dragDirectionLock
-          dragElastic={0.15}
-          dragConstraints={{ top: -(WORLDS.length - 1) * size.h, bottom: 0 }}
-          onDragStart={() => {
-            dragging.current = true
-          }}
-          onDragEnd={(_, info) => {
-            setTimeout(() => (dragging.current = false), 60)
-            const th = size.h * 0.12
-            if (info.offset.y < -th || info.velocity.y < -400) goWorld(world + 1)
-            else if (info.offset.y > th || info.velocity.y > 400) goWorld(world - 1)
-            else track.start({ y: -world * size.h })
-          }}
-        >
+        <motion.div className="flex flex-col w-full" style={{ height: size.h * WORLDS.length || '200%' }} animate={track}>
           {WORLDS.map((w, wi) => {
             const Scene = SCENES[w.id]
             return (
               <div key={w.id} className="relative w-full shrink-0 overflow-hidden" style={{ height: size.h || '100vh' }}>
                 <div className={`world-ground ground-${w.id}`} style={{ height: (VIEW_H - 628) * size.scale + DOCK_PAD }} />
                 <div className="absolute left-1/2 -translate-x-1/2" style={{ width: sceneW, height: sceneH, bottom: DOCK_PAD }}>
+                  <div
+                    className={`zoom-layer ${gesturing ? '' : 'is-smooth'}`}
+                    style={{ transform: world === wi ? `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})` : 'none' }}
+                  >
                   <Scene />
                   {DOORS.filter((d) => d.locationId === w.id).map((d) => (
                     <Door
@@ -187,6 +312,9 @@ export default function WorldLayer({ active }) {
                     />
                   ))}
                   {w.id === 'home' && <FrontDoors open={app.introDone} />}
+                  {app.introDone && <Hotspots world={w.id} onMessage={app.showToast} isDragging={() => dragging.current} />}
+                  {app.introDone && <HiddenHearts world={w.id} found={hearts} onFind={findHeart} isDragging={() => dragging.current} />}
+                  </div>
                 </div>
               </div>
             )
@@ -224,7 +352,7 @@ export default function WorldLayer({ active }) {
               <div className="mt-2 flex items-center justify-between gap-2">
                 <AnimatePresence mode="wait">
                   <motion.div key={world} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="paper-pill hand text-[17px]">
-                    {WORLDS[world].title}
+                    {WORLDS[world].title} <span className="text-[14px] opacity-70">♥ {hearts.length}/{HIDDEN_HEARTS.length}</span>
                   </motion.div>
                 </AnimatePresence>
                 <MusicPill paper />
