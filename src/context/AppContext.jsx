@@ -20,6 +20,9 @@ export function AppProvider({ children, initialIntroDone = false }) {
   const toastTimer = useRef(null)
 
   useEffect(() => save('opened', opened), [opened])
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
 
   const markOpened = useCallback((day) => {
     setOpened((prev) => (prev.includes(day) ? prev : [...prev, day].sort((a, b) => a - b)))

@@ -44,12 +44,12 @@ export default function Day2Vlog({ door }) {
   return (
     <DoorLayout door={door}>
       <div className="mx-auto w-full max-w-[340px]">
-        <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[30px] border border-white/15 bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] ring-1 ring-gold-400/20">
+        <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[30px] border-[2.5px] border-ink bg-black text-white shadow-[4px_5px_0_rgb(var(--ink-rgb))]">
           {failed ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-night-800 to-night-950 p-8 text-center">
-              <Film className="w-10 h-10 text-gold-300/80" />
-              <p className="text-sm text-white/70">Hier erscheint bald dein Vlog</p>
-              <p className="text-[11px] text-white/40">public/media/day2.mp4</p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--glass)] text-ink p-8 text-center">
+              <Film className="w-10 h-10 text-accent" />
+              <p className="text-sm font-bold">Hier erscheint bald dein Vlog</p>
+              <p className="text-[11px] opacity-60">public/media/day2.mp4</p>
             </div>
           ) : (
             <video
@@ -79,8 +79,8 @@ export default function Day2Vlog({ door }) {
           )}
 
           {/* Overlays */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 to-transparent" />
+          {!failed && <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />}
+          {!failed && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 to-transparent" />}
           <div className="pointer-events-none absolute left-3 right-3 top-3 flex items-center gap-2">
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
               <div className="h-full bg-white" style={{ width: `${progress * 100}%` }} />
@@ -116,7 +116,7 @@ export default function Day2Vlog({ door }) {
                 </button>
                 <div className="h-6 flex-1 flex items-center cursor-pointer" onClick={seek}>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/25">
-                    <div className="h-full rounded-full bg-gold-300" style={{ width: `${progress * 100}%` }} />
+                    <div className="h-full rounded-full bg-[var(--pink)]" style={{ width: `${progress * 100}%` }} />
                   </div>
                 </div>
                 <button type="button" onClick={() => setMuted((m) => !m)} className="icon-btn h-9 w-9 bg-black/40 backdrop-blur" aria-label="Ton an/aus">
@@ -128,8 +128,8 @@ export default function Day2Vlog({ door }) {
         </div>
 
         <div className="mt-5">
-          <h1 className="font-display text-2xl font-bold">{door.title}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-white/75">{door.description}</p>
+          <h1 className="font-hand text-4xl font-bold">{door.title}</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink/80">{door.description}</p>
         </div>
       </div>
     </DoorLayout>

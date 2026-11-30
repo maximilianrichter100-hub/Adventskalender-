@@ -8,6 +8,7 @@ import NewYorkScene from './scenes/NewYorkScene'
 import Door from './Door'
 import Snow from './Snow'
 import Santa from './Santa'
+import FrontDoors from './FrontDoors'
 import { SLOTS, VIEW_H, VIEW_W, WORLDS } from './slots'
 import IntroOverlay from '../ui/IntroOverlay'
 import MusicPill from '../ui/MusicPill'
@@ -143,7 +144,7 @@ export default function WorldLayer({ active }) {
   const sceneH = VIEW_H * size.scale
 
   return (
-    <div className={`world-root theme-${app.theme} fixed inset-0`} style={{ visibility: active ? 'visible' : 'hidden' }} aria-hidden={!active}>
+    <div className="world-root fixed inset-0" style={{ visibility: active ? 'visible' : 'hidden' }} aria-hidden={!active}>
       {/* Bühne mit den 3 Welten */}
       <div
         ref={stage}
@@ -179,7 +180,7 @@ export default function WorldLayer({ active }) {
               <div key={w.id} className="relative h-full shrink-0" style={{ width: size.w || '100vw' }}>
                 <div className={`world-ground ground-${w.id}`} style={{ height: (VIEW_H - 628) * size.scale + 120, bottom: -120 }} />
                 <div className="absolute left-1/2 -translate-x-1/2" style={{ width: sceneW, height: sceneH, bottom: 0 }}>
-                  <Scene flapsOpen={app.introDone} />
+                  <Scene />
                   {DOORS.filter((d) => d.locationId === w.id).map((d) => (
                     <Door
                       key={d.day}
@@ -193,6 +194,7 @@ export default function WorldLayer({ active }) {
                       onClick={() => onDoorClick(d.day)}
                     />
                   ))}
+                  {w.id === 'home' && <FrontDoors open={app.introDone} />}
                 </div>
               </div>
             )

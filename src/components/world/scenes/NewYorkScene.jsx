@@ -45,42 +45,53 @@ export default function NewYorkScene() {
       <WindowFrame world="newyork" i={4} sill={false} pad={3} />
       <WindowFrame world="newyork" i={5} sill={false} pad={3} />
 
-      {/* Café */}
+      {/* Brownstone links */}
       <path d="M10 368 H120 V640 H10 Z" className="paper" />
-      <path d="M6 368 H124 V354 H6 Z" className="paper roof-pink" />
-      <text x="65" y="390" textAnchor="middle" className="hand-text">Café</text>
+      <path d="M4 368 H126 V352 H4 Z" className="paper roof-pink" />
+      <path d="M8 352 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q4 -4 6 0" className="garland-green" />
+      <StringLights points={[[10, 376], [120, 376]]} count={9} r={2.8} sag={0} />
       {[0, 1, 2, 3].map((i) => (
         <WindowFrame key={i} world="newyork" i={i} />
       ))}
-      <path d="M6 532 H124 L117 556 H13 Z" className="paper" />
-      {[0, 1, 2, 3, 4].map((i) => (
-        <path key={i} d={`M${14 + i * 22} 532 h11 l-1 24 h-10 Z`} className="awning" />
+      {[[17, 534], [65, 534]].map(([x, y]) => (
+        <g key={x}>
+          <rect x={x} y={y} width="48" height="30" className="paper" />
+          <rect x={x + 5} y={y + 5} width="38" height="20" className="win-warm" />
+          <path d={`M${x + 24} ${y + 5} v20`} className="ink thin" />
+        </g>
       ))}
-      <path d="M13 556 q6 8 13 0 q6 8 13 0 q6 8 13 0 q6 8 13 0 q6 8 13 0 q6 8 13 0 q6 8 13 0 q6 8 13 0" className="ink thin" />
-      <path d="M40 640 V580 a16 16 0 0 1 32 0 V640" className="paper" />
-      <path d="M88 590 q2 -6 0 -10 M96 590 q2 -6 0 -10" className="ink thin steam" />
-      <path d="M82 600 h20 v14 a10 10 0 0 1 -20 0 Z" className="paper" />
+      <path d="M36 640 V590 a20 20 0 0 1 40 0 V640" className="paper" />
+      <path d="M42 640 V592 a14 14 0 0 1 28 0 V640" className="door-wood" />
+      <circle cx="56" cy="602" r="8" className="wreath-ring" />
+      <path d="M28 640 h56 v6 h-56 Z M22 646 h68 v6 h-68 Z" className="paper" />
 
-      {/* Kino */}
+      {/* Apartmenthaus rechts mit Feuertreppe & Wassertank */}
       <path d="M282 330 H394 V640 H282 Z" className="paper" />
-      <path d="M282 330 L338 296 L394 330" className="paper roof-pink" />
-      <circle cx="338" cy="318" r="7" className="star-fill" />
-      <rect x="278" y="360" width="120" height="44" rx="6" className="marquee" />
-      <text x="338" y="390" textAnchor="middle" className="hand-text marquee-text">KINO</text>
-      <StringLights points={[[282, 357], [394, 357]]} count={12} r={2.6} sag={0} />
-      <StringLights points={[[282, 404], [394, 404]]} count={12} r={2.6} sag={0} />
+      <path d="M278 330 H398 V318 H278 Z" className="paper roof-pink" />
+      <g>
+        <path d="M352 318 V296 M376 318 V296" className="ink thin" />
+        <path d="M346 296 h36 v-22 q-18 -12 -36 0 Z" className="paper" />
+        <path d="M346 284 h36" className="ink thin" />
+      </g>
+      <StringLights points={[[282, 338], [394, 338]]} count={10} r={2.8} sag={0} />
       <WindowFrame world="newyork" i={10} />
       <WindowFrame world="newyork" i={11} />
-      <rect x="294" y="490" width="38" height="50" className="poster" />
-      <path d="M313 506 c-6 -8 -14 0 0 12 c14 -12 6 -20 0 -12" className="heart" />
-      <rect x="344" y="490" width="38" height="50" className="poster" />
-      <path d="M355 512 l8 -8 l8 8 l-8 8 Z" className="star-fill" />
-      <path d="M306 640 V566 H370 V640" className="paper" />
-      <path d="M338 566 V640" className="ink thin" />
+      {[[294, 498], [344, 498], [294, 558], [344, 558]].map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <rect x={x} y={y} width="38" height="40" className="paper" />
+          <rect x={x + 4} y={y + 4} width="30" height="32" className={(x + y) % 3 ? 'win-warm' : 'win-dark'} />
+          <path d={`M${x + 19} ${y + 4} v32 M${x + 4} ${y + 20} h30`} className="ink thin" />
+        </g>
+      ))}
+      {/* Feuertreppe */}
+      <path d="M288 486 h100 M288 546 h100 M292 486 l40 60 M384 486 v8 M288 486 v8 M288 546 v8 M388 546 v8" className="ink thin" />
+      <path d="M288 480 v6 M296 480 v6 M304 480 v6 M312 480 v6 M320 480 v6 M328 480 v6 M336 480 v6 M344 480 v6 M352 480 v6 M360 480 v6 M368 480 v6 M376 480 v6 M384 480 v6" className="ink thin faint" />
+      <circle cx="330" cy="612" r="9" className="wreath-ring" />
+      <path d="M318 640 V606 H342 V640" className="door-wood" />
 
       {/* Lichter-Girlanden über der Straße */}
-      <Swag from={[120, 372]} to={[140, 300]} sag={10} count={5} />
-      <Swag from={[260, 300]} to={[282, 340]} sag={10} count={5} />
+      <Swag from={[120, 380]} to={[140, 300]} sag={10} count={5} />
+      <Swag from={[260, 300]} to={[282, 344]} sag={10} count={5} />
 
       {/* Der große Rockefeller-Baum */}
       <g>

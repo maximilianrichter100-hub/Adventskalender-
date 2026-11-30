@@ -35,10 +35,10 @@ export default function ScratchCard({ revealed, onReveal, height = 220, children
     ctx.globalCompositeOperation = 'source-over'
     // Goldene Rubbelschicht
     const g = ctx.createLinearGradient(0, 0, W, H)
-    g.addColorStop(0, '#f7d48a')
-    g.addColorStop(0.35, '#e6b04f')
-    g.addColorStop(0.65, '#fbe3a6')
-    g.addColorStop(1, '#cf9636')
+    g.addColorStop(0, '#f6d3dd')
+    g.addColorStop(0.35, '#e8b3c4')
+    g.addColorStop(0.65, '#f7dde5')
+    g.addColorStop(1, '#dca0b4')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, W, H)
     // Glanz-Streifen
@@ -57,13 +57,13 @@ export default function ScratchCard({ revealed, onReveal, height = 220, children
     const rand = mulberry(7)
     for (let i = 0; i < 26; i++) drawFlake(ctx, rand() * W, rand() * H, 5 + rand() * 9, `rgba(255,255,255,${0.35 + rand() * 0.4})`)
     // Text
-    ctx.fillStyle = 'rgba(90,56,10,0.85)'
+    ctx.fillStyle = 'rgba(45,79,168,0.9)'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.font = `700 ${Math.round(Math.min(26, W / 13))}px Fraunces, Georgia, serif`
+    ctx.font = `700 ${Math.round(Math.min(34, W / 10))}px Caveat, cursive`
     ctx.fillText('Hier rubbeln ✨', W / 2, H / 2 - 12)
-    ctx.font = `500 13px Inter, system-ui, sans-serif`
-    ctx.fillStyle = 'rgba(90,56,10,0.7)'
+    ctx.font = `700 13px Nunito, system-ui, sans-serif`
+    ctx.fillStyle = 'rgba(45,79,168,0.75)'
     ctx.fillText('mit dem Finger über das Feld wischen', W / 2, H / 2 + 18)
   }, [])
 
@@ -148,7 +148,7 @@ export default function ScratchCard({ revealed, onReveal, height = 220, children
 
   return (
     <div>
-      <div ref={wrap} className="relative overflow-hidden rounded-3xl border border-gold-400/40 bg-gradient-to-br from-night-800 to-night-950 shadow-[0_20px_60px_-20px_rgba(245,185,66,0.45)]" style={{ height }}>
+      <div ref={wrap} className="relative overflow-hidden rounded-3xl border-2 border-ink bg-paper shadow-[4px_5px_0_rgb(var(--ink-rgb))]" style={{ height }}>
         <div className="absolute inset-0 flex items-center justify-center p-5 text-center">{children}</div>
         {!initiallyRevealed && (
         <motion.canvas
@@ -167,10 +167,10 @@ export default function ScratchCard({ revealed, onReveal, height = 220, children
         )}
       </div>
       <div className="mt-3 flex items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-gold-500 to-gold-300 transition-[width] duration-300" style={{ width: `${Math.min(100, (progress / THRESHOLD) * 100)}%` }} />
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-accent/10">
+          <div className="h-full rounded-full bg-gradient-to-r from-accent to-accent transition-[width] duration-300" style={{ width: `${Math.min(100, (progress / THRESHOLD) * 100)}%` }} />
         </div>
-        <span className="w-20 text-right text-[11px] font-medium text-white/60 tabular-nums">{done ? 'Freigerubbelt!' : `${Math.round(Math.min(1, progress / THRESHOLD) * 100)} %`}</span>
+        <span className="w-20 text-right text-[11px] font-medium text-ink/60 tabular-nums">{done ? 'Freigerubbelt!' : `${Math.round(Math.min(1, progress / THRESHOLD) * 100)} %`}</span>
       </div>
     </div>
   )

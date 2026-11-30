@@ -62,14 +62,14 @@ export default function DoorPage() {
 
 function LockedNotice({ title, text, onBack }) {
   return (
-    <div className="door-page fixed inset-0 z-50 flex items-center justify-center px-6 text-white">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-strong w-full max-w-sm rounded-[28px] p-7 text-center">
-        <motion.div animate={{ rotate: [0, -10, 10, -6, 6, 0] }} transition={{ duration: 0.7, delay: 0.3 }} className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white/10">
-          <Lock className="h-8 w-8 text-gold-300" />
+    <div className="door-page fixed inset-0 z-50 flex items-center justify-center px-6 text-ink">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="paper-card w-full max-w-sm rounded-[28px] p-7 text-center">
+        <motion.div animate={{ rotate: [0, -10, 10, -6, 6, 0] }} transition={{ duration: 0.7, delay: 0.3 }} className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-accent/10">
+          <Lock className="h-8 w-8 text-accent" />
         </motion.div>
-        <h1 className="mt-4 font-display text-2xl font-bold">{title}</h1>
-        <p className="mt-2 text-[15px] text-white/75">{text}</p>
-        <button type="button" onClick={onBack} className="btn-gold mt-6 w-full">
+        <h1 className="mt-4 font-hand text-2xl font-bold">{title}</h1>
+        <p className="mt-2 text-[15px] text-ink/75">{text}</p>
+        <button type="button" onClick={onBack} className="btn-accent mt-6 w-full">
           <ArrowLeft className="h-4 w-4" /> Zurück zur Winterwelt
         </button>
       </motion.div>

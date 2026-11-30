@@ -11,7 +11,7 @@ const FlowerBox = ({ x, y, w }) => (
 )
 
 // Welt 1: Angelinas Haus – im Stil des gezeichneten Adventshauses
-export default function HomeScene({ flapsOpen }) {
+export default function HomeScene() {
   return (
     <svg viewBox="0 0 400 760" className="scene-svg" aria-hidden="true">
       <rect x="-20" y="-20" width="440" height="800" className="sky" />
@@ -26,18 +26,6 @@ export default function HomeScene({ flapsOpen }) {
       <path d="M-10 600 Q60 545 140 590 Q210 548 290 592 Q350 555 410 585 V660 H-10 Z" className="hill" />
       <Pine x={30} y={600} s={0.8} />
       <Pine x={372} y={598} s={0.9} />
-
-      {/* Seitenflügel (öffnen sich beim Start) */}
-      <g className={`flap flap-left ${flapsOpen ? 'is-open' : ''}`}>
-        <path d="M70 304 L30 330 L26 655 L70 646 Z" className="paper" />
-        <path d="M60 318 L38 334 L35 636 L60 630 Z" className="ink thin" />
-        <path d="M48 420 c-6 -6 -12 0 0 10 c12 -10 6 -16 0 -10" className="heart" />
-      </g>
-      <g className={`flap flap-right ${flapsOpen ? 'is-open' : ''}`}>
-        <path d="M330 304 L370 330 L374 655 L330 646 Z" className="paper" />
-        <path d="M340 318 L362 334 L365 636 L340 630 Z" className="ink thin" />
-        <path d="M352 420 c-6 -6 -12 0 0 10 c12 -10 6 -16 0 -10" className="heart" />
-      </g>
 
       {/* Schornstein mit Rauch & Herzchen */}
       <rect x="268" y="168" width="30" height="62" className="paper roof-pink" />
@@ -100,8 +88,22 @@ export default function HomeScene({ flapsOpen }) {
       <path d="M160 648 h80 l6 10 h-92 Z" className="paper" />
       <path d="M186 660 q-10 30 -26 60 M214 660 q10 30 30 60" className="ink thin faint" />
 
+
+      {/* Adresse: Briefkasten 700 & Straßenschild Hunt Lane */}
+      <g>
+        <path d="M118 724 V684" className="ink" />
+        <path d="M100 684 h36 v-16 a18 10 0 0 0 -36 0 Z" className="paper" />
+        <path d="M136 668 v-12 h8 v6 h-8" className="flag-red" />
+        <text x="118" y="681" textAnchor="middle" className="hand-text addr-num">700</text>
+      </g>
+      <g>
+        <path d="M314 730 V650" className="ink" />
+        <rect x="274" y="636" width="80" height="20" rx="3" className="street-sign" />
+        <text x="314" y="651" textAnchor="middle" className="hand-text street-text">Hunt Lane</text>
+        <circle cx="314" cy="634" r="3" className="dot" />
+      </g>
       {/* Schneemann */}
-      <g className="snowman">
+      <g className="snowman" transform="translate(16 0)">
         <circle cx="356" cy="690" r="20" className="snowball" />
         <circle cx="356" cy="660" r="14" className="snowball" />
         <path d="M344 652 q12 6 24 0" className="ink" style={{ stroke: 'var(--accent)', strokeWidth: 5 }} />

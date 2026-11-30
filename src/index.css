@@ -16,7 +16,7 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background: #060c1c;
+  background: var(--sky);
   overscroll-behavior: none;
 }
 
@@ -61,11 +61,14 @@ p {
 }
 
 .door-page {
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
   background:
-    radial-gradient(1200px 600px at 50% -10%, rgba(61, 92, 170, 0.35), transparent 60%),
-    radial-gradient(800px 500px at 100% 100%, rgba(245, 185, 66, 0.12), transparent 60%),
-    linear-gradient(180deg, #0b1530 0%, #060c1c 100%);
+    radial-gradient(#fff 1.4px, transparent 1.6px) 0 0 / 26px 26px,
+    radial-gradient(#fff 1px, transparent 1.2px) 13px 13px / 26px 26px,
+    var(--page);
 }
+.door-page .btn-accent { font-size: 24px; }
 
 /* ---------- 3D-Türchen-Nummern ---------- */
 .door-label-wrap {
@@ -142,49 +145,60 @@ p {
 /* =========================================================
    Gezeichnete Winterwelt (Rosa · Creme · Tinte)
    ========================================================= */
-.world-root {
-  --sky: #f8bfd3;
-  --sky-light: #b7d2f2;
+/* Farbwelten – gelten für die ganze App (data-theme am <html>) */
+:root {
+  --sky: #f4dbe2;
+  --sky-light: #c6d9ee;
   --ink: #2d4fa8;
-  --paper: #fff6f8;
-  --glass: #fde8f0;
-  --accent: #ec4f8c;
-  --pink: #f78db3;
-  --gold: #f7c95c;
-  --mint: #9fdcc2;
-  --tree: #cdeedb;
-  --ground: #fff8fb;
-  --road: #9a7aa8;
-  --skyline: #f4a6c3;
+  --ink-rgb: 45 79 168;
+  --paper: #fffaf6;
+  --glass: #f6eef2;
+  --accent: #cf5b80;
+  --accent-rgb: 207 91 128;
+  --pink: #efc0cf;
+  --gold: #f0cd7c;
+  --mint: #b4dcc8;
+  --tree: #d5ebdd;
+  --ground: #fffdfb;
+  --road: #a598b0;
+  --skyline: #ead0da;
   --star: #ffffff;
+  --page: #f7e6eb;
+}
+:root[data-theme='nacht'] {
+  --sky: #24325f;
+  --sky-light: #a9c6e6;
+  --paper: #fbf6ea;
+  --glass: #e2e8f5;
+  --pink: #e9b4c6;
+  --skyline: #33447a;
+  --star: #ffe9a8;
+  --ground: #eef2f9;
+  --road: #46517a;
+  --tree: #c9e2d4;
+  --page: #e8ecf5;
+}
+:root[data-theme='gold'] {
+  --sky: #f5e3c4;
+  --sky-light: #ecc29e;
+  --ink: #8a3b2a;
+  --ink-rgb: 138 59 42;
+  --paper: #fffaf0;
+  --glass: #f8ecd6;
+  --accent: #b9533f;
+  --accent-rgb: 185 83 63;
+  --pink: #edc0a8;
+  --gold: #eab84a;
+  --tree: #dbe8cb;
+  --skyline: #ecd2a8;
+  --road: #8a6f5c;
+  --ground: #fffcf4;
+  --page: #f8ecd8;
+}
+.world-root {
   font-family: 'Nunito', system-ui, sans-serif;
   color: var(--ink);
   background: var(--sky);
-}
-.world-root.theme-nacht {
-  --sky: #1f2d5c;
-  --sky-light: #9ec3ea;
-  --ink: #2d4fa8;
-  --paper: #fbf4e3;
-  --glass: #dbe6fb;
-  --skyline: #2c3d72;
-  --star: #ffe9a8;
-  --ground: #eef3fb;
-  --road: #3d4a70;
-  --tree: #c3e2d1;
-}
-.world-root.theme-gold {
-  --sky: #f8dfb4;
-  --sky-light: #f1b98a;
-  --ink: #8a3b2a;
-  --paper: #fff8ea;
-  --glass: #fdeccd;
-  --accent: #c8443a;
-  --gold: #f2b632;
-  --tree: #d7e7c2;
-  --skyline: #f0c98f;
-  --road: #7a5a48;
-  --ground: #fffaf0;
 }
 .world-root, .world-root * { transition: background-color .6s, border-color .6s, color .6s; }
 
@@ -223,10 +237,6 @@ p {
 .bulb { stroke: var(--ink); stroke-width: 1; animation: twinkle 1.7s ease-in-out infinite; }
 .star { fill: var(--star); animation: star-twinkle 3s ease-in-out infinite; }
 .smoke { fill: #fff; stroke: var(--ink); stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: smoke 3.6s ease-out infinite; }
-.flap { transform-box: fill-box; transition: transform 1.4s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.2s; }
-.flap-left { transform-origin: right center; transform: scaleX(0.08); }
-.flap-right { transform-origin: left center; transform: scaleX(0.08); }
-.flap.is-open { transform: scaleX(1); }
 .bow-fill { fill: var(--accent); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
 .bow { transform-origin: 200px 124px; animation: bow-sway 4s ease-in-out infinite; }
 .name-text { font-family: 'Dancing Script', cursive; font-size: 46px; font-weight: 700; fill: var(--ink); }
@@ -363,8 +373,6 @@ p {
 }
 
 /* ---------- Mehr Glitzer & Leben ---------- */
-.world-root.theme-nacht { --pink: #f39bbd; }
-.world-root.theme-gold { --pink: #f2a28a; }
 .roof-pink { fill: var(--pink); }
 .roof-pink-line { fill: none; stroke: var(--pink); stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
 .scallop { fill: var(--pink); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
@@ -384,3 +392,34 @@ p {
 @keyframes shooting { 0%, 82% { opacity: 0; transform: translate(0, 0); } 84% { opacity: 1; } 100% { opacity: 0; transform: translate(-180px, 70px); } }
 @keyframes float-heart { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-18px, -90px) scale(1.3) rotate(-15deg); } }
 @keyframes shimmer { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
+
+.garland-green { fill: none; stroke: #4f9a6c; stroke-width: 5; stroke-linecap: round; }
+.wreath-ring { fill: none; stroke: #4f9a6c; stroke-width: 5; }
+.door-wood { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+.win-warm { fill: #fbe3a6; stroke: var(--ink); stroke-width: 1.4; }
+
+.flag-red { fill: #d6423b; stroke: var(--ink); stroke-width: 1.4; }
+.addr-num { font-size: 14px; }
+.street-sign { fill: #3f7d5a; stroke: var(--ink); stroke-width: 2; }
+.street-text { fill: #fff; font-size: 16px; }
+
+/* ---------- Haus klappt auf (Vogelhaus-Effekt) ---------- */
+.front-doors { position: absolute; z-index: 8; perspective: 1100px; pointer-events: none; }
+.fd { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; transition: transform 1.8s cubic-bezier(0.22, 1.15, 0.36, 1) 0.35s; }
+.fd-left { left: 0; transform-origin: left center; }
+.fd-right { right: 0; transform-origin: right center; }
+.front-doors.is-open .fd-left { transform: rotateY(-114deg); }
+.front-doors.is-open .fd-right { transform: rotateY(114deg); }
+.fd-face { position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; border: 2.6px solid var(--ink); background: var(--paper); box-shadow: inset 0 0 0 7px var(--paper), inset 0 0 0 9px var(--ink); }
+.fd-front { transform: rotateY(0deg); }
+.fd-back { transform: rotateY(180deg); background: radial-gradient(var(--pink) 1.6px, transparent 1.8px) 0 0 / 14px 14px, var(--paper); }
+.fd-ribbon-v { position: absolute; top: 0; bottom: 0; width: 13%; background: var(--accent); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.fd-left .fd-ribbon-v { right: -2px; border-right: 0; }
+.fd-right .fd-ribbon-v { left: -2px; border-left: 0; }
+.fd-ribbon-h { position: absolute; left: 0; right: 0; top: 44%; height: 7%; background: var(--accent); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.fd-text { position: absolute; left: 0; right: 0; top: 60%; text-align: center; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: clamp(16px, 5.4vw, 30px); color: var(--ink); }
+.fd-heart, .fd-snow { position: absolute; left: 0; right: 0; top: 18%; text-align: center; font-size: clamp(18px, 6vw, 34px); color: var(--accent); }
+.fd-snow { color: var(--sky-light); -webkit-text-stroke: 1px var(--ink); }
+.fd-knob { position: absolute; top: 52%; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); border: 1.5px solid var(--ink); }
+.fd-left .fd-knob { right: 18%; }
+.fd-right .fd-knob { left: 18%; }

@@ -13,7 +13,7 @@ export default function Toast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-            className="glass-strong rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-2xl max-w-sm text-center"
+            className="paper-card rounded-2xl px-4 py-3 text-sm font-medium text-ink shadow-2xl max-w-sm text-center"
           >
             {toast.text}
           </motion.div>

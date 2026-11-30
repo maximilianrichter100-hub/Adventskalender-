@@ -14,15 +14,15 @@ export default function VideoBlock({ src, hint }) {
   if (failed) {
     if (!isTestMode) return null
     return (
-      <div className="mx-auto mb-6 flex aspect-[9/16] max-h-[60vh] w-full max-w-[300px] flex-col items-center justify-center gap-3 rounded-[26px] border border-dashed border-white/20 bg-white/5 p-6 text-center text-white/60">
-        <Film className="w-8 h-8 text-gold-300/80" />
+      <div className="mx-auto mb-6 flex aspect-[9/16] max-h-[60vh] w-full max-w-[300px] flex-col items-center justify-center gap-3 rounded-[26px] border border-dashed border-ink/30 bg-paper p-6 text-center text-ink/60">
+        <Film className="w-8 h-8 text-accent" />
         <p className="text-sm">{hint}</p>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto mb-6 w-full max-w-[300px] overflow-hidden rounded-[26px] border border-white/15 bg-black shadow-2xl shadow-black/50">
+    <div className="mx-auto mb-6 w-full max-w-[300px] overflow-hidden rounded-[26px] border border-ink/30 bg-black shadow-2xl shadow-black/50">
       <video
         className="block aspect-[9/16] w-full max-h-[60vh] object-cover bg-black"
         src={src}
