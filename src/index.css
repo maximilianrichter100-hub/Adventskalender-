@@ -147,16 +147,16 @@ p {
    ========================================================= */
 /* Farbwelten – gelten für die ganze App (data-theme am <html>) */
 :root {
-  --sky: #f1cfd8;
-  --sky-light: #c9d8f2;
-  --ink: #3557b4;
-  --ink-rgb: 53 87 180;
-  --paper: #fbf7ec;
-  --glass: #f4f0e6;
-  --accent: #d6668a;
-  --accent-rgb: 214 102 138;
-  --pink: #efb9ca;
-  --gold: #f6c3d2;
+  --sky: #ecc6d0;
+  --sky-light: #dfe6f4;
+  --ink: #3a5db3;
+  --ink-rgb: 58 93 179;
+  --paper: #f8f3e7;
+  --glass: #f3eee2;
+  --accent: #3a5db3;
+  --accent-rgb: 58 93 179;
+  --pink: #e3b3c1;
+  --gold: #f3dbe2;
   --mint: #c9d8f2;
   --tree: #fbf7ec;
   --ground: #fbf7ec;
@@ -305,7 +305,7 @@ p {
 .shutter.right { right: 0; transform-origin: right center; border-left-width: 1.2px; }
 .is-open .shutter.left { transform: rotateY(-122deg); }
 .is-open .shutter.right { transform: rotateY(122deg); }
-.shutter.single { left: 0; width: 100%; transform-origin: left center; background: var(--accent);
+.shutter.single { left: 0; width: 100%; transform-origin: left center; background: var(--paper);
   background-image: linear-gradient(to bottom, transparent 28%, var(--ink) 28%, var(--ink) calc(28% + 2px), transparent calc(28% + 2px)); }
 .shutter.single::after { content: ''; position: absolute; right: 14%; top: 55%; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); border: 1.5px solid var(--ink); }
 .is-open .shutter.single { transform: rotateY(-108deg); }
@@ -395,7 +395,7 @@ p {
 
 .garland-green { fill: none; stroke: var(--pink); stroke-width: 5; stroke-linecap: round; }
 .wreath-ring { fill: none; stroke: var(--ink); stroke-width: 5; }
-.door-wood { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+.door-wood { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
 .win-warm { fill: #fbe1e9; stroke: var(--ink); stroke-width: 1.4; }
 
 .flag-red { fill: var(--accent); stroke: var(--ink); stroke-width: 1.4; }
