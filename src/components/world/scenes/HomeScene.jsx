@@ -13,7 +13,7 @@ export default function HomeScene() {
           <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" />
         </filter>
       </defs>
-      <rect x="-20" y="-20" width="440" height="800" className="sky" />
+      <rect x="-400" y="-40" width="1200" height="840" className="sky" />
       <Stars items={[[44, 70, 2.5], [352, 60, 2], [70, 200, 2], [340, 230, 2.5], [30, 420, 2], [372, 460, 2]]} />
 
       <g filter="url(#sketch)">
@@ -68,7 +68,7 @@ export default function HomeScene() {
         <path d="M160 648 h80 l5 8 h-90 Z" className="house" />
 
         {/* Boden */}
-        <path d="M-10 648 Q60 640 120 648 T260 648 T410 646" className="ink" />
+        <path d="M-400 648 Q-200 640 -10 648 Q60 640 120 648 T260 648 T410 646 T800 648" className="ink" />
         <path d="M30 680 q8 -6 16 0 M300 700 q8 -6 16 0 M140 720 q8 -6 16 0 M240 676 q6 -4 12 0" className="ink thin faint" />
       </g>
     </svg>

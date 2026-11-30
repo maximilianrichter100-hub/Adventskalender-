@@ -1,149 +1,192 @@
-// Pixi-Buch-Szenen mit uns zwei als Strichmännchen (SVG 300 × 210, Füße auf y=0 der Figur)
+// Pixi-Buch als kleiner Animationsfilm: jede Seite ist eine choreografierte Szene (SVG 300 × 210).
+// Alle Abläufe laufen über CSS-Keyframes mit Verzögerungen (siehe index.css, Abschnitt „Film“).
 
-export function Person({ x, y, girl = false, walk = false, armUp = false, wave = false, flip = false, s = 1, bag = false }) {
+/** Strichmännchen. Füße auf y=0. boy = Maximilian mit Locken, girl = Angelina mit langen Haaren + Kleid */
+export function Person({ x = 0, y = 0, girl = false, s = 1, flip = false, walk = 0, arm = '', armL = '', cls = '', delay = 0 }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} className={walk ? 'p-walk' : ''}>
-      {/* Beine */}
-      <path d="M0 -18 L-6 0" className="st-line leg-a" />
-      <path d="M0 -18 L6 0" className="st-line leg-b" />
-      {/* Körper */}
-      {girl ? <path d="M0 -42 L-10 -15 H10 Z" className="st-dress" /> : <path d="M0 -42 V-18" className="st-line" />}
-      {/* Arme */}
-      <path d="M0 -38 L-10 -24" className={`st-line arm-a ${wave ? 'arm-wave' : ''}`} />
-      <path d="M0 -38 L10 -24" className={`st-line arm-b ${armUp ? 'arm-up' : ''}`} />
-      {bag && <path d="M8 -26 h10 v10 h-10 Z M11 -26 q2 -5 4 0" className="st-bag" />}
-      {/* Kopf */}
-      <circle cx="0" cy="-50" r="8" className="st-head" />
-      {girl ? (
-        <path d="M-8 -50 Q-9 -61 0 -60 Q9 -61 8 -50 Q12 -44 13 -36 M-8 -50 Q-11 -44 -12 -37" className="st-line" />
-      ) : (
-        <path d="M-6 -56 q3 -5 6 -2 q3 -4 6 1" className="st-line" />
-      )}
-      <circle cx="-3" cy="-51" r="0.9" className="st-dot" />
-      <circle cx="3" cy="-51" r="0.9" className="st-dot" />
-      <path d="M-3 -47 q3 2.5 6 0" className="st-line thin" />
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <g className={`person ${walk ? 'p-walk' : ''} ${cls}`} style={{ '--walk-n': walk * 2, '--d': `${delay}s` }}>
+        <path d="M0 -18 L-6 0" className="st-line leg-a" />
+        <path d="M0 -18 L6 0" className="st-line leg-b" />
+        {girl ? <path d="M0 -42 L-11 -14 H11 Z" className="st-dress" /> : <path d="M0 -42 V-18" className="st-line" />}
+        <path d="M0 -38 L-10 -24" className={`st-line arm-a ${armL}`} />
+        <path d="M0 -38 L10 -24" className={`st-line arm-b ${arm}`} />
+        <circle cx="0" cy="-50" r="8" className="st-head" />
+        {girl ? (
+          <path d="M-8 -50 Q-9 -61 0 -60.5 Q9 -61 8 -50 Q12 -44 13 -35 M-8 -50 Q-11 -44 -13 -36 M-2 -60 q-4 4 -6 8" className="st-line" />
+        ) : (
+          <path
+            d="M-8 -52 a2.6 2.6 0 1 1 3 -4 a2.6 2.6 0 1 1 4 -2.5 a2.6 2.6 0 1 1 4.5 0 a2.6 2.6 0 1 1 3.5 3 a2.6 2.6 0 1 1 1.4 4.2"
+            className="st-line curls"
+          />
+        )}
+        <circle cx="-3" cy="-51" r="0.95" className="st-dot" />
+        <circle cx="3" cy="-51" r="0.95" className="st-dot" />
+        <path d="M-3 -47 q3 2.6 6 0" className="st-line thin" />
+        {girl && <circle cx="-5.5" cy="-47.5" r="1.6" className="st-blush" />}
+        {girl && <circle cx="5.5" cy="-47.5" r="1.6" className="st-blush" />}
+      </g>
     </g>
   )
 }
 
-const Ground = () => <path d="M10 186 Q80 180 150 186 T290 185" className="st-line" />
-const Snow = () => (
+const Heart = ({ x, y, s = 1, cls = '' }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M0 6 c-9 -8 -12 -14 -6 -17 c3 -1.5 5 0 6 3 c1 -3 3 -4.5 6 -3 c6 3 3 9 -6 17 Z" className={`st-heart ${cls}`} />
+  </g>
+)
+
+const Snow = ({ n = 14 }) => (
   <g className="st-snow">
-    {[[30, 20], [80, 40], [140, 15], [200, 35], [260, 22], [110, 70], [240, 75], [50, 90]].map(([x, y], i) => (
-      <circle key={i} cx={x} cy={y} r="1.8" style={{ animationDelay: `${i * 0.4}s` }} />
+    {Array.from({ length: n }, (_, i) => (
+      <circle key={i} cx={(i * 53) % 300} cy={-10 - ((i * 37) % 60)} r={1.4 + (i % 3) * 0.6} style={{ animationDelay: `${(i * 0.37) % 4}s`, animationDuration: `${4 + (i % 4)}s` }} />
     ))}
   </g>
 )
 
-function Tree({ x, y, s = 1 }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M0 -92 L-22 -58 H-12 L-32 -26 H-18 L-40 6 H40 L18 -26 H32 L12 -58 H22 Z" className="st-fill" />
-      <rect x="-5" y="6" width="10" height="10" className="st-fill" />
-      {[[-12, -50], [10, -40], [-20, -14], [16, -8], [0, -24], [-6, -70]].map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r="3" className="st-bulb" style={{ animationDelay: `${i * 0.3}s` }} />
-      ))}
+const Ground = ({ w = 300 }) => <path d={`M-40 186 Q80 180 150 186 T${w + 40} 185`} className="st-line" />
+
+const FloatHearts = ({ x, y, delay = 0 }) =>
+  [0, 1, 2, 3].map((i) => (
+    <g key={i} className="st-rise" style={{ '--d': `${delay + i * 0.55}s` }}>
+      <Heart x={x + (i % 2 ? 10 : -10)} y={y} s={0.45} />
     </g>
-  )
-}
+  ))
 
 export const SCENES = [
   {
     caption: 'You & me',
     render: () => (
-      <>
+      <g className="cam cam-zoom">
         <Snow />
         <Ground />
-        <g className="st-enter-left">
-          <Person x={122} y={186} s={1.5} />
+        <g className="st-walk-l">
+          <Person x={126} y={186} s={1.55} walk={2.2} arm="arm-reach" delay={2.3} />
         </g>
-        <g className="st-enter-right">
-          <Person x={178} y={186} s={1.5} girl flip />
+        <g className="st-walk-r">
+          <Person x={174} y={186} s={1.55} girl flip walk={2.2} arm="arm-reach" delay={2.3} />
         </g>
-        <path d="M150 132 c-8 -9 -18 -2 0 12 c18 -14 8 -21 0 -12" className="st-heart st-float" />
-      </>
+        <g className="st-pop" style={{ '--d': '2.7s' }}>
+          <Heart x={150} y={112} s={1.6} />
+        </g>
+        <FloatHearts x={150} y={100} delay={3.2} />
+      </g>
     ),
   },
   {
     caption: 'Christmas shopping',
     render: () => (
-      <>
+      <g className="cam cam-pan">
         <Snow />
-        <Ground />
-        {/* Marktstand */}
-        <path d="M196 186 V110 M286 186 V110" className="st-line" />
-        <path d="M188 112 H294 L286 92 H196 Z" className="st-fill" />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path key={i} d={`M${198 + i * 18} 92 h9 l2 20 h-11 Z`} className="st-awning" />
-        ))}
-        <path d="M200 150 h82 v8 h-82 Z" className="st-fill" />
-        <path d="M212 150 l6 -12 l6 12 M238 150 l5 -10 l5 10 M262 150 h10 v-10 h-10 Z" className="st-line thin" />
-        <g className="st-walk-in">
-          <Person x={0} y={186} s={1.35} walk bag />
-          <Person x={34} y={186} s={1.35} girl walk bag />
+        <Ground w={360} />
+        <g transform="translate(40 0)">
+          <path d="M196 186 V112 M286 186 V112" className="st-line" />
+          <path d="M188 114 H294 L286 92 H196 Z" className="st-fill" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path key={i} d={`M${198 + i * 18} 92 h9 l2 22 h-11 Z`} className="st-awning" />
+          ))}
+          <path d="M200 150 h82 v8 h-82 Z" className="st-fill" />
+          <path d="M212 150 l6 -12 l6 12 M238 150 l5 -10 l5 10" className="st-line thin" />
+          <g className="st-gift-fly">
+            <rect x="262" y="138" width="12" height="12" className="st-gift" />
+            <path d="M268 138 v12 M262 144 h12" className="st-line thin" />
+          </g>
+          {[206, 226, 246, 266].map((x, i) => (
+            <circle key={x} cx={x} cy="118" r="2.6" className="st-bulb" style={{ animationDelay: `${i * 0.3}s` }} />
+          ))}
         </g>
-      </>
+        <g className="st-walk-in">
+          <Person x={0} y={186} s={1.4} walk={3.4} />
+          <g className="st-bag-swing">
+            <path d="M12 154 h11 v11 h-11 Z M15 154 q2.5 -5 5 0" className="st-bag" />
+          </g>
+          <Person x={36} y={186} s={1.4} girl walk={3.4} cls="st-hop" delay={4.2} />
+        </g>
+      </g>
     ),
   },
   {
     caption: 'Decorating the tree',
     render: () => (
-      <>
+      <g className="cam cam-tilt">
         <Ground />
-        <Tree x={150} y={168} s={1.2} />
-        <path d="M150 50 l5 11 h12 l-10 8 l4 12 l-11 -7 l-11 7 l4 -12 l-10 -8 h12 Z" className="st-star st-pop" />
-        <Person x={96} y={186} s={1.45} armUp />
-        <Person x={206} y={186} s={1.45} girl flip armUp />
-        <circle cx="190" cy="118" r="5" className="st-heart st-swing" />
-      </>
+        <g transform="translate(150 168) scale(1.25)">
+          <path d="M0 -92 L-22 -58 H-12 L-32 -26 H-18 L-40 6 H40 L18 -26 H32 L12 -58 H22 Z" className="st-fill" />
+          <rect x="-5" y="6" width="10" height="10" className="st-fill" />
+          {[[-12, -50], [10, -40], [-20, -14], [16, -8], [0, -24], [-6, -70], [24, -16], [-26, -2]].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r="3.2" className="st-bauble" style={{ '--d': `${2.1 + i * 0.18}s` }} />
+          ))}
+          <path d="M-14 -56 Q0 -50 14 -58 M-24 -24 Q0 -14 26 -26 M-34 0 Q0 12 36 -2" className="st-garland" />
+        </g>
+        <g className="st-star-fly">
+          <path d="M0 -12 l4 9 h10 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 h10 Z" className="st-star" />
+        </g>
+        <Person x={92} y={186} s={1.5} arm="arm-place" />
+        <Person x={210} y={186} s={1.5} girl flip arm="arm-clap" armL="arm-clap2" />
+        <FloatHearts x={210} y={88} delay={3.6} />
+      </g>
     ),
   },
   {
     caption: 'Skating in New York',
     render: () => (
-      <>
+      <g className="cam cam-drift">
+        <circle cx="262" cy="34" r="12" className="st-fill" />
         <g className="st-skyline">
-          <path d="M20 150 V70 H30 V50 H34 V30 H38 V50 H42 V70 H52 V150" />
-          <path d="M240 150 V80 Q240 64 252 54 Q264 64 264 80 V150" />
-          <path d="M70 150 V100 H96 V150 M200 150 V96 H226 V150" />
+          <path d="M14 150 V70 H24 V50 H28 V28 H32 V50 H36 V70 H46 V150" />
+          <path d="M236 150 V82 Q236 64 248 54 Q260 64 260 82 V150" />
+          <path d="M62 150 V100 H90 V150 M196 150 V96 H224 V150 M104 150 V118 H128 V150" />
+          {[[20, 80], [38, 96], [70, 110], [80, 126], [204, 104], [214, 124], [244, 96], [252, 112]].map(([x, y], i) => (
+            <rect key={i} x={x} y={y} width="5" height="6" className="st-win" style={{ animationDelay: `${i * 0.45}s` }} />
+          ))}
         </g>
-        <ellipse cx="150" cy="172" rx="128" ry="26" className="st-fill" />
-        <path id="skate-loop" d="M50 170 A100 16 0 1 0 250 170 A100 16 0 1 0 50 170" fill="none" />
+        <ellipse cx="150" cy="172" rx="132" ry="27" className="st-ice" />
+        <path id="skate-loop" d="M46 170 A104 16 0 1 0 254 170 A104 16 0 1 0 46 170" fill="none" />
         <g>
-          <g transform="translate(-14 4)">
-            <Person x={0} y={0} s={1.15} />
+          <g transform="translate(-13 4)">
+            <Person s={1.2} arm="arm-reach" />
           </g>
-          <g transform="translate(14 4)">
-            <Person x={0} y={0} s={1.15} girl />
+          <g transform="translate(13 4)">
+            <Person s={1.2} girl flip arm="arm-reach" />
           </g>
-          <animateMotion dur="6s" repeatCount="indefinite">
+          <animateMotion dur="5.5s" repeatCount="indefinite">
             <mpath href="#skate-loop" />
           </animateMotion>
         </g>
-        <Snow />
-      </>
+        <Snow n={18} />
+      </g>
     ),
   },
   {
-    caption: 'Coming to you ✈',
+    caption: 'Coming to you',
     render: () => (
-      <>
-        <text x="26" y="132" textAnchor="middle" className="st-label">DE</text>
-        <text x="276" y="96" textAnchor="middle" className="st-label">USA</text>
-        <path id="flight" d="M34 150 Q150 10 258 140" className="st-line dashed" />
+      <g className="cam cam-follow">
+        <text x="30" y="120" textAnchor="middle" className="st-label">DE</text>
+        <path d="M20 186 H60" className="st-line" />
+        {[90, 140, 190, 240, 290].map((x) => (
+          <path key={x} d={`M${x} 190 q6 -5 12 0 q6 5 12 0`} className="st-line thin st-wave" />
+        ))}
+        <text x="420" y="96" textAnchor="middle" className="st-label">USA</text>
+        <path d="M330 186 H470" className="st-line" />
+        <path id="flight" d="M36 150 Q200 -10 380 176" className="st-line dashed" />
         <g>
-          <path d="M-14 -3 H10 Q16 -3 18 0 Q16 3 10 3 H-14 Z M-12 -3 l-4 -7 h4 l6 7 M0 1 l-6 9 h4 l10 -9" className="st-plane" />
-          <animateMotion dur="3.2s" fill="freeze" rotate="auto">
+          <g transform="scale(1.3)">
+            <path d="M-16 -3 H10 Q17 -3 19 0 Q17 3 10 3 H-16 Z" className="st-plane" />
+            <path d="M-13 -3 l-5 -8 h5 l7 8 M-1 1 l-7 10 h5 l11 -10" className="st-plane" />
+          </g>
+          <animateMotion dur="3.4s" begin="0.3s" fill="freeze" rotate="auto">
             <mpath href="#flight" />
           </animateMotion>
         </g>
-        <Ground />
-        <g className="st-hug">
-          <Person x={244} y={186} s={1.3} />
-          <Person x={262} y={186} s={1.3} girl flip />
+        <Person x={430} y={186} s={1.4} girl flip arm="arm-wave" />
+        <g className="st-run-in">
+          <Person x={382} y={186} s={1.4} walk={1.2} delay={4.6} />
         </g>
-        <path d="M253 112 c-8 -9 -18 -2 0 12 c18 -14 8 -21 0 -12" className="st-heart st-late-pop" />
-      </>
+        <g className="st-pop" style={{ '--d': '5.2s' }}>
+          <Heart x={418} y={110} s={1.9} />
+        </g>
+        <FloatHearts x={418} y={96} delay={5.5} />
+      </g>
     ),
   },
 ]

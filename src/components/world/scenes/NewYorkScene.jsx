@@ -10,7 +10,7 @@ export default function NewYorkScene() {
   ]
   return (
     <svg viewBox="0 0 400 760" className="scene-svg" aria-hidden="true">
-      <rect x="-20" y="-20" width="440" height="800" className="sky" />
+      <rect x="-400" y="-40" width="1200" height="840" className="sky" />
       <Stars items={[[24, 40, 2], [120, 60], [290, 34, 2], [380, 60], [60, 160, 2], [350, 190, 2]]} />
       <g transform="translate(110 50)">
         <ShootingStar delay="4s" />
@@ -115,17 +115,17 @@ export default function NewYorkScene() {
       </g>
 
       {/* Straße mit Taxi */}
-      <path d="M-10 640 H410 V650 H-10 Z" className="paper" />
-      <path d="M-10 650 H410 V684 H-10 Z" className="road" />
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <path key={i} d={`M${10 + i * 72} 667 h34`} className="lane" />
+      <path d="M-400 640 H800 V650 H-400 Z" className="paper" />
+      <path d="M-400 650 H800 V684 H-400 Z" className="road" />
+      {Array.from({ length: 16 }, (_, i) => (
+        <path key={i} d={`M${-390 + i * 72} 667 h34`} className="lane" />
       ))}
       <g className="taxi">
         <Taxi />
       </g>
 
       {/* Plaza mit Eisbahn */}
-      <path d="M-10 684 H410 V770 H-10 Z" className="ground" />
+      <path d="M-400 684 H800 V800 H-400 Z" className="ground" />
       <ellipse cx="200" cy="720" rx="168" ry="30" className="rink" />
       <ellipse cx="200" cy="720" rx="156" ry="23" className="ink thin faint" />
       <text x="200" y="728" textAnchor="middle" className="hand-text rink-text">Rockefeller Center</text>

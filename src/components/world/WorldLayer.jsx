@@ -38,6 +38,7 @@ export default function WorldLayer({ active }) {
     return w >= 0 && w < WORLDS.length ? w : 0
   })
   const [opening, setOpening] = useState(null)
+  const [revealing, setRevealing] = useState(false)
   const [wobble, setWobble] = useState({})
   const [highlight, setHighlight] = useState(null)
   const [size, setSize] = useState({ w: 0, h: 0, scale: 1 })
@@ -49,6 +50,12 @@ export default function WorldLayer({ active }) {
   const placed = useRef(0)
 
   useEffect(() => save('world', world), [world])
+  useEffect(() => {
+    if (!app.introDone) return
+    setRevealing(true)
+    const t = setTimeout(() => setRevealing(false), 4500)
+    return () => clearTimeout(t)
+  }, [app.introDone])
   useEffect(() => {
     if (active) setOpening(null)
   }, [active])
@@ -347,13 +354,15 @@ export default function WorldLayer({ active }) {
                 <div className={`world-ground ground-${w.id}`} style={{ height: (VIEW_H - 628) * size.scale + DOCK_PAD }} />
                 <div className="absolute left-1/2 -translate-x-1/2" style={{ width: sceneW, height: sceneH, bottom: DOCK_PAD }}>
                   <div
-                    className={`zoom-layer ${gesturing ? '' : 'is-smooth'}`}
+                    className={`zoom-layer ${gesturing ? '' : 'is-smooth'} ${revealing && w.id === 'home' ? 'reveal' : ''}`}
                     style={{ transform: world === wi ? `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})` : 'none' }}
                   >
                   <Scene />
-                  {DOORS.filter((d) => d.locationId === w.id).map((d) => (
+                  {DOORS.filter((d) => d.locationId === w.id).map((d, di) => (
                     <Door
                       key={d.day}
+                      door={d}
+                      index={di}
                       ref={(el) => (doorRefs.current[d.day] = el)}
                       day={d.day}
                       slot={SLOTS[w.id][d.slot]}
@@ -375,7 +384,7 @@ export default function WorldLayer({ active }) {
         </motion.div>
       </div>
 
-      <AnimatePresence>{active && opening && <BigDoorOpen key={opening} day={opening} />}</AnimatePresence>
+      <AnimatePresence>{active && opening && <BigDoorOpen key={opening} day={opening} door={getDoor(opening)} />}</AnimatePresence>
 
       {/* Himmel-Effekte */}
       <div className="pointer-events-none absolute inset-0">
@@ -406,8 +415,8 @@ export default function WorldLayer({ active }) {
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <AnimatePresence mode="wait">
-                  <motion.div key={world} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="paper-pill hand text-[17px]">
-                    {WORLDS[world].title} <span className="text-[14px] opacity-70">♥ {hearts.length}/{HIDDEN_HEARTS.length}</span>
+                  <motion.div key={world} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="paper-pill hand text-[17px] whitespace-nowrap gap-1.5">
+                    {WORLDS[world].title} <span className="text-[14px] opacity-70 whitespace-nowrap">♥ {hearts.length}/{HIDDEN_HEARTS.length}</span>
                   </motion.div>
                 </AnimatePresence>
                 <MusicPill paper />
@@ -415,7 +424,7 @@ export default function WorldLayer({ active }) {
             </div>
 
             {/* Steuerung rechts */}
-            <div className="pointer-events-auto absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+            <div className="ctrl-col pointer-events-auto absolute right-2 top-[58%] -translate-y-1/2 flex flex-col gap-2">
               <button type="button" className="ctrl-btn" onClick={() => zoomBy(1.4)} aria-label="Hineinzoomen"><Plus className="w-4 h-4" /></button>
               <button type="button" className="ctrl-btn" onClick={() => zoomBy(1 / 1.4)} aria-label="Herauszoomen"><Minus className="w-4 h-4" /></button>
               <button type="button" className="ctrl-btn" onClick={() => goWorld(world - 1)} disabled={world === 0} aria-label="Nach oben"><ChevronUp className="w-4 h-4" /></button>

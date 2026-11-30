@@ -12,6 +12,12 @@ export default function FrontDoors({ open }) {
   }
   return (
     <div className={`front-doors ${open ? 'is-open' : ''}`} style={style} aria-hidden="true">
+      {open && <div className="fd-light" />}
+      {open &&
+        Array.from({ length: 14 }, (_, i) => {
+          const a = (i / 14) * Math.PI * 2
+          return <span key={i} className="fd-spark" style={{ '--dx': `${Math.cos(a) * 140}px`, '--dy': `${Math.sin(a) * 160}px`, animationDelay: `${0.9 + (i % 4) * 0.07}s` }}>{i % 2 ? '✦' : '♥'}</span>
+        })}
       <div className="fd fd-left">
         <div className="fd-face fd-front">
           <span className="fd-ribbon-v" />

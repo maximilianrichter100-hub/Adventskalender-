@@ -4,7 +4,7 @@ import { ChevronsRight, Heart } from 'lucide-react'
 import { config } from '../../config'
 import { SCENES } from './StoryScenes'
 
-const PAGE_MS = 4200
+const PAGE_MS = 7000
 
 /**
  * Einstieg: versiegelter Brief → erste Berührung startet die Musik → Brief öffnet sich →
@@ -22,8 +22,9 @@ export default function LetterIntro({ onAccept, onDone }) {
     onAccept()
   }
 
-  // Musik schon bei der allerersten Berührung irgendwo starten
+  // Musik: sofort versuchen (wo der Browser es erlaubt), sonst bei der allerersten Berührung
   useEffect(() => {
+    onAccept()
     const first = () => startMusic()
     window.addEventListener('pointerdown', first, { once: true })
     window.addEventListener('touchstart', first, { once: true })

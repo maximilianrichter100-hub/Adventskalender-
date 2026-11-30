@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion'
 import { Heart } from 'lucide-react'
+import { TYPE_ICON } from './Door'
 
 /** Großer Öffnen-Effekt: Das Türchen kommt groß nach vorne und die Läden schwingen langsam auf */
-export default function BigDoorOpen({ day }) {
+export default function BigDoorOpen({ day, door }) {
+  const Icon = TYPE_ICON[door?.type] || Heart
   return (
     <motion.div className="bigdoor-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
       <motion.div
@@ -13,8 +15,9 @@ export default function BigDoorOpen({ day }) {
       >
         <div className="bigdoor-rays" />
         <div className="bigdoor-inside">
-          <motion.div initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }} transition={{ delay: 1.05, duration: 0.6 }}>
-            <Heart className="w-16 h-16" fill="currentColor" />
+          {door?.thumb ? <img src={door.thumb} alt="" className="bigdoor-img" /> : null}
+          <motion.div initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }} transition={{ delay: 1.05, duration: 0.6 }} style={{ position: 'absolute' }}>
+            <Icon className="w-16 h-16" strokeWidth={2} />
           </motion.div>
         </div>
         <div className="bigdoor-shutter left" />
