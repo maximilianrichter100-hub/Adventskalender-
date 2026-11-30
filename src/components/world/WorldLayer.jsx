@@ -54,7 +54,16 @@ export default function WorldLayer({ active }) {
     if (!app.introDone) return
     setRevealing(true)
     const t = setTimeout(() => setRevealing(false), 4500)
-    return () => clearTimeout(t)
+    // Nach dem Aufklappen automatisch das heutige Türchen zeigen (einmal pro Sitzung)
+    const t2 = setTimeout(() => {
+      if (sessionStorage.getItem('shown-today')) return
+      sessionStorage.setItem('shown-today', '1')
+      findDoorRef.current?.()
+    }, 4200)
+    return () => {
+      clearTimeout(t)
+      clearTimeout(t2)
+    }
   }, [app.introDone])
   useEffect(() => {
     if (active) setOpening(null)
@@ -328,6 +337,8 @@ export default function WorldLayer({ active }) {
     })
   }
 
+  const findDoorRef = useRef(null)
+  findDoorRef.current = findDoor
   const cd = getCountdown(now)
   const themeName = THEMES.find((t) => t.id === app.theme)?.name
   const sceneW = VIEW_W * size.scale
