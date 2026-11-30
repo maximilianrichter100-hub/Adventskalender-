@@ -1,7 +1,7 @@
 [
   {
     "day": 1,
-    "locationId": "postoffice",
+    "locationId": "home",
     "slot": 0,
     "type": "video-scratch",
     "title": "Willkommen im Dezember",
@@ -14,7 +14,7 @@
   },
   {
     "day": 2,
-    "locationId": "cinema",
+    "locationId": "rockefeller",
     "slot": 0,
     "type": "vlog",
     "title": "Daily Vlog",
@@ -24,35 +24,55 @@
   },
   {
     "day": 3,
-    "locationId": "airport",
+    "locationId": "newyork",
     "slot": 0,
     "type": "quiz",
     "title": "Wie gut kennst du uns?",
     "questions": [
       {
         "question": "Wo hatten wir unser erstes Date?",
-        "options": ["Im Café", "Im Kino", "Beim Spaziergang", "Beim Italiener"],
+        "options": [
+          "Im Café",
+          "Im Kino",
+          "Beim Spaziergang",
+          "Beim Italiener"
+        ],
         "answer": 0,
         "right": "Volltreffer! Du erinnerst dich an alles. 🥹",
         "wrong": "Hmm… ich glaube, da muss ich dich nochmal hinführen."
       },
       {
         "question": "Was bestelle ich IMMER beim Bäcker?",
-        "options": ["Brezel", "Croissant", "Zimtschnecke", "Laugenstange"],
+        "options": [
+          "Brezel",
+          "Croissant",
+          "Zimtschnecke",
+          "Laugenstange"
+        ],
         "answer": 0,
         "right": "Natürlich! Du kennst mich einfach.",
         "wrong": "Knapp daneben – aber ich verzeih dir."
       },
       {
         "question": "Wie viele Stunden Zeitverschiebung liegen zwischen uns?",
-        "options": ["3 Stunden", "6 Stunden", "9 Stunden", "12 Stunden"],
+        "options": [
+          "3 Stunden",
+          "6 Stunden",
+          "9 Stunden",
+          "12 Stunden"
+        ],
         "answer": 1,
         "right": "Richtig – und trotzdem passen wir perfekt zusammen.",
         "wrong": "Fast! Gefühlt sind es aber eh null Stunden."
       },
       {
         "question": "Was machen wir als Erstes, wenn ich in den USA lande?",
-        "options": ["Essen gehen", "Ganz lange umarmen", "Shoppen", "Schlafen"],
+        "options": [
+          "Essen gehen",
+          "Ganz lange umarmen",
+          "Shoppen",
+          "Schlafen"
+        ],
         "answer": 1,
         "right": "Genau das. Ich lass dich nicht mehr los. 🤍",
         "wrong": "Auch gut – aber zuerst gibt’s eine riesige Umarmung!"
@@ -63,25 +83,25 @@
       "text": "Du suchst den Film aus, ich bring die Snacks mit. Einlösbar, sobald ich bei dir bin."
     }
   },
-  { "day": 4, "locationId": "cinema", "slot": 1, "type": "memory", "title": "Unser erstes Foto", "image": "./media/day4.jpg", "caption": "Weißt du noch, wie das war?", "audio": "./media/day4.m4a", "text": "Ich hab dir dazu eine kleine Sprachnachricht aufgenommen." },
-  { "day": 5, "locationId": "village", "slot": 0, "type": "ticket", "title": "Dein Gutschein", "ticket": { "from": "Ich", "to": "Angelina", "label": "Gutschein", "detail": "Ein Frühstück im Bett", "seat": "Sitzplatz: neben mir", "date": "Einlösbar ab 25.12." }, "text": "Kaffee, Pancakes, und ich bring alles ans Bett." },
-  { "day": 6, "locationId": "village", "slot": 1, "type": "comingsoon", "title": "Nikolaus-Überraschung", "text": "Hier wartet bald etwas für dich." },
-  { "day": 7, "locationId": "postoffice", "slot": 1, "type": "comingsoon", "title": "Post vom Nordpol", "text": "Hier wartet bald etwas für dich." },
-  { "day": 8, "locationId": "village", "slot": 2, "type": "comingsoon", "title": "Türchen 8", "text": "Hier wartet bald etwas für dich." },
-  { "day": 9, "locationId": "cinema", "slot": 2, "type": "comingsoon", "title": "Filmabend", "text": "Hier wartet bald etwas für dich." },
-  { "day": 10, "locationId": "village", "slot": 3, "type": "comingsoon", "title": "Türchen 10", "text": "Hier wartet bald etwas für dich." },
-  { "day": 11, "locationId": "postoffice", "slot": 2, "type": "comingsoon", "title": "Ein Brief für dich", "text": "Hier wartet bald etwas für dich." },
-  { "day": 12, "locationId": "airport", "slot": 1, "type": "comingsoon", "title": "Halbzeit am Gate", "text": "Hier wartet bald etwas für dich." },
-  { "day": 13, "locationId": "village", "slot": 4, "type": "comingsoon", "title": "Türchen 13", "text": "Hier wartet bald etwas für dich." },
-  { "day": 14, "locationId": "cinema", "slot": 3, "type": "comingsoon", "title": "Kinoabend", "text": "Hier wartet bald etwas für dich." },
-  { "day": 15, "locationId": "postoffice", "slot": 3, "type": "comingsoon", "title": "Türchen 15", "text": "Hier wartet bald etwas für dich." },
-  { "day": 16, "locationId": "village", "slot": 5, "type": "comingsoon", "title": "Türchen 16", "text": "Hier wartet bald etwas für dich." },
-  { "day": 17, "locationId": "village", "slot": 6, "type": "comingsoon", "title": "Türchen 17", "text": "Hier wartet bald etwas für dich." },
-  { "day": 18, "locationId": "airport", "slot": 2, "type": "comingsoon", "title": "Bald geht’s los", "text": "Hier wartet bald etwas für dich." },
-  { "day": 19, "locationId": "cinema", "slot": 4, "type": "comingsoon", "title": "Türchen 19", "text": "Hier wartet bald etwas für dich." },
-  { "day": 20, "locationId": "postoffice", "slot": 4, "type": "comingsoon", "title": "Türchen 20", "text": "Hier wartet bald etwas für dich." },
-  { "day": 21, "locationId": "village", "slot": 7, "type": "comingsoon", "title": "Türchen 21", "text": "Hier wartet bald etwas für dich." },
-  { "day": 22, "locationId": "village", "slot": 8, "type": "comingsoon", "title": "Türchen 22", "text": "Hier wartet bald etwas für dich." },
-  { "day": 23, "locationId": "village", "slot": 9, "type": "comingsoon", "title": "Fast geschafft", "text": "Hier wartet bald etwas für dich." },
-  { "day": 24, "locationId": "airport", "slot": 3, "type": "ticket", "title": "Das große Finale", "ticket": { "from": "DE", "to": "USA", "label": "Boarding Pass", "detail": "Flug zu Angelina", "seat": "Sitz: direkt neben dir", "date": "25. Dezember 2026" }, "text": "Morgen ist es so weit. Ich steig in den Flieger – und dann bin ich endlich bei dir. Frohe Weihnachten!" }
+  {"day": 4, "locationId": "home", "slot": 1, "type": "memory", "title": "Unser erstes Foto", "image": "./media/day4.jpg", "caption": "Weißt du noch, wie das war?", "audio": "./media/day4.m4a", "text": "Ich hab dir dazu eine kleine Sprachnachricht aufgenommen."},
+  {"day": 5, "locationId": "rockefeller", "slot": 1, "type": "ticket", "title": "Dein Gutschein", "ticket": {"from": "Ich", "to": "Angelina", "label": "Gutschein", "detail": "Ein Frühstück im Bett", "seat": "Sitzplatz: neben mir", "date": "Einlösbar ab 25.12."}, "text": "Kaffee, Pancakes, und ich bring alles ans Bett."},
+  {"day": 6, "locationId": "newyork", "slot": 1, "type": "comingsoon", "title": "Nikolaus-Überraschung", "text": "Hier wartet bald etwas für dich."},
+  {"day": 7, "locationId": "home", "slot": 2, "type": "comingsoon", "title": "Post für dich", "text": "Hier wartet bald etwas für dich."},
+  {"day": 8, "locationId": "rockefeller", "slot": 2, "type": "comingsoon", "title": "Türchen 8", "text": "Hier wartet bald etwas für dich."},
+  {"day": 9, "locationId": "newyork", "slot": 2, "type": "comingsoon", "title": "Filmabend", "text": "Hier wartet bald etwas für dich."},
+  {"day": 10, "locationId": "home", "slot": 3, "type": "comingsoon", "title": "Türchen 10", "text": "Hier wartet bald etwas für dich."},
+  {"day": 11, "locationId": "rockefeller", "slot": 3, "type": "comingsoon", "title": "Ein Brief für dich", "text": "Hier wartet bald etwas für dich."},
+  {"day": 12, "locationId": "newyork", "slot": 3, "type": "comingsoon", "title": "Halbzeit in New York", "text": "Hier wartet bald etwas für dich."},
+  {"day": 13, "locationId": "home", "slot": 4, "type": "comingsoon", "title": "Türchen 13", "text": "Hier wartet bald etwas für dich."},
+  {"day": 14, "locationId": "rockefeller", "slot": 4, "type": "comingsoon", "title": "Unter dem großen Baum", "text": "Hier wartet bald etwas für dich."},
+  {"day": 15, "locationId": "newyork", "slot": 4, "type": "comingsoon", "title": "Türchen 15", "text": "Hier wartet bald etwas für dich."},
+  {"day": 16, "locationId": "home", "slot": 5, "type": "comingsoon", "title": "Türchen 16", "text": "Hier wartet bald etwas für dich."},
+  {"day": 17, "locationId": "rockefeller", "slot": 5, "type": "comingsoon", "title": "Türchen 17", "text": "Hier wartet bald etwas für dich."},
+  {"day": 18, "locationId": "newyork", "slot": 5, "type": "comingsoon", "title": "Bald geht’s los", "text": "Hier wartet bald etwas für dich."},
+  {"day": 19, "locationId": "home", "slot": 6, "type": "comingsoon", "title": "Türchen 19", "text": "Hier wartet bald etwas für dich."},
+  {"day": 20, "locationId": "rockefeller", "slot": 6, "type": "comingsoon", "title": "Türchen 20", "text": "Hier wartet bald etwas für dich."},
+  {"day": 21, "locationId": "newyork", "slot": 6, "type": "comingsoon", "title": "Türchen 21", "text": "Hier wartet bald etwas für dich."},
+  {"day": 22, "locationId": "rockefeller", "slot": 7, "type": "comingsoon", "title": "Türchen 22", "text": "Hier wartet bald etwas für dich."},
+  {"day": 23, "locationId": "newyork", "slot": 7, "type": "comingsoon", "title": "Fast geschafft", "text": "Hier wartet bald etwas für dich."},
+  {"day": 24, "locationId": "home", "slot": 7, "type": "ticket", "title": "Das große Finale", "ticket": {"from": "DE", "to": "USA", "label": "Boarding Pass", "detail": "Flug zu Angelina", "seat": "Sitz: direkt neben dir", "date": "25. Dezember 2026"}, "text": "Morgen ist es so weit. Ich steig in den Flieger – und dann bin ich endlich bei dir. Frohe Weihnachten!"}
 ]

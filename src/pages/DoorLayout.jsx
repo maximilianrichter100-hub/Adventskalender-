@@ -11,7 +11,7 @@ export default function DoorLayout({ door, children, wide = false }) {
       <header className="sticky top-0 z-10 border-b border-white/10 bg-night-950/75 backdrop-blur-xl pt-[calc(env(safe-area-inset-top)+var(--banner-h))]">
         <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 py-2.5">
           <button type="button" onClick={() => navigate('/')} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[13px] font-semibold hover:bg-white/15 active:scale-[0.97] transition">
-            <ArrowLeft className="w-4 h-4" /> Zurück zum Nordpol
+            <ArrowLeft className="w-4 h-4" /> Zurück zur Winterwelt
           </button>
           <div className="ml-auto flex flex-col items-end leading-tight min-w-0">
             <span className="font-display text-[17px] font-bold text-gold-300">Türchen {door?.day}</span>

@@ -13,7 +13,7 @@ function Shell() {
 
   return (
     <>
-      {/* Die 3D-Welt bleibt dauerhaft gemountet → Kamera & Zustand bleiben erhalten */}
+      {/* Die Winterwelt bleibt dauerhaft gemountet → Zustand bleibt erhalten */}
       <WorldLayer active={isWorld} />
       <AnimatePresence mode="wait">
         <motion.div

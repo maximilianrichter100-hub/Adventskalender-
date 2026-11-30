@@ -1,82 +1,84 @@
 import { motion } from 'framer-motion'
-import { Sparkles } from 'lucide-react'
+import { Plane } from 'lucide-react'
 import { config } from '../../config'
 import { useNow } from '../../lib/useNow'
-import { formatToday, getCountdown, getDailyMessage, getDecemberDay, getTripProgress } from '../../lib/time'
-import FlightBar from './FlightBar'
+import { formatToday, getCountdown, getDailyMessage, getTripProgress } from '../../lib/time'
 
 export default function IntroOverlay({ openedCount, onStart }) {
   const now = useNow(1000)
   const cd = getCountdown(now)
-  const dDay = getDecemberDay(now)
-  const inDecember = dDay >= 1 && dDay <= 31
+  const pct = Math.round(getTripProgress(now) * 1000) / 10
 
   return (
     <motion.div
       key="intro"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.04, filter: 'blur(6px)' }}
-      transition={{ duration: 0.8, ease: 'easeOut' }}
-      className="fixed inset-0 z-40 flex items-center justify-center px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+24px)]"
+      exit={{ opacity: 0, y: 30, transition: { duration: 0.6 } }}
+      transition={{ duration: 0.6 }}
+      className="absolute inset-0 z-40 flex items-center justify-center px-5 pt-[calc(env(safe-area-inset-top)+var(--banner-h)+20px)] pb-[calc(env(safe-area-inset-bottom)+20px)]"
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-night-950/50 via-night-950/10 to-night-950/70 pointer-events-none" />
+      <div className="absolute inset-0 intro-veil pointer-events-none" />
       <motion.div
-        initial={{ y: 24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.25, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="glass-strong relative w-full max-w-md rounded-[28px] p-6 sm:p-7 text-white text-center"
+        initial={{ y: 30, rotate: -2, opacity: 0 }}
+        animate={{ y: 0, rotate: -1, opacity: 1 }}
+        transition={{ delay: 0.2, type: 'spring', stiffness: 140, damping: 14 }}
+        className="paper-card relative w-full max-w-sm p-6 text-center"
       >
-        <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-[0.2em] text-gold-300 uppercase">
-          <Sparkles className="w-3.5 h-3.5" /> Adventskalender 2026
-        </div>
-        <h1 className="font-display text-[40px] leading-[1.05] font-bold text-gradient-gold drop-shadow">
-          {config.recipientName}s Nordpol
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-white/85 italic">„{getDailyMessage(now)}“</p>
+        {/* Schleife oben */}
+        <svg viewBox="0 0 120 50" className="absolute -top-8 left-1/2 w-28 -translate-x-1/2" aria-hidden="true">
+          <path d="M60 30 c-34 -30 -52 -8 -36 2 c10 6 26 2 36 -2 c34 -30 52 -8 36 2 c-10 6 -26 2 -36 -2 Z" className="bow-fill" />
+          <path d="M60 30 c-6 10 -12 16 -18 20 M60 30 c6 10 12 16 18 20" className="ink" />
+          <circle cx="60" cy="29" r="5" className="bow-fill" />
+        </svg>
+        <div className="hand text-[22px] opacity-80 mt-2">Adventskalender 2026</div>
+        <h1 className="name-title text-[50px] leading-[1.05] mt-1">{config.recipientName}s</h1>
+        <div className="hand text-[30px] leading-none -mt-1">Winterwelt</div>
+        <p className="mt-3 text-[15px] font-semibold leading-snug opacity-80">„{getDailyMessage(now)}“</p>
 
-        <div className="mt-6 rounded-2xl bg-night-950/40 border border-white/10 p-4">
-          <div className="text-[11px] uppercase tracking-[0.2em] text-white/55 mb-1.5">Bis wir uns sehen</div>
+        <div className="paper-inset mt-5 p-3">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] opacity-60">bis wir uns sehen</div>
           {cd.done ? (
-            <div className="font-display text-2xl text-gold-300">Heute ist es so weit! ✈</div>
+            <div className="hand text-[30px]">Heute! ✈</div>
           ) : (
-            <div className="flex items-end justify-center gap-3 font-display tabular-nums">
-              <TimeUnit value={cd.days} label="Tage" />
-              <span className="text-white/30 text-2xl pb-4">·</span>
-              <TimeUnit value={cd.hours} label="Std." />
-              <span className="text-white/30 text-2xl pb-4">·</span>
-              <TimeUnit value={cd.minutes} label="Min." />
+            <div className="mt-1 flex items-end justify-center gap-3 tabular-nums">
+              <Unit v={cd.days} l="Tage" />
+              <Unit v={cd.hours} l="Std." />
+              <Unit v={cd.minutes} l="Min." />
             </div>
           )}
-          <div className="mt-4">
-            <FlightBar progress={getTripProgress(now)} />
+          <div className="mt-3">
+            <div className="flex justify-between text-[11px] font-extrabold mb-1.5 opacity-70">
+              <span>DE</span>
+              <span>USA</span>
+            </div>
+            <div className="trip-bar">
+              <div className="trip-fill" style={{ width: `${pct}%` }} />
+              <div className="trip-plane" style={{ left: `${Math.min(96, Math.max(4, pct))}%` }}>
+                <Plane className="w-3.5 h-3.5 rotate-45" strokeWidth={2.4} />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 text-left">
-          <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-            <div className="text-[10px] uppercase tracking-[0.18em] text-white/50">Heute</div>
-            <div className="text-sm font-semibold">{inDecember ? `${dDay}. Dezember` : formatToday(now)}</div>
-          </div>
-          <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-            <div className="text-[10px] uppercase tracking-[0.18em] text-white/50">Fortschritt</div>
-            <div className="text-sm font-semibold">{openedCount} / 24 Türchen geöffnet</div>
-          </div>
+        <div className="mt-3 flex justify-between gap-2 text-[13px] font-bold">
+          <span className="paper-pill">Heute: {formatToday(now)}</span>
+          <span className="paper-pill">{openedCount} / 24 offen</span>
         </div>
 
-        <button type="button" onClick={onStart} className="btn-gold mt-6 w-full text-[17px]">
-          Ab zum Nordpol ✨
+        <button type="button" onClick={onStart} className="btn-accent mt-5 w-full">
+          Los geht’s ✨
         </button>
       </motion.div>
     </motion.div>
   )
 }
 
-function TimeUnit({ value, label }) {
+function Unit({ v, l }) {
   return (
-    <div className="flex flex-col items-center min-w-[56px]">
-      <span className="text-4xl font-bold text-white leading-none">{String(value).padStart(2, '0')}</span>
-      <span className="mt-1 text-[11px] font-sans font-medium text-white/60">{label}</span>
+    <div className="flex flex-col items-center min-w-[54px]">
+      <span className="hand text-[40px] leading-none">{String(v).padStart(2, '0')}</span>
+      <span className="text-[11px] font-bold opacity-60">{l}</span>
     </div>
   )
 }

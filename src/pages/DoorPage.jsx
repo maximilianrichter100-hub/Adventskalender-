@@ -42,7 +42,7 @@ export default function DoorPage() {
   useEffect(() => () => music.resumeFromMedia(), [music.resumeFromMedia])
 
   if (!door) {
-    return <LockedNotice title="Dieses Türchen gibt es nicht" text="Zurück zum Nordpol – dort warten 24 Türchen auf dich." onBack={() => navigate('/')} />
+    return <LockedNotice title="Dieses Türchen gibt es nicht" text="Zurück zur Winterwelt – dort warten 24 Türchen auf dich." onBack={() => navigate('/')} />
   }
 
   if (!unlocked) {
@@ -70,7 +70,7 @@ function LockedNotice({ title, text, onBack }) {
         <h1 className="mt-4 font-display text-2xl font-bold">{title}</h1>
         <p className="mt-2 text-[15px] text-white/75">{text}</p>
         <button type="button" onClick={onBack} className="btn-gold mt-6 w-full">
-          <ArrowLeft className="h-4 w-4" /> Zurück zum Nordpol
+          <ArrowLeft className="h-4 w-4" /> Zurück zur Winterwelt
         </button>
       </motion.div>
     </div>

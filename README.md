@@ -1,6 +1,9 @@
-# Angelinas Nordpol 🎄✈
+# Angelinas Winterwelt 🎄✈
 
-Ein 3D-Adventskalender als Web-App (DE ✈ USA) – Vite + React + three.js, läuft auf GitHub Pages und als App auf dem iPhone-Homescreen.
+Ein gezeichneter Adventskalender als Web-App (DE ✈ USA) – Vite + React, läuft auf GitHub Pages und als App auf dem iPhone-Homescreen.
+
+Drei Welten zum Durchwischen: **Angelinas Haus**, **Rockefeller Center** und **Little New York** – mit Schnee, Santa, Lichterketten und Fenstern, die aufklappen.
+Welche Tür in welcher Welt liegt, steht in `src/data/doors.json` (`locationId`: `home`, `rockefeller`, `newyork` + `slot` 0–7). Die Positionen der Slots stehen in `src/components/world/slots.js`.
 
 ## Lokal testen
 

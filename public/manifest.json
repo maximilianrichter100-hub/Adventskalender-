@@ -1,13 +1,13 @@
 {
-  "name": "Angelinas Nordpol",
-  "short_name": "Nordpol",
+  "name": "Angelinas Winterwelt",
+  "short_name": "Winterwelt",
   "description": "Ein Adventskalender nur für Angelina – DE ✈ USA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#081024",
-  "theme_color": "#081024",
+  "background_color": "#f5d3dc",
+  "theme_color": "#f5d3dc",
   "icons": [
     { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

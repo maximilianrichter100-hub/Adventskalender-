@@ -7,10 +7,9 @@ export function getDoor(day) {
 }
 
 export const LOCATIONS = {
-  village: { id: 'village', name: 'Haupthaus', short: 'Haus', badge: 'Haupthaus „Angelina“' },
-  postoffice: { id: 'postoffice', name: 'Café & Post', short: 'Café', badge: 'Nordpol-Café & Postamt' },
-  cinema: { id: 'cinema', name: 'Kino', short: 'Kino', badge: 'Nordpol-Kino' },
-  airport: { id: 'airport', name: 'Gate DE✈USA', short: 'Gate', badge: 'Abflug-Gate DE ✈ USA' },
+  home: { id: 'home', name: 'Angelinas Haus', short: 'Haus', badge: 'Angelinas Haus' },
+  rockefeller: { id: 'rockefeller', name: 'Rockefeller', short: 'Rockefeller', badge: 'Rockefeller Center' },
+  newyork: { id: 'newyork', name: 'New York', short: 'New York', badge: 'Little New York' },
 }
 
-export const LOCATION_ORDER = ['village', 'postoffice', 'cinema', 'airport']
+export const LOCATION_ORDER = ['home', 'rockefeller', 'newyork']

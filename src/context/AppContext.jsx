@@ -4,16 +4,16 @@ import { load, save } from '../lib/storage'
 const AppContext = createContext(null)
 
 export const THEMES = [
-  { id: 'winter', name: 'Winternacht' },
-  { id: 'aurora', name: 'Polarlichter' },
-  { id: 'gold', name: 'Goldener Weihnachtszauber' },
+  { id: 'rosa', name: 'Rosa Schnee' },
+  { id: 'nacht', name: 'Winternacht' },
+  { id: 'gold', name: 'Goldzauber' },
 ]
 
 export function AppProvider({ children, initialIntroDone = false }) {
   const [opened, setOpened] = useState(() => load('opened', []))
   const [theme, setThemeState] = useState(() => {
-    const t = load('theme', 'winter')
-    return THEMES.some((x) => x.id === t) ? t : 'winter'
+    const t = load('theme', 'rosa')
+    return THEMES.some((x) => x.id === t) ? t : 'rosa'
   })
   const [introDone, setIntroDone] = useState(initialIntroDone)
   const [toast, setToast] = useState(null)
