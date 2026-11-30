@@ -86,9 +86,9 @@ export default function LetterIntro({ onAccept, onDone }) {
 
       <motion.div animate={{ opacity: textHidden ? 0 : 1, y: textHidden ? 12 : 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-center text-center">
         <h1 className="li-title">
-          Ein bisschen Liebe
+          {config.introTitle}
           <br />
-          <em>nur für dich.</em>
+          <em>{config.introTitleAccent}</em>
         </h1>
         <p className="li-sub">24 Überraschungen für {config.recipientName}</p>
         <p className="li-small">Jeden Tag um 0:00 Uhr wartet eine neue Überraschung (deine Ortszeit)</p>

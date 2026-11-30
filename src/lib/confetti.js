@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti'
 
-const COLORS = ['#ffd27a', '#f5b942', '#ffffff', '#e63946', '#9be7c4']
+const COLORS = ['#efb9ca', '#d6668a', '#ffffff', '#3557b4', '#c9d8f2']
 
 export function celebrate() {
   const base = { colors: COLORS, disableForReducedMotion: true, zIndex: 9999 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Building2, House, Palette, Search } from 'lucide-react'
+import { Building2, ChevronDown, ChevronUp, House, Palette, Search } from 'lucide-react'
 import HomeScene from './scenes/HomeScene'
 import NewYorkScene from './scenes/NewYorkScene'
 import Door from './Door'
@@ -22,6 +22,7 @@ import { load, save } from '../../lib/storage'
 const SCENES = { home: HomeScene, newyork: NewYorkScene }
 const DOCK_ICONS = { home: House, newyork: Building2 }
 const HUD_TOP = 112
+const DOCK_PAD = 78 // Platz für das Dock unten
 
 export default function WorldLayer({ active }) {
   const navigate = useNavigate()
@@ -55,7 +56,7 @@ export default function WorldLayer({ active }) {
     const measure = () => {
       const W = el.clientWidth
       const H = el.clientHeight
-      const scale = Math.min(W / VIEW_W, H / VIEW_H)
+      const scale = Math.min(W / VIEW_W, (H - DOCK_PAD) / VIEW_H)
       setSize({ w: W, h: H, scale })
     }
     measure()
@@ -66,14 +67,14 @@ export default function WorldLayer({ active }) {
 
   // Erste Messung / Drehen: sofort an die richtige Stelle, Weltwechsel: weich gleiten
   useEffect(() => {
-    if (!size.w) return
-    if (placed.current !== size.w) {
-      placed.current = size.w
-      track.set({ x: -world * size.w })
+    if (!size.h) return
+    if (placed.current !== size.h) {
+      placed.current = size.h
+      track.set({ y: -world * size.h })
     } else {
-      track.start({ x: -world * size.w, transition: { type: 'spring', stiffness: 260, damping: 32 } })
+      track.start({ y: -world * size.h, transition: { type: 'spring', stiffness: 220, damping: 30 } })
     }
-  }, [world, size.w, track])
+  }, [world, size.h, track])
 
   const goWorld = (i) => setWorld(Math.max(0, Math.min(WORLDS.length - 1, i)))
 
@@ -107,7 +108,7 @@ export default function WorldLayer({ active }) {
         scalar: 0.7,
         ticks: 90,
         origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
-        colors: ['#ffd27a', '#e4577a', '#ffffff', '#7fb3e8'],
+        colors: ['#efb9ca', '#d6668a', '#ffffff', '#3557b4', '#c9d8f2'],
         zIndex: 9999,
         disableForReducedMotion: true,
       })
@@ -143,38 +144,34 @@ export default function WorldLayer({ active }) {
       {/* Bühne mit den 3 Welten */}
       <div
         ref={stage}
-        className="stage-clip absolute inset-x-0"
-        style={{
-          top: `calc(env(safe-area-inset-top) + var(--banner-h) + ${HUD_TOP}px)`,
-          bottom: app.introDone ? 'calc(env(safe-area-inset-bottom) + 64px)' : 0,
-          transition: 'bottom .6s ease',
-        }}
+        className="absolute inset-x-0 bottom-0 overflow-hidden"
+        style={{ top: `calc(env(safe-area-inset-top) + var(--banner-h) + ${HUD_TOP}px)` }}
       >
         <motion.div
-          className="flex h-full"
-          style={{ width: size.w * WORLDS.length || '300%' }}
+          className="flex flex-col w-full"
+          style={{ height: size.h * WORLDS.length || '200%' }}
           animate={track}
-          drag={app.introDone ? 'x' : false}
+          drag={app.introDone ? 'y' : false}
           dragDirectionLock
-          dragElastic={0.12}
-          dragConstraints={{ left: -(WORLDS.length - 1) * size.w, right: 0 }}
+          dragElastic={0.15}
+          dragConstraints={{ top: -(WORLDS.length - 1) * size.h, bottom: 0 }}
           onDragStart={() => {
             dragging.current = true
           }}
           onDragEnd={(_, info) => {
             setTimeout(() => (dragging.current = false), 60)
-            const th = size.w * 0.18
-            if (info.offset.x < -th || info.velocity.x < -400) goWorld(world + 1)
-            else if (info.offset.x > th || info.velocity.x > 400) goWorld(world - 1)
-            else track.start({ x: -world * size.w })
+            const th = size.h * 0.12
+            if (info.offset.y < -th || info.velocity.y < -400) goWorld(world + 1)
+            else if (info.offset.y > th || info.velocity.y > 400) goWorld(world - 1)
+            else track.start({ y: -world * size.h })
           }}
         >
           {WORLDS.map((w, wi) => {
             const Scene = SCENES[w.id]
             return (
-              <div key={w.id} className="relative h-full shrink-0" style={{ width: size.w || '100vw' }}>
-                <div className={`world-ground ground-${w.id}`} style={{ height: (VIEW_H - 628) * size.scale + 120, bottom: -120 }} />
-                <div className="absolute left-1/2 -translate-x-1/2" style={{ width: sceneW, height: sceneH, bottom: 0 }}>
+              <div key={w.id} className="relative w-full shrink-0 overflow-hidden" style={{ height: size.h || '100vh' }}>
+                <div className={`world-ground ground-${w.id}`} style={{ height: (VIEW_H - 628) * size.scale + DOCK_PAD }} />
+                <div className="absolute left-1/2 -translate-x-1/2" style={{ width: sceneW, height: sceneH, bottom: DOCK_PAD }}>
                   <Scene />
                   {DOORS.filter((d) => d.locationId === w.id).map((d) => (
                     <Door
@@ -233,6 +230,18 @@ export default function WorldLayer({ active }) {
                 <MusicPill paper />
               </div>
             </div>
+
+            {/* Wisch-Hinweis */}
+            {world === 0 && (
+            <button
+              type="button"
+              onClick={() => goWorld(world === 0 ? 1 : 0)}
+              className="swipe-hint pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+86px)]"
+            >
+              {world === 0 ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+              {world === 0 ? 'nach unten wischen · New York' : 'nach oben wischen · Angelinas Haus'}
+            </button>
+            )}
 
             {/* Dock */}
             <div className="pointer-events-auto absolute inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">

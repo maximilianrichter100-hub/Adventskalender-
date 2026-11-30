@@ -148,22 +148,22 @@ p {
 /* Farbwelten – gelten für die ganze App (data-theme am <html>) */
 :root {
   --sky: #f1cfd8;
-  --sky-light: #c6d9ee;
+  --sky-light: #c9d8f2;
   --ink: #3557b4;
   --ink-rgb: 53 87 180;
   --paper: #fbf7ec;
-  --glass: #f6f1e6;
-  --accent: #cf5b80;
-  --accent-rgb: 207 91 128;
-  --pink: #efc0cf;
-  --gold: #f0cd7c;
-  --mint: #b4dcc8;
-  --tree: #d5ebdd;
-  --ground: #fffdfb;
-  --road: #a598b0;
-  --skyline: #ead0da;
+  --glass: #f4f0e6;
+  --accent: #d6668a;
+  --accent-rgb: 214 102 138;
+  --pink: #efb9ca;
+  --gold: #f6c3d2;
+  --mint: #c9d8f2;
+  --tree: #fbf7ec;
+  --ground: #fbf7ec;
+  --road: #c8d2ec;
+  --skyline: #f6dce4;
   --star: #ffffff;
-  --page: #f7e6eb;
+  --page: #f5dbe3;
 }
 :root[data-theme='nacht'] {
   --sky: #24325f;
@@ -243,7 +243,7 @@ p {
 .hand-text { font-family: 'Caveat', cursive; font-size: 21px; font-weight: 700; fill: var(--ink); }
 .hand-text.small { font-size: 15px; }
 .flower { fill: var(--accent); stroke: var(--ink); stroke-width: 1.4; }
-.wreath { fill: none; stroke: #3f8a5e; stroke-width: 8; }
+.wreath { fill: none; stroke: var(--ink); stroke-width: 8; }
 .lantern-glow circle, .lamp-glow { fill: var(--gold); opacity: 0.45; animation: glow 2.4s ease-in-out infinite; }
 .snowball { fill: #fff; stroke: var(--ink); stroke-width: 2.2; }
 .dot { fill: var(--ink); }
@@ -252,13 +252,13 @@ p {
 .gift-b { fill: var(--sky-light); stroke: var(--ink); stroke-width: 2; }
 .win-lit { fill: var(--gold); stroke: var(--ink); stroke-width: 1; animation: winlit 6s steps(1) infinite; }
 .win-dark { fill: var(--glass); stroke: var(--ink); stroke-width: 1; }
-.beacon { fill: #ff5a5a; animation: blink 1.4s steps(1) infinite; }
+.beacon { fill: var(--accent); animation: blink 1.4s steps(1) infinite; }
 .flag { stroke: var(--ink); stroke-width: 1.4; animation: flag 1.6s ease-in-out infinite; }
 .flag-0 { fill: var(--accent); } .flag-1 { fill: var(--sky-light); } .flag-2 { fill: var(--gold); }
 .garland { fill: none; stroke: var(--gold); stroke-width: 3.2; stroke-dasharray: 1 7; stroke-linecap: round; }
 .star-fill { fill: var(--gold); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .tree-star { transform-origin: 200px 256px; animation: star-pulse 2.4s ease-in-out infinite; }
-.rink { fill: #e3f2fb; stroke: var(--ink); stroke-width: 2.4; }
+.rink { fill: #e6edf9; stroke: var(--ink); stroke-width: 2.4; }
 .rink-text { font-size: 25px; }
 .skyline path { fill: var(--skyline); stroke: var(--ink); stroke-width: 1.6; opacity: 0.8; }
 .awning { fill: var(--accent); }
@@ -274,9 +274,9 @@ p {
 .steam-puff { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; animation: steam 3.3s ease-out infinite; }
 .steam { animation: steam-line 2s ease-in-out infinite; }
 .taxi { animation: taxi 9s linear infinite; }
-.taxi-body { fill: #f7c948; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+.taxi-body { fill: var(--paper); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
 .wheel { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
-.headlight { fill: #fff6c8; }
+.headlight { fill: #fff; stroke: var(--ink); stroke-width: 1; }
 .nyc-plane { animation: nyc-plane 18s linear infinite; }
 
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -291,11 +291,11 @@ p {
 @keyframes steam { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 25% { opacity: 0.8; } 100% { opacity: 0; transform: translate(-6px, -40px) scale(1.8); } }
 @keyframes steam-line { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
 @keyframes taxi { from { transform: translate(-100px, 678px); } to { transform: translate(490px, 678px); } }
-@keyframes nyc-plane { 0% { transform: translate(-30px, 260px); } 100% { transform: translate(560px, 150px); } }
+@keyframes nyc-plane { 0% { transform: translate(-30px, 250px) rotate(-7deg); } 100% { transform: translate(560px, 160px) rotate(-7deg); } }
 
 /* ---------- Türchen ---------- */
 .door { position: absolute; padding: 0; border: 0; background: none; perspective: 420px; cursor: pointer; z-index: 2; }
-.door-inside { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, #fff6d0, var(--gold) 75%); border: 2.4px solid var(--ink); color: var(--accent); }
+.door-inside { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, #fff, var(--gold) 80%); border: 2.4px solid var(--ink); color: var(--accent); }
 .inside-icon { width: 42%; height: 42%; max-width: 22px; max-height: 22px; }
 .shutter { position: absolute; top: 0; bottom: 0; width: 50%; border: 2.4px solid var(--ink); transition: transform 0.85s cubic-bezier(0.3, 1.35, 0.45, 1);
   background:
@@ -329,7 +329,7 @@ p {
 .door-ring { position: absolute; inset: -16px; z-index: 5; border: 3px dashed var(--accent); border-radius: 50%; pointer-events: none; animation: ring 1.4s ease-in-out infinite; }
 .door-ring::after { content: 'heute ✨'; position: absolute; top: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 0 8px; border-radius: 999px; background: var(--gold); color: var(--ink); border: 2px solid var(--ink); font-family: 'Caveat', cursive; font-weight: 700; font-size: 18px; }
 /* Geschenk-Türchen */
-.kind-gift .door-inside { inset: auto; left: 18%; right: 18%; top: -18%; height: 60%; border-radius: 50%; border: 0; background: radial-gradient(circle, #fff6d0, rgba(246, 196, 83, 0.8) 55%, rgba(246, 196, 83, 0) 72%); opacity: 0; transform: scale(0.3); transition: all 0.7s 0.25s; z-index: 1; }
+.kind-gift .door-inside { inset: auto; left: 18%; right: 18%; top: -18%; height: 60%; border-radius: 50%; border: 0; background: radial-gradient(circle, #fff, rgba(239, 185, 202, 0.85) 55%, rgba(239, 185, 202, 0) 72%); opacity: 0; transform: scale(0.3); transition: all 0.7s 0.25s; z-index: 1; }
 .kind-gift.is-open .door-inside { opacity: 1; transform: translateY(-40%) scale(1.25); }
 .gift-body { position: absolute; left: 0; right: 0; bottom: 0; top: 26%; z-index: 2; border: 2.4px solid var(--ink); background: linear-gradient(to right, transparent 43%, var(--gold) 43%, var(--gold) 57%, transparent 57%), var(--gc); }
 .gift-lid { position: absolute; left: -7%; right: -7%; top: 8%; height: 22%; z-index: 3; border: 2.4px solid var(--ink); transform-origin: 10% 100%; transition: transform 0.8s cubic-bezier(0.3, 1.4, 0.45, 1);
@@ -344,7 +344,7 @@ p {
 .kind-gift .door-tag { top: auto; bottom: -12px; }
 .door-locked.kind-gift .gift-body, .door-locked.kind-gift .gift-lid { filter: saturate(0.55); }
 
-@keyframes door-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 196, 83, 0.0), 0 0 10px 2px rgba(246, 196, 83, 0.55); } 50% { box-shadow: 0 0 0 4px rgba(246, 196, 83, 0.35), 0 0 22px 6px rgba(246, 196, 83, 0.9); } }
+@keyframes door-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 102, 138, 0), 0 0 10px 2px rgba(214, 102, 138, 0.45); } 50% { box-shadow: 0 0 0 4px rgba(214, 102, 138, 0.25), 0 0 20px 6px rgba(214, 102, 138, 0.7); } }
 @keyframes tag-pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.12); } }
 @keyframes sparkle { 0%, 100% { opacity: 0.3; transform: scale(0.7) rotate(0); } 50% { opacity: 1; transform: scale(1.2) rotate(30deg); } }
 @keyframes wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
@@ -355,13 +355,13 @@ p {
 .santa { position: absolute; left: 0; top: 0; width: 150px; height: 52px; padding: 0; border: 0; background: none; pointer-events: auto; animation: santa-fly 28s linear infinite; animation-delay: 2s; transform: translateX(-260px); }
 .santa svg { overflow: visible; animation: santa-bob 1.8s ease-in-out infinite; }
 .reindeer { animation: gallop 0.5s ease-in-out infinite alternate; }
-.deer-body { fill: #b98355; stroke: var(--ink); stroke-width: 1.6; }
-.rudolph-nose { fill: #ff3b3b; stroke: var(--ink); stroke-width: 1; animation: blink 1s steps(1) infinite; }
-.sleigh-body { fill: #d6423b; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.sack { fill: #b07a4a; stroke: var(--ink); stroke-width: 1.8; }
-.santa-coat { fill: #d6423b; stroke: var(--ink); stroke-width: 1.6; }
-.santa-hat { fill: #d6423b; stroke: var(--ink); stroke-width: 1.6; }
-.skin { fill: #f6d2b8; stroke: var(--ink); stroke-width: 1.4; }
+.deer-body { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.rudolph-nose { fill: var(--accent); stroke: var(--ink); stroke-width: 1; animation: blink 1s steps(1) infinite; }
+.sleigh-body { fill: var(--accent); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.sack { fill: var(--sky-light); stroke: var(--ink); stroke-width: 1.8; }
+.santa-coat { fill: var(--accent); stroke: var(--ink); stroke-width: 1.6; }
+.santa-hat { fill: var(--accent); stroke: var(--ink); stroke-width: 1.6; }
+.skin { fill: #f8e3d6; stroke: var(--ink); stroke-width: 1.4; }
 .beard { fill: #fff; stroke: var(--ink); stroke-width: 1.4; }
 .santa-trail { fill: var(--gold); animation: twinkle 0.9s ease-in-out infinite; }
 @keyframes santa-fly { 0% { transform: translate(-260px, 18px); } 42% { transform: translate(calc(100vw + 60px), -22px); } 100% { transform: translate(calc(100vw + 60px), -22px); } }
@@ -386,21 +386,21 @@ p {
 .shooting-tail { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 60; }
 .shooting-head { fill: #fff; }
 .float-heart { fill: var(--accent); stroke: var(--ink); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; animation: float-heart 6.4s ease-out infinite; }
-.door-available .shutter:not(.single) { background-color: #fff2c6; }
+.door-available .shutter:not(.single) { background-color: #fde9ef; }
 .door-available .shutter:not(.single)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.9) 45%, transparent 60%); background-size: 250% 100%; animation: shimmer 2.6s ease-in-out infinite; pointer-events: none; }
 @keyframes glint { 0%, 70%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 80% { opacity: 1; transform: scale(1.2) rotate(45deg); } 90% { opacity: 0.6; transform: scale(0.8) rotate(90deg); } }
 @keyframes shooting { 0%, 82% { opacity: 0; transform: translate(0, 0); } 84% { opacity: 1; } 100% { opacity: 0; transform: translate(-180px, 70px); } }
 @keyframes float-heart { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-18px, -90px) scale(1.3) rotate(-15deg); } }
 @keyframes shimmer { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
 
-.garland-green { fill: none; stroke: #4f9a6c; stroke-width: 5; stroke-linecap: round; }
-.wreath-ring { fill: none; stroke: #4f9a6c; stroke-width: 5; }
+.garland-green { fill: none; stroke: var(--pink); stroke-width: 5; stroke-linecap: round; }
+.wreath-ring { fill: none; stroke: var(--ink); stroke-width: 5; }
 .door-wood { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
-.win-warm { fill: #fbe3a6; stroke: var(--ink); stroke-width: 1.4; }
+.win-warm { fill: #fbe1e9; stroke: var(--ink); stroke-width: 1.4; }
 
-.flag-red { fill: #d6423b; stroke: var(--ink); stroke-width: 1.4; }
+.flag-red { fill: var(--accent); stroke: var(--ink); stroke-width: 1.4; }
 .addr-num { font-size: 14px; }
-.street-sign { fill: #3f7d5a; stroke: var(--ink); stroke-width: 2; }
+.street-sign { fill: var(--ink); stroke: var(--ink); stroke-width: 2; }
 .street-text { fill: #fff; font-size: 16px; }
 
 /* ---------- Haus klappt auf (Vogelhaus-Effekt) ---------- */
@@ -435,30 +435,42 @@ p {
 .fd-text { top: 46%; }
 .world-ground.ground-home { background: var(--sky); }
 
-/* ---------- Brief-Einstieg (eleganter Stil) ---------- */
+/* ---------- Brief-Einstieg (Pink · Blau · Creme) ---------- */
 .letter-intro {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  color: #3d3129;
+  color: var(--ink);
   background:
-    radial-gradient(120% 80% at 50% 35%, #fbf4ec 0%, #f3e4d6 55%, #e8d2c2 100%);
+    radial-gradient(#fff 1.4px, transparent 1.6px) 0 0 / 28px 28px,
+    radial-gradient(120% 80% at 50% 35%, #f8e4ea 0%, var(--sky) 70%);
 }
-.li-eyebrow { font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #7a675b; margin-bottom: 34px; }
-.li-title { margin-top: 30px; font-size: 44px; line-height: 1.02; font-weight: 500; letter-spacing: -0.01em; }
-.li-title em { font-style: italic; font-weight: 600; color: #8d3a35; }
-.li-sub { margin-top: 14px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700; color: #5c4b41; }
-.li-small { margin-top: 6px; max-width: 280px; font-family: 'Nunito', sans-serif; font-size: 11.5px; line-height: 1.4; color: #8a776b; }
-.li-button { margin-top: 24px; display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 10px; background: #9b3d37; color: #fff6ef; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; box-shadow: 0 8px 20px -8px rgba(110, 30, 25, 0.6); transition: transform .15s, background .2s; }
-.li-button:active { transform: scale(0.97); background: #873330; }
-.li-skip { margin-top: 12px; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; color: #8a776b; text-decoration: underline; text-underline-offset: 3px; }
-.li-made { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 14px); font-family: 'Nunito', sans-serif; font-size: 10.5px; color: #a3907f; letter-spacing: 0.04em; }
+.li-eyebrow { font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--ink-rgb) / 0.7); margin-bottom: 34px; }
+.li-title { margin-top: 30px; font-size: 46px; line-height: 1.02; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.li-title em { font-family: 'Dancing Script', cursive; font-style: normal; font-weight: 700; font-size: 44px; color: var(--accent); }
+.li-sub { margin-top: 14px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; color: var(--ink); }
+.li-small { margin-top: 6px; max-width: 280px; font-family: 'Nunito', sans-serif; font-size: 11.5px; line-height: 1.4; color: rgb(var(--ink-rgb) / 0.65); }
+.li-button { margin-top: 24px; display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 14px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; box-shadow: 3px 4px 0 var(--accent); transition: transform .15s; }
+.li-button:active { transform: translate(2px, 2px); box-shadow: none; }
+.li-skip { margin-top: 14px; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; color: rgb(var(--ink-rgb) / 0.7); text-decoration: underline; text-underline-offset: 3px; }
+.li-made { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 14px); font-family: 'Nunito', sans-serif; font-size: 10.5px; color: rgb(var(--ink-rgb) / 0.55); letter-spacing: 0.04em; }
 
 .envelope { position: relative; width: 230px; height: 150px; perspective: 800px; margin-top: 40px; }
-.env-back { position: absolute; inset: 0; background: #e6d3b8; border: 1px solid #cdb593; border-radius: 4px; box-shadow: 0 18px 36px -14px rgba(90, 60, 30, 0.45); }
-.env-card { position: absolute; left: 9%; right: 9%; top: 8%; height: 84%; z-index: 2; background: #fffaf2; border: 1px solid #dcc9ae; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12px; box-shadow: 0 2px 8px rgba(90, 60, 30, 0.12); }
-.env-card-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #3d3129; }
-.env-card-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: #8d3a35; }
+.env-back { position: absolute; inset: 0; background: var(--paper); border: 2.4px solid var(--ink); border-radius: 6px; box-shadow: 4px 5px 0 rgb(var(--ink-rgb) / 0.9); }
+.env-card { position: absolute; left: 9%; right: 9%; top: 8%; height: 84%; z-index: 2; background: #fff; border: 2px solid var(--ink); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12px; }
+.env-card-name { font-family: 'Dancing Script', cursive; font-size: 26px; font-weight: 700; color: var(--ink); }
+.env-card-sub { font-family: 'Caveat', cursive; font-weight: 700; font-size: 17px; color: var(--accent); }
 .env-front { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; }
-.env-pocket { fill: #efe0c8; stroke: #cdb593; stroke-width: 1; }
-.env-line { fill: none; stroke: #d6c09f; stroke-width: 1; }
-.env-flap { position: absolute; left: 0; right: 0; top: 0; height: 62%; transform-origin: top center; background: #e9d8bd; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.env-seal { position: absolute; z-index: 5; left: 50%; top: 52%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c2524b, #8d2f2a); color: #f8dcd6; display: grid; place-items: center; font-size: 15px; box-shadow: 0 2px 5px rgba(80, 20, 15, 0.45); }
+.env-pocket { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.env-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.env-flap { position: absolute; left: 0; right: 0; top: 0; height: 62%; transform-origin: top center; background: var(--pink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.env-seal { position: absolute; z-index: 5; left: 50%; top: 52%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); color: #fff; display: grid; place-items: center; font-size: 15px; }
+
+.sky-glass { fill: var(--sky-light); stroke: var(--ink); stroke-width: 1.2; }
+.taxi-sign { fill: var(--accent); stroke: var(--ink); stroke-width: 1.4; }
+.taxi-sign-text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 6px; fill: #fff; }
+.hub { fill: var(--paper); }
+.deer-leg { stroke-width: 2; }
+.santa-arm { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.santa { width: 210px; height: 64px; }
+
+.swipe-hint { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 2px 2px 0 var(--ink); animation: hint-bob 1.8s ease-in-out infinite; }
+@keyframes hint-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }

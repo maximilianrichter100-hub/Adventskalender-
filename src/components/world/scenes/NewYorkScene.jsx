@@ -29,10 +29,10 @@ export default function NewYorkScene() {
 
       {/* Flugzeug mit Banner */}
       <g className="nyc-plane">
-        <path d="M0 0 l38 -6 l10 -10 l6 2 l-6 10 l20 -2 l4 -6 h4 l-2 10 l-74 12 Z" className="paper" />
-        <path d="M-6 2 h-14" className="ink thin" />
-        <path d="M-20 -8 h-92 v20 h92 Z" className="paper" />
-        <text x="-66" y="6" textAnchor="middle" className="hand-text small">DE ✈ USA</text>
+        <Airplane />
+        <path d="M-2 0 H-18" className="ink thin" />
+        <path d="M-18 -10 h-84 l6 10 l-6 10 h84 Z" className="paper" />
+        <text x="-58" y="5" textAnchor="middle" className="hand-text small">DE ✈ USA</text>
       </g>
 
       {/* 30 Rock */}
@@ -121,14 +121,7 @@ export default function NewYorkScene() {
         <path key={i} d={`M${10 + i * 72} 667 h34`} className="lane" />
       ))}
       <g className="taxi">
-        <g transform="scale(0.8)">
-          <path d="M0 0 h70 v-14 l-12 -2 l-10 -14 h-26 l-10 14 l-12 2 Z" className="taxi-body" />
-          <path d="M24 -28 h18 l8 12 h-34 Z" className="paper" />
-          <rect x="28" y="-36" width="12" height="7" rx="1.5" className="paper" />
-          <circle cx="16" cy="2" r="7" className="wheel" />
-          <circle cx="54" cy="2" r="7" className="wheel" />
-          <circle cx="68" cy="-10" r="2.5" className="headlight" />
-        </g>
+        <Taxi />
       </g>
 
       {/* Plaza mit Eisbahn */}
@@ -170,6 +163,52 @@ function Skater({ color, dur, begin = '0s' }) {
       <animateMotion dur={dur} begin={begin} repeatCount="indefinite">
         <mpath href="#skate-path" />
       </animateMotion>
+    </g>
+  )
+}
+
+/** Verkehrsflugzeug in Seitenansicht, Nase zeigt nach rechts (ca. 96 × 34) */
+export function Airplane() {
+  return (
+    <g>
+      {/* Seitenleitwerk */}
+      <path d="M4 -6 L-2 -26 Q-1 -29 3 -28 L22 -7 Z" className="paper" />
+      <path d="M2 -24 l10 12" className="ink thin faint" />
+      {/* Höhenleitwerk */}
+      <path d="M2 -2 L-10 -6 L-8 -1 L8 2 Z" className="paper" />
+      {/* Rumpf */}
+      <path d="M0 -4 C0 -8 6 -10 16 -10 H78 C88 -10 95 -5 97 0 C95 5 88 7 78 7 H16 C6 7 0 4 0 -4 Z" className="paper" />
+      {/* Cockpit */}
+      <path d="M84 -7 C89 -6 92 -4 94 -1 H85 Z" className="sky-glass" />
+      {/* Fenster */}
+      {Array.from({ length: 9 }, (_, i) => (
+        <circle key={i} cx={24 + i * 6.5} cy="-3" r="1.6" className="sky-glass" />
+      ))}
+      {/* Streifen */}
+      <path d="M8 2 H90" className="ink thin" style={{ stroke: 'var(--accent)', strokeWidth: 2.4 }} />
+      {/* Tragfläche + Triebwerk */}
+      <path d="M38 2 L26 20 Q25 23 29 23 H34 L60 3 Z" className="paper" />
+      <ellipse cx="44" cy="10" rx="8" ry="3.6" className="paper" />
+      <path d="M36 10 h-3" className="ink thin" />
+    </g>
+  )
+}
+
+/** New Yorker Taxi in Seitenansicht (ca. 76 × 32), fährt nach rechts */
+export function Taxi() {
+  return (
+    <g transform="scale(0.8)">
+      <path d="M2 0 H74 Q76 0 76 -3 V-12 Q76 -15 72 -15 L60 -16 L50 -28 H24 L14 -16 L5 -15 Q2 -15 2 -12 Z" className="taxi-body" />
+      <path d="M26 -25 H37 V-17 H18 Z M40 -25 H49 L57 -17 H40 Z" className="sky-glass" />
+      <rect x="29" y="-36" width="16" height="8" rx="2" className="taxi-sign" />
+      <text x="37" y="-29.5" textAnchor="middle" className="taxi-sign-text">TAXI</text>
+      <path d="M4 -8 H74" className="ink thin" style={{ stroke: 'var(--accent)', strokeWidth: 3 }} />
+      <path d="M38 -16 V0" className="ink thin" />
+      <circle cx="18" cy="1" r="7" className="wheel" />
+      <circle cx="58" cy="1" r="7" className="wheel" />
+      <circle cx="18" cy="1" r="2.5" className="hub" />
+      <circle cx="58" cy="1" r="2.5" className="hub" />
+      <circle cx="73" cy="-10" r="2.2" className="headlight" />
     </g>
   )
 }

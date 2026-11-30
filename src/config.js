@@ -5,6 +5,10 @@ export const config = {
   senderName: 'Maximilian',
   address: '700 Hunt Lane',
 
+  // Texte auf dem Brief beim Start
+  introTitle: 'Ein bisschen Liebe',
+  introTitleAccent: 'nur für dich.',
+
   // Countdown-Ziel: dein Flug in die USA (lokale Uhrzeit auf ihrem Handy)
   reunionDate: '2026-12-25T12:00:00',
 

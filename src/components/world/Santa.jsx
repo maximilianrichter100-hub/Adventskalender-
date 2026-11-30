@@ -1,42 +1,61 @@
-/** Santa mit Rentieren fliegt regelmäßig über den Himmel. Antippen = kleiner Gruß. */
+/** Reh in Seitenansicht (Kopf nach rechts) */
+function Reindeer({ x, y, rudolph = false, delay = 0 }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className="reindeer" style={{ animationDelay: `${delay}s` }}>
+        {/* Beine */}
+        <path d="M-9 4 L-15 13 M-5 5 L-7 15 M7 4 L13 12 M10 3 L19 8" className="ink deer-leg" />
+        {/* Körper */}
+        <ellipse cx="0" cy="0" rx="13" ry="6.5" className="deer-body" />
+        <path d="M-13 -2 l-5 -3" className="ink thin" />
+        {/* Hals + Kopf */}
+        <path d="M8 -3 L13 -14 L18 -12 L13 1 Z" className="deer-body" />
+        <ellipse cx="19" cy="-14" rx="6" ry="3.8" transform="rotate(-12 19 -14)" className="deer-body" />
+        <path d="M14 -17 l-5 -3 l4 -1 Z" className="deer-body" />
+        {/* Geweih */}
+        <path d="M15 -17 l-3 -9 M13.5 -22 l-4 -2 M18 -17 l1 -10 M18.5 -23 l4 -3" className="ink thin" />
+        <circle cx="20" cy="-15" r="0.9" className="dot" />
+        <circle cx="25" cy="-13.5" r={rudolph ? 2.4 : 1.3} className={rudolph ? 'rudolph-nose' : 'dot'} />
+      </g>
+    </g>
+  )
+}
+
+/** Santa im Schlitten mit Rentieren fliegt regelmäßig über den Himmel. Antippen = kleiner Gruß. */
 export default function Santa({ onTap }) {
   return (
-    <div className="santa-track" aria-hidden="false">
+    <div className="santa-track">
       <button type="button" className="santa" onClick={onTap} aria-label="Santa">
-        <svg viewBox="0 0 230 80" width="100%" height="100%">
+        <svg viewBox="-20 -40 260 80" width="100%" height="100%">
           {/* Glitzerspur */}
           {[0, 1, 2, 3, 4].map((i) => (
-            <circle key={i} cx={-6 - i * 14} cy={52 + Math.sin(i) * 4} r={2.4 - i * 0.35} className="santa-trail" style={{ animationDelay: `${i * 0.15}s` }} />
+            <circle key={i} cx={-4 - i * 12} cy={12 + Math.sin(i) * 3} r={2.4 - i * 0.35} className="santa-trail" style={{ animationDelay: `${i * 0.15}s` }} />
           ))}
           {/* Zügel */}
-          <path d="M70 46 Q110 30 150 34 Q170 36 196 28" className="ink thin" />
-          {/* Rentiere */}
-          {[150, 182, 212].map((x, i) => (
-            <g key={x} transform={`translate(${x} ${30 - i * 3})`}>
-              <g className="reindeer" style={{ animationDelay: `${i * 0.18}s` }}>
-              <ellipse cx="0" cy="8" rx="13" ry="7" className="deer-body" />
-              <path d="M10 2 q6 -8 10 -6 q2 4 -4 8" className="deer-body" />
-              <path d="M16 -4 l-2 -8 m2 8 l4 -7 m-6 0 l-4 -3 m8 3 l3 -4" className="ink thin" />
-              <path d="M-8 13 l-4 9 M-3 14 l-2 9 M5 14 l3 9 M10 12 l5 8" className="ink thin" />
-              <circle cx="22" cy="1" r={i === 2 ? 3 : 1.6} className={i === 2 ? 'rudolph-nose' : 'dot'} />
-              </g>
-            </g>
-          ))}
+          <path d="M66 -4 Q100 -16 128 -10 M128 -10 Q160 -18 196 -14" className="ink thin" />
+          <Reindeer x={140} y={-2} delay={0} />
+          <Reindeer x={198} y={-6} rudolph delay={0.2} />
           {/* Schlitten */}
-          <g className="sleigh">
-            <path d="M20 40 h52 q10 0 12 -12 l4 0 q-2 22 -22 24 h-50 q-10 0 -10 -8 Z" className="sleigh-body" />
-            <path d="M14 62 h66 q10 0 12 -8" className="ink" />
-            <path d="M26 52 v10 M70 52 v10" className="ink thin" />
+          <g>
             {/* Sack */}
-            <path d="M22 40 q-6 -22 10 -26 q14 4 10 26 Z" className="sack" />
-            <path d="M30 16 l4 -6" className="ink thin" />
+            <path d="M8 -4 Q2 -26 16 -30 Q30 -26 26 -4 Z" className="sack" />
+            <path d="M12 -29 l4 -6 l4 6" className="ink thin" />
             {/* Santa */}
-            <circle cx="58" cy="28" r="11" className="santa-coat" />
-            <circle cx="60" cy="16" r="7" className="skin" />
-            <path d="M54 18 q6 12 12 0" className="beard" />
-            <path d="M53 12 q6 -12 16 -4 l4 6" className="santa-hat" />
-            <circle cx="74" cy="15" r="3" className="beard" />
-            <path d="M66 30 q10 -2 14 10" className="santa-coat" />
+            <path d="M30 -4 Q30 -24 42 -24 Q54 -24 54 -4 Z" className="santa-coat" />
+            <path d="M30 -12 H54" className="ink thin" style={{ stroke: '#fff', strokeWidth: 3 }} />
+            <circle cx="43" cy="-30" r="6.5" className="skin" />
+            <path d="M37 -29 Q43 -16 49 -29 Z" className="beard" />
+            <path d="M36 -33 Q42 -46 52 -38 L50 -34 Z" className="santa-hat" />
+            <circle cx="53" cy="-38" r="2.6" className="beard" />
+            <path d="M36 -33 H50" className="ink thin" style={{ stroke: '#fff', strokeWidth: 3 }} />
+            {/* Arm mit Zügel */}
+            <path d="M50 -16 Q60 -14 66 -6" className="santa-arm" />
+            {/* Schlittenkörper */}
+            <path d="M0 -6 H58 Q68 -6 70 -18 Q76 -18 76 -12 Q74 6 56 8 H6 Q-2 8 -2 0 Z" className="sleigh-body" />
+            <path d="M6 0 H54" className="ink thin" style={{ stroke: '#fff', strokeWidth: 1.6 }} />
+            {/* Kufen */}
+            <path d="M6 8 V16 M52 8 V16" className="ink thin" />
+            <path d="M-6 16 H62 Q72 16 74 8" className="ink" />
           </g>
         </svg>
       </button>
