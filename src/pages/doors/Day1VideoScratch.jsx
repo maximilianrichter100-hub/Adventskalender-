@@ -1,67 +1,136 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Check, Copy } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronDown, Smartphone } from 'lucide-react'
 import DoorLayout, { PageTitle } from '../DoorLayout'
 import VideoBlock from '../../components/media/VideoBlock'
 import ScratchCard from '../../components/media/ScratchCard'
 import { load, save } from '../../lib/storage'
+import { celebrate } from '../../lib/confetti'
+
+/** Erkennt Schütteln über den Bewegungssensor */
+function useShake(active, onShake) {
+  const cb = useRef(onShake)
+  cb.current = onShake
+  useEffect(() => {
+    if (!active) return
+    let last = null
+    let hits = []
+    const onMotion = (e) => {
+      const a = e.accelerationIncludingGravity
+      if (!a) return
+      if (last) {
+        const delta = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z)
+        if (delta > 22) {
+          const now = Date.now()
+          hits = [...hits.filter((t) => now - t < 1200), now]
+          if (hits.length >= 3) {
+            hits = []
+            cb.current()
+          }
+        }
+      }
+      last = { x: a.x || 0, y: a.y || 0, z: a.z || 0 }
+    }
+    window.addEventListener('devicemotion', onMotion)
+    return () => window.removeEventListener('devicemotion', onMotion)
+  }, [active])
+}
 
 export default function Day1VideoScratch({ door }) {
   const key = `scratch.${door.day}`
+  const shakeKey = `shake.${door.day}`
   const [revealed, setRevealed] = useState(() => load(key, false))
+  const [shaken, setShaken] = useState(() => load(shakeKey, false))
+  const [sensorOn, setSensorOn] = useState(false)
+  const scratchRef = useRef(null)
   const s = door.scratch || {}
+  const v = door.voucher || {}
+
+  const finish = () => {
+    if (shaken) return
+    setShaken(true)
+    save(shakeKey, true)
+    if (navigator.vibrate) navigator.vibrate([80, 40, 120])
+    celebrate()
+  }
+  useShake(revealed && !shaken && sensorOn, finish)
+
+  const enableSensor = async () => {
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        const r = await DeviceMotionEvent.requestPermission()
+        if (r !== 'granted') return
+      }
+      setSensorOn(true)
+    } catch {
+      /* ignore */
+    }
+  }
 
   return (
     <DoorLayout door={door}>
       <PageTitle eyebrow="1. Dezember" title={door.title} />
+      {door.intro && <p className="mb-5 text-center text-[15px] font-semibold leading-snug text-ink/80">{door.intro}</p>}
       <VideoBlock src={door.video} hint="Hier erscheint dein Erklärvideo day1.mp4" />
 
-      <div className="mb-3 text-center text-[13px] font-medium text-ink/70">Dein erstes Rubbellos ☕</div>
-      <ScratchCard
-        revealed={revealed}
-        height={230}
-        onReveal={() => {
-          setRevealed(true)
-          save(key, true)
-        }}
+      <button
+        type="button"
+        className="scroll-hint"
+        onClick={() => scratchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
       >
-        <motion.div initial={false} animate={revealed ? { scale: [0.96, 1.04, 1] } : {}} transition={{ duration: 0.6 }}>
-          <div className="font-hand text-[26px] font-bold leading-tight text-accent">{s.headline}</div>
-          <p className="mt-2 text-[14px] leading-relaxed text-ink/80">{s.text}</p>
-        </motion.div>
-      </ScratchCard>
-
-      {revealed && s.code ? <CodeField code={s.code} /> : null}
-    </DoorLayout>
-  )
-}
-
-function CodeField({ code }) {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code)
-    } catch {
-      const t = document.createElement('textarea')
-      t.value = code
-      document.body.appendChild(t)
-      t.select()
-      document.execCommand('copy')
-      t.remove()
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
-  }
-  return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="paper-card mt-5 flex items-center gap-3 rounded-2xl p-3">
-      <div className="min-w-0 flex-1">
-        <div className="text-[10px] uppercase tracking-[0.2em] text-ink/55">Dein Code</div>
-        <div className="truncate font-mono text-lg font-semibold tracking-wider text-accent">{code}</div>
-      </div>
-      <button type="button" onClick={copy} className="btn-accent !px-4 !py-2.5 text-sm">
-        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-        {copied ? 'Kopiert' : 'Code kopieren'}
+        darunter wartet noch was
+        <ChevronDown className="w-5 h-5" />
       </button>
-    </motion.div>
+
+      <div ref={scratchRef} className="mt-8">
+        <AnimatePresence mode="wait">
+          {!shaken ? (
+            <motion.div key="scratch" exit={{ rotateY: 90, opacity: 0 }} transition={{ duration: 0.4 }}>
+              <div className="mb-3 text-center text-[13px] font-bold text-ink/70">Dein erstes Rubbellos ♥</div>
+              <ScratchCard
+                revealed={revealed}
+                height={230}
+                onReveal={() => {
+                  setRevealed(true)
+                  save(key, true)
+                }}
+              >
+                <motion.div className={revealed ? 'shake-me' : ''}>
+                  <div className="font-hand text-[30px] font-bold leading-tight text-accent">{s.headline}</div>
+                  <p className="mt-1 font-hand text-[26px] leading-tight text-ink">{s.text}</p>
+                  <Smartphone className="mx-auto mt-2 h-8 w-8 text-ink phone-wiggle" />
+                </motion.div>
+              </ScratchCard>
+              {revealed && (
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 flex flex-col items-center gap-2">
+                  {!sensorOn && (
+                    <button type="button" onClick={enableSensor} className="btn-accent !text-[22px]">
+                      📱 Schütteln starten
+                    </button>
+                  )}
+                  {sensorOn && <p className="font-hand text-[22px] text-ink">Jetzt kräftig schütteln …</p>}
+                  <button type="button" onClick={finish} className="text-[12px] font-bold text-ink/60 underline underline-offset-2">
+                    Schütteln klappt nicht? Hier tippen
+                  </button>
+                </motion.div>
+              )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="voucher"
+              initial={{ rotateY: -90, opacity: 0, scale: 0.9 }}
+              animate={{ rotateY: 0, opacity: 1, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 140, damping: 14 }}
+              className="voucher"
+            >
+              <div className="voucher-label">Gutschein</div>
+              <div className="font-hand text-[34px] font-bold leading-tight text-accent">{v.title}</div>
+              <p className="mt-2 text-[15px] font-semibold leading-snug text-ink/85">{v.text}</p>
+              <div className="voucher-stamp">einlösbar per Snap 📸</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </DoorLayout>
   )
 }

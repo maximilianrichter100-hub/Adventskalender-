@@ -7,11 +7,16 @@
     "title": "Für kalte Tage",
     "video": "./media/day1.mp4",
     "scratch": {
-      "headline": "Ein heißes Getränk geht auf mich! ☕",
-      "text": "Für den nächsten kalten Tag: Hol dir dein Lieblings-Heißgetränk – Kaffee, Kakao, Chai … ich lade dich ein.",
+      "headline": "Fast geschafft … 📱",
+      "text": "Jetzt schüttel dein Handy!",
       "code": ""
     },
-    "thumb": "./media/photos/markt.jpg"
+    "thumb": "./media/photos/markt.jpg",
+    "intro": "Willkommen bei Türchen 1 ♥ Schau dir zuerst das kurze Video an – darunter wartet noch eine kleine Überraschung.",
+    "voucher": {
+      "title": "Dein nächster Matcha geht auf mich! 🍵",
+      "text": "Wenn du ihn trinkst: schick mir einen Snap davon – dann bekommst du ihn von mir bezahlt."
+    }
   },
   {
     "day": 2,
