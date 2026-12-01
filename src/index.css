@@ -687,3 +687,10 @@ p {
 @keyframes hint-wiggle { 0%, 100% { transform: rotate(-6deg) translateX(0); } 50% { transform: rotate(4deg) translateX(-8px); } }
 .scratch-shine { z-index: 2; }
 .story-page.final .li-title { font-size: 30px; margin-top: 4px; } .story-page.final .li-title em { font-size: 28px; } .story-page.final .li-button { margin-top: 12px; }
+
+.inside-img, .bigdoor-img { object-position: center 22%; }
+.story-polaroid.is-left { right: auto; left: 6%; top: 4%; transform: rotate(-6deg); width: 38%; }
+.title-card .tc-small { font-family: 'Caveat', cursive; font-weight: 700; font-size: 20px; fill: var(--ink); opacity: 0; animation: fade-in 1s 0.3s forwards; }
+.title-card .tc-late { animation-delay: 1.8s; }
+.title-card .tc-names { font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 30px; fill: var(--ink); opacity: 0; animation: fade-in 1.2s 0.9s forwards; }
+.title-card .tc-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 1s 1.4s forwards; }

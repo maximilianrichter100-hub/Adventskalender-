@@ -11,7 +11,7 @@ export const config = {
 
   // Eigene Fotos (in public/media/photos/ ablegen). Fehlt eine Datei, wird nichts angezeigt.
   // storyPhotos: ein Polaroid pro Seite im Intro (Reihenfolge: Markt, Baum, Eislaufen, Post, Flug)
-  storyPhotos: ['./media/photos/markt.jpg', './media/photos/backen.jpg', '', '', './media/photos/wir.jpg'],
+  storyPhotos: ['', './media/photos/markt.jpg', './media/photos/backen.jpg', '', '', './media/photos/wir.jpg'],
   finalPhoto: './media/photos/wir.jpg',
 
   // Countdown-Ziel: dein Flug in die USA (lokale Uhrzeit auf ihrem Handy)

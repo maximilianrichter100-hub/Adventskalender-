@@ -128,7 +128,7 @@ export default function LetterIntro({ onAccept, onDone }) {
                     {SCENES[page].render()}
                   </svg>
                   {config.storyPhotos?.[page] ? (
-                    <img src={config.storyPhotos[page]} alt="" className="story-polaroid" onError={(e) => (e.currentTarget.style.display = 'none')} />
+                    <img src={config.storyPhotos[page]} alt="" className={`story-polaroid ${SCENES[page].photoLeft ? 'is-left' : ''}`} onError={(e) => (e.currentTarget.style.display = 'none')} />
                   ) : null}
                   <div className="story-caption">{SCENES[page].caption}</div>
                   <div className="story-num">{page + 1}</div>

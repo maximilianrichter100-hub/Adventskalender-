@@ -66,6 +66,21 @@ const FloatHearts = ({ x, y, delay = 0 }) =>
 
 export const SCENES = [
   {
+    caption: '',
+    render: () => (
+      <g className="title-card">
+        <text x="150" y="78" textAnchor="middle" className="tc-small">eine kleine Geschichte</text>
+        <text x="150" y="118" textAnchor="middle" className="tc-names">Maximilian & Angelina</text>
+        <path d="M110 136 q40 14 80 0" className="st-line thin tc-line" />
+        <text x="150" y="168" textAnchor="middle" className="tc-small tc-late">Dezember 2026</text>
+        <g className="st-pop" style={{ '--d': '2.4s' }}>
+          <path d="M150 196 c-7 -7 -12 -1 0 8 c12 -9 7 -15 0 -8" className="st-heart" />
+        </g>
+        <Snow n={16} />
+      </g>
+    ),
+  },
+  {
     caption: 'Dieses Jahr kein Weihnachtsmarkt zu zweit …',
     render: () => (
       <g className="goes-sad cam cam-pan">
@@ -173,6 +188,7 @@ export const SCENES = [
   },
   {
     caption: 'Also bekommst du ihn so. Und am 25. steh ich vor deiner Tür ✈',
+    photoLeft: true,
     render: () => (
       <g className="cam cam-follow">
         <text x="30" y="120" textAnchor="middle" className="st-label">DE</text>
