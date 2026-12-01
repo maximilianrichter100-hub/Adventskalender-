@@ -1,8 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { config } from '../config'
+import { getDecemberDay } from '../lib/time'
 
 const MusicContext = createContext(null)
 const TRACKS = config.musicTracks
+// Jeden Tag ein anderes Lied: Tag 1 → Lied 1, Tag 2 → Lied 2, Tag 3 → Lied 3, Tag 4 → wieder Lied 1 …
+const DAY_START = (() => {
+  try {
+    const d = getDecemberDay()
+    return TRACKS.length ? (Math.max(1, d || 1) - 1) % TRACKS.length : 0
+  } catch {
+    return 0
+  }
+})()
 
 /**
  * Echte HTML5-Audio-Wiedergabe der 3 MP3s.
@@ -11,7 +21,7 @@ const TRACKS = config.musicTracks
  */
 export function MusicProvider({ children }) {
   const audioRef = useRef(null)
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(DAY_START)
   const [playing, setPlaying] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
   const resumeAfterMedia = useRef(false)
@@ -22,7 +32,7 @@ export function MusicProvider({ children }) {
     const a = new Audio()
     a.preload = 'none'
     a.setAttribute('playsinline', '')
-    a.src = TRACKS[0]?.src || ''
+    a.src = TRACKS[DAY_START]?.src || ''
     audioRef.current = a
   }
 

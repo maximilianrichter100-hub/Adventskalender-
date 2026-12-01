@@ -25,6 +25,7 @@
     "type": "vlog",
     "title": "Daily Vlog",
     "video": "./media/day2.mp4",
+    "thumb": "./media/photos/day2.jpg",
     "badge": "Daily Vlog • Deutschland",
     "description": "Ein ganz normaler Tag hier in Deutschland – nur dass ich die ganze Zeit an dich gedacht habe. Hier ist ein kleiner Einblick für dich."
   },
