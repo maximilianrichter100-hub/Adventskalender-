@@ -46,7 +46,7 @@ const Snow = ({ n = 14 }) => (
 
 const Stamp = () => (
   <g className="st-stamp">
-    <g transform="translate(232 30) rotate(-12)">
+    <g transform="translate(66 28) rotate(-10)">
       <rect x="-48" y="-14" width="96" height="28" rx="5" className="st-stamp-box" />
       <text x="0" y="6" textAnchor="middle" className="st-stamp-text">dieses Jahr nicht</text>
     </g>
