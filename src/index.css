@@ -694,3 +694,18 @@ p {
 .title-card .tc-late { animation-delay: 1.8s; }
 .title-card .tc-names { font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 30px; fill: var(--ink); opacity: 0; animation: fade-in 1.2s 0.9s forwards; }
 .title-card .tc-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 1s 1.4s forwards; }
+
+/* ---------- Vorgeschichte: Karte ---------- */
+.map-intro { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 18px; }
+.map-svg { width: min(94vw, 460px); overflow: visible; }
+.map-land { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.map-wave { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; opacity: 0.6; animation: wave-move 2s ease-in-out infinite alternate; }
+.map-route { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; }
+.map-pin { opacity: 0; animation: st-popin 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) forwards; transform-box: fill-box; transform-origin: center; }
+.map-pin circle { fill: var(--pink); stroke: var(--ink); stroke-width: 2.4; animation: tap-ring-pin 1.6s ease-in-out infinite; }
+.map-label { font-family: 'Caveat', cursive; font-weight: 700; font-size: 19px; fill: var(--ink); }
+.map-env { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.map-env-line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.map-km { margin-top: 8px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 46px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.map-text { margin-top: 4px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 26px; color: var(--ink); text-align: center; }
+@keyframes tap-ring-pin { 0%, 100% { r: 6; } 50% { r: 8; } }

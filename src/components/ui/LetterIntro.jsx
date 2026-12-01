@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronsRight, Heart } from 'lucide-react'
 import { config } from '../../config'
 import { SCENES } from './StoryScenes'
+import MapIntro from './MapIntro'
 
 const PAGE_MS = 7000
 
@@ -11,7 +12,7 @@ const PAGE_MS = 7000
  * kleines Pixi-Buch mit unserer Geschichte → „A little love – just for you.“ → hinein in die Winterwelt.
  */
 export default function LetterIntro({ onAccept, onDone }) {
-  const [phase, setPhase] = useState('sealed') // sealed → opening → story → final → zoom
+  const [phase, setPhase] = useState('map') // map → sealed → opening → story → final → zoom
   const [page, setPage] = useState(0)
   const timer = useRef(null)
   const started = useRef(false)
@@ -73,8 +74,10 @@ export default function LetterIntro({ onAccept, onDone }) {
       transition={{ duration: phase === 'zoom' ? 1 : 0.6, delay: phase === 'zoom' ? 0.2 : 0 }}
       onClick={phase === 'sealed' ? open : undefined}
     >
+      <AnimatePresence>{phase === 'map' && <MapIntro key="map" onDone={() => setPhase((p) => (p === 'map' ? 'sealed' : p))} />}</AnimatePresence>
+
       <AnimatePresence>
-        {!bookOpen && (
+        {!bookOpen && phase !== 'map' && (
           <motion.div
             key="env"
             className="envelope big"
