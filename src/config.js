@@ -6,8 +6,13 @@ export const config = {
   address: '700 Hunt Lane',
 
   // Texte auf dem Brief beim Start
-  introTitle: 'Ich konnte dir leider keinen Adventskalender schicken …',
-  introTitleAccent: 'daher bekommst du ihn so.',
+  introTitle: '24 Türchen bis wir uns sehen.',
+  introTitleAccent: 'Frohe Adventszeit ♥',
+
+  // Eigene Fotos (in public/media/photos/ ablegen). Fehlt eine Datei, wird nichts angezeigt.
+  // storyPhotos: ein Polaroid pro Seite im Intro (Reihenfolge: Markt, Baum, Eislaufen, Post, Flug)
+  storyPhotos: ['./media/photos/gluehwein.jpg', '', '', '', './media/photos/wir.jpg'],
+  finalPhoto: './media/photos/wir.jpg',
 
   // Countdown-Ziel: dein Flug in die USA (lokale Uhrzeit auf ihrem Handy)
   reunionDate: '2026-12-25T12:00:00',

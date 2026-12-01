@@ -44,6 +44,15 @@ const Snow = ({ n = 14 }) => (
   </g>
 )
 
+const Stamp = () => (
+  <g className="st-stamp">
+    <g transform="translate(232 30) rotate(-12)">
+      <rect x="-48" y="-14" width="96" height="28" rx="5" className="st-stamp-box" />
+      <text x="0" y="6" textAnchor="middle" className="st-stamp-text">dieses Jahr nicht</text>
+    </g>
+  </g>
+)
+
 const Ground = ({ w = 300 }) => <path d={`M-40 186 Q80 180 150 186 T${w + 40} 185`} className="st-line" />
 
 const FloatHearts = ({ x, y, delay = 0 }) =>
@@ -55,26 +64,7 @@ const FloatHearts = ({ x, y, delay = 0 }) =>
 
 export const SCENES = [
   {
-    caption: 'Du & ich',
-    render: () => (
-      <g className="cam cam-zoom">
-        <Snow />
-        <Ground />
-        <g className="st-walk-l">
-          <Person x={126} y={186} s={1.55} walk={2.2} arm="arm-reach" delay={2.3} />
-        </g>
-        <g className="st-walk-r">
-          <Person x={174} y={186} s={1.55} girl flip walk={2.2} arm="arm-reach" delay={2.3} />
-        </g>
-        <g className="st-pop" style={{ '--d': '2.7s' }}>
-          <Heart x={150} y={112} s={1.6} />
-        </g>
-        <FloatHearts x={150} y={100} delay={3.2} />
-      </g>
-    ),
-  },
-  {
-    caption: 'Geschenke shoppen',
+    caption: 'Zusammen über den Weihnachtsmarkt …',
     render: () => (
       <g className="cam cam-pan">
         <Snow />
@@ -102,11 +92,12 @@ export const SCENES = [
           </g>
           <Person x={36} y={186} s={1.4} girl walk={3.4} cls="st-hop" delay={4.2} />
         </g>
+        <Stamp />
       </g>
     ),
   },
   {
-    caption: 'Baum schmücken',
+    caption: '… den Baum schmücken …',
     render: () => (
       <g className="cam cam-tilt">
         <Ground />
@@ -124,11 +115,12 @@ export const SCENES = [
         <Person x={92} y={186} s={1.5} arm="arm-place" />
         <Person x={210} y={186} s={1.5} girl flip arm="arm-clap" armL="arm-clap2" />
         <FloatHearts x={210} y={88} delay={3.6} />
+        <Stamp />
       </g>
     ),
   },
   {
-    caption: 'Eislaufen in New York',
+    caption: '… Eislaufen in New York.',
     render: () => (
       <g className="cam cam-drift">
         <circle cx="262" cy="34" r="12" className="st-fill" />
@@ -154,11 +146,34 @@ export const SCENES = [
           </animateMotion>
         </g>
         <Snow n={18} />
+        <Stamp />
       </g>
     ),
   },
   {
-    caption: 'Ich komm zu dir',
+    caption: 'Geht dieses Jahr leider nicht. Und per Post? Lieber nicht … 📦',
+    render: () => (
+      <g className="cam cam-zoom">
+        <Ground />
+        <g transform="translate(40 186)">
+          <path d="M0 0 V-46 M-14 -46 h28 v-20 a14 10 0 0 0 -28 0 Z" className="st-fill" />
+          <path d="M14 -60 v-10 h8 v5 h-8" className="st-line thin" />
+        </g>
+        <g className="st-parcel">
+          <path d="M0 -26 L30 -36 L56 -24 L26 -14 Z M0 -26 V6 L26 16 V-14 M26 16 L56 4 V-24" className="st-fill" />
+          <path d="M13 -31 L41 -19 V12" className="st-line thin" />
+          <text x="12" y="0" className="st-small" transform="rotate(14 12 0)">für A.</text>
+        </g>
+        {[[200, 70], [222, 54], [246, 74]].map(([x, y], i) => (
+          <text key={i} x={x} y={y} className="st-label st-q" style={{ '--d': `${2 + i * 0.3}s` }}>?</text>
+        ))}
+        <path d="M150 50 L280 170 M280 50 L150 170" className="st-cross" />
+        <Person x={84} y={186} s={1.4} arm="arm-reach" />
+      </g>
+    ),
+  },
+  {
+    caption: 'Darum ein Countdown – denn am 25. komm ich zu dir ✈',
     render: () => (
       <g className="cam cam-follow">
         <text x="30" y="120" textAnchor="middle" className="st-label">DE</text>
@@ -166,7 +181,7 @@ export const SCENES = [
         {[90, 140, 190, 240, 290].map((x) => (
           <path key={x} d={`M${x} 190 q6 -5 12 0 q6 5 12 0`} className="st-line thin st-wave" />
         ))}
-        <text x="420" y="96" textAnchor="middle" className="st-label">USA</text>
+        <text x="420" y="96" textAnchor="middle" className="st-label">USA · 25.12.</text>
         <path d="M330 186 H470" className="st-line" />
         <path id="flight" d="M36 150 Q200 -10 380 176" className="st-line dashed" />
         <g>

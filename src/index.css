@@ -652,3 +652,20 @@ p {
 .greeting-note::before { content: ''; position: absolute; top: -10px; left: 50%; width: 56px; height: 18px; margin-left: -28px; background: rgb(var(--ink-rgb) / 0.18); transform: rotate(-3deg); }
 .door:active { transform: scale(0.93); }
 .hotspot:active, .hidden-heart:active { transform: scale(0.92); }
+
+/* ---------- Story v3: Stempel, Post, Fotos ---------- */
+.story-caption { font-size: 22px; line-height: 1.05; text-align: center; padding: 0 6px; }
+.st-stamp { opacity: 0; animation: stamp 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) 4.2s forwards; }
+.st-stamp-box { fill: rgb(var(--ink-rgb) / 0.08); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 2; }
+.st-stamp-text { font-family: 'Caveat', cursive; font-weight: 700; font-size: 17px; fill: var(--ink); }
+@keyframes stamp { from { opacity: 0; transform: scale(1.8); } to { opacity: 1; transform: scale(1); } }
+.st-stamp, .st-parcel { transform-box: fill-box; transform-origin: center; }
+.st-parcel { animation: parcel 3s cubic-bezier(0.4, 0, 0.6, 1) 0.4s both; }
+@keyframes parcel { 0% { transform: translate(60px, 150px) rotate(0); } 40% { transform: translate(150px, 40px) rotate(160deg); } 70% { transform: translate(196px, 150px) rotate(300deg); } 100% { transform: translate(196px, 168px) rotate(340deg) scale(0.9, 0.75); } }
+.st-small { font-family: 'Caveat', cursive; font-size: 10px; fill: var(--ink); }
+.st-q { opacity: 0; animation: st-popin 0.5s ease-out var(--d) forwards; }
+.st-cross { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 360; stroke-dashoffset: 360; animation: draw 0.9s ease-out 3.4s forwards; opacity: 0.8; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.story-polaroid { position: absolute; right: 8%; top: 8%; width: 34%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(6deg); opacity: 0; animation: polaroid 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 4.6s forwards; }
+@keyframes polaroid { from { opacity: 0; transform: translateY(40px) rotate(20deg) scale(0.6); } to { opacity: 1; transform: rotate(6deg); } }
+.final-photo { width: 46%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(-4deg); margin-bottom: 8px; }

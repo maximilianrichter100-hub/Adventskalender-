@@ -127,11 +127,15 @@ export default function LetterIntro({ onAccept, onDone }) {
                   <svg viewBox="0 0 300 210" className="story-svg">
                     {SCENES[page].render()}
                   </svg>
+                  {config.storyPhotos?.[page] ? (
+                    <img src={config.storyPhotos[page]} alt="" className="story-polaroid" onError={(e) => (e.currentTarget.style.display = 'none')} />
+                  ) : null}
                   <div className="story-caption">{SCENES[page].caption}</div>
                   <div className="story-num">{page + 1}</div>
                 </motion.div>
               ) : (
                 <motion.div key="final" className="story-page final" initial={{ rotateY: 95 }} animate={{ rotateY: 0 }} transition={{ duration: 0.55 }}>
+                  {config.finalPhoto ? <img src={config.finalPhoto} alt="" className="final-photo" onError={(e) => (e.currentTarget.style.display = 'none')} /> : null}
                   <h1 className="li-title">
                     {config.introTitle}
                     <br />
