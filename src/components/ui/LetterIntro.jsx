@@ -12,7 +12,7 @@ const PAGE_MS = 7000
  * kleines Pixi-Buch mit unserer Geschichte → „A little love – just for you.“ → hinein in die Winterwelt.
  */
 export default function LetterIntro({ onAccept, onDone }) {
-  const [phase, setPhase] = useState('map') // map → sealed → opening → story → final → zoom
+  const [phase, setPhase] = useState('start') // start → map → sealed → opening → story → final → zoom
   const [page, setPage] = useState(0)
   const timer = useRef(null)
   const started = useRef(false)
@@ -74,10 +74,32 @@ export default function LetterIntro({ onAccept, onDone }) {
       transition={{ duration: phase === 'zoom' ? 1 : 0.6, delay: phase === 'zoom' ? 0.2 : 0 }}
       onClick={phase === 'sealed' ? open : undefined}
     >
+      <AnimatePresence>
+        {phase === 'start' && (
+          <motion.button
+            key="start"
+            type="button"
+            className="start-tap"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.1 }}
+            transition={{ duration: 0.5 }}
+            onClick={(e) => {
+              e.stopPropagation()
+              startMusic()
+              setPhase('map')
+            }}
+          >
+            <span className="start-heart"><Heart className="h-14 w-14" fill="currentColor" /></span>
+            <span className="start-name">Für {config.recipientName} ♥</span>
+            <span className="start-cta">Tippen zum Starten 🎵</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
       <AnimatePresence>{phase === 'map' && <MapIntro key="map" onDone={() => setPhase((p) => (p === 'map' ? 'sealed' : p))} />}</AnimatePresence>
 
       <AnimatePresence>
-        {!bookOpen && phase !== 'map' && (
+        {!bookOpen && phase !== 'map' && phase !== 'start' && (
           <motion.div
             key="env"
             className="envelope big"

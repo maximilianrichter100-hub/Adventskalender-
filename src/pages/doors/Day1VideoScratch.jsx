@@ -42,6 +42,7 @@ export default function Day1VideoScratch({ door }) {
   const [revealed, setRevealed] = useState(() => load(key, false))
   const [shaken, setShaken] = useState(() => load(shakeKey, false))
   const [sensorOn, setSensorOn] = useState(false)
+  const [fallback, setFallback] = useState(false)
   const scratchRef = useRef(null)
   const s = door.scratch || {}
   const v = door.voucher || {}
@@ -59,11 +60,12 @@ export default function Day1VideoScratch({ door }) {
     try {
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
         const r = await DeviceMotionEvent.requestPermission()
-        if (r !== 'granted') return
+        if (r !== 'granted') return setFallback(true)
       }
       setSensorOn(true)
+      setTimeout(() => setFallback(true), 8000) // falls der Sensor nichts liefert
     } catch {
-      /* ignore */
+      setFallback(true)
     }
   }
 
@@ -104,14 +106,23 @@ export default function Day1VideoScratch({ door }) {
               {revealed && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 flex flex-col items-center gap-2">
                   {!sensorOn && (
-                    <button type="button" onClick={enableSensor} className="btn-accent !text-[22px]">
-                      📱 Schütteln starten
+                    <>
+                      <button type="button" onClick={enableSensor} className="btn-accent !text-[22px]">
+                        📱 Schütteln
+                      </button>
+                      <p className="text-center text-[12px] font-bold text-ink/60">Danach „Erlauben“ tippen</p>
+                    </>
+                  )}
+                  {sensorOn && (
+                    <motion.p animate={{ rotate: [-3, 3, -3] }} transition={{ duration: 0.4, repeat: Infinity }} className="font-hand text-[30px] font-bold text-accent">
+                      Jetzt schütteln! 📳
+                    </motion.p>
+                  )}
+                  {fallback && (
+                    <button type="button" onClick={finish} className="text-[12px] font-bold text-ink/60 underline underline-offset-2">
+                      Schütteln klappt nicht? Hier tippen
                     </button>
                   )}
-                  {sensorOn && <p className="font-hand text-[22px] text-ink">Jetzt kräftig schütteln …</p>}
-                  <button type="button" onClick={finish} className="text-[12px] font-bold text-ink/60 underline underline-offset-2">
-                    Schütteln klappt nicht? Hier tippen
-                  </button>
                 </motion.div>
               )}
             </motion.div>

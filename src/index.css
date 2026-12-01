@@ -723,3 +723,11 @@ p {
 .voucher { position: relative; padding: 26px 20px 22px; text-align: center; background: var(--paper); border: 2.6px dashed var(--ink); border-radius: 18px; box-shadow: 4px 5px 0 var(--ink); }
 .voucher-label { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 2px 14px; background: var(--ink); color: var(--paper); border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
 .voucher-stamp { display: inline-block; margin-top: 14px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 8px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 20px; color: var(--ink); transform: rotate(-4deg); }
+
+/* Start-Tipp (startet Musik + Intro gleichzeitig) */
+.start-tap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:transparent;border:0;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.start-heart{display:grid;place-items:center;width:120px;height:120px;border-radius:999px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 5px 0 var(--ink);animation:start-beat 1.3s ease-in-out infinite}
+.start-name{font-family:Caveat,cursive;font-weight:700;font-size:40px;line-height:1}
+.start-cta{font-weight:800;font-size:15px;opacity:.75;animation:start-blink 1.6s ease-in-out infinite}
+@keyframes start-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.97)}45%{transform:scale(1.07)}}
+@keyframes start-blink{0%,100%{opacity:.4}50%{opacity:.9}}
