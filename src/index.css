@@ -666,6 +666,6 @@ p {
 .st-q { opacity: 0; animation: st-popin 0.5s ease-out var(--d) forwards; }
 .st-cross { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 360; stroke-dashoffset: 360; animation: draw 0.9s ease-out 3.4s forwards; opacity: 0.8; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-.story-polaroid { position: absolute; right: 8%; top: 8%; width: 34%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(6deg); opacity: 0; animation: polaroid 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 4.6s forwards; }
+.story-polaroid { position: absolute; z-index: 2; right: 6%; top: 6%; width: 44%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(6deg); opacity: 0; animation: polaroid 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 2.6s forwards; }
 @keyframes polaroid { from { opacity: 0; transform: translateY(40px) rotate(20deg) scale(0.6); } to { opacity: 1; transform: rotate(6deg); } }
 .final-photo { width: 46%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(-4deg); margin-bottom: 8px; }

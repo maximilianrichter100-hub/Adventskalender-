@@ -97,7 +97,7 @@ export const SCENES = [
     ),
   },
   {
-    caption: '… den Baum schmücken …',
+    caption: '… Plätzchen backen, den Baum schmücken …',
     render: () => (
       <g className="cam cam-tilt">
         <Ground />

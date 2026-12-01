@@ -4,13 +4,14 @@
     "locationId": "home",
     "slot": 0,
     "type": "video-scratch",
-    "title": "Willkommen im Dezember",
+    "title": "Für kalte Tage",
     "video": "./media/day1.mp4",
     "scratch": {
-      "headline": "Heute geht dein Kaffee auf mich! ☕",
-      "text": "Willkommen im Dezember, Angelina! Hol dir heute deinen Lieblingskaffee in den USA – auf meinen Nacken.",
+      "headline": "Ein heißes Getränk geht auf mich! ☕",
+      "text": "Für den nächsten kalten Tag: Hol dir dein Lieblings-Heißgetränk – Kaffee, Kakao, Chai … ich lade dich ein.",
       "code": ""
-    }
+    },
+    "thumb": "./media/photos/markt.jpg"
   },
   {
     "day": 2,
@@ -83,7 +84,7 @@
       "text": "Du suchst den Film aus, ich bring die Snacks mit. Einlösbar, sobald ich bei dir bin."
     }
   },
-  {"day": 4, "locationId": "home", "slot": 1, "type": "memory", "title": "Unser erstes Foto", "image": "./media/day4.jpg", "caption": "Weißt du noch, wie das war?", "audio": "./media/day4.m4a", "text": "Ich hab dir dazu eine kleine Sprachnachricht aufgenommen."},
+  {"day": 4, "locationId": "home", "slot": 1, "type": "memory", "title": "Unser erstes Foto", "image": "./media/photos/wir.jpg", "caption": "Weißt du noch, wie das war?", "audio": "./media/day4.m4a", "text": "Ich hab dir dazu eine kleine Sprachnachricht aufgenommen."},
   {"day": 5, "locationId": "home", "slot": 2, "type": "ticket", "title": "Dein Gutschein", "ticket": {"from": "Ich", "to": "Angelina", "label": "Gutschein", "detail": "Ein Frühstück im Bett", "seat": "Sitzplatz: neben mir", "date": "Einlösbar ab 25.12."}, "text": "Kaffee, Pancakes, und ich bring alles ans Bett."},
   {"day": 6, "locationId": "newyork", "slot": 2, "type": "comingsoon", "title": "Nikolaus-Überraschung", "text": "Hier wartet bald etwas für dich."},
   {"day": 7, "locationId": "newyork", "slot": 3, "type": "comingsoon", "title": "Post für dich", "text": "Hier wartet bald etwas für dich."},
