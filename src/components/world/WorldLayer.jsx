@@ -20,7 +20,7 @@ import { THEMES, useApp } from '../../context/AppContext'
 import { useMusic } from '../../context/MusicContext'
 import { DOORS, getDoor } from '../../lib/doors'
 import { useNow } from '../../lib/useNow'
-import { daysUntilDoor, formatToday, getCountdown, getDailyMessage, getDecemberDay, isDoorUnlocked, isPreview } from '../../lib/time'
+import { daysUntilDoor, formatToday, getCountdown, getDailyMessage, getDecemberDay, getNow, isDoorUnlocked, isPreview } from '../../lib/time'
 import { config } from '../../config'
 import { load, save } from '../../lib/storage'
 
@@ -63,7 +63,7 @@ export default function WorldLayer({ active }) {
       sessionStorage.setItem('shown-today', '1')
       findDoorRef.current?.()
     }, 4200)
-    const today = new Date().toDateString()
+    const today = getNow().toDateString()
     const t3 = setTimeout(() => {
       if (localStorage.getItem('nordpol.greeted') === today) return
       localStorage.setItem('nordpol.greeted', today)
@@ -126,7 +126,7 @@ export default function WorldLayer({ active }) {
       wobbleTimers.current[day] = setTimeout(() => setWobble((w) => ({ ...w, [day]: 0 })), 700)
       const n = daysUntilDoor(day)
       if (n === 1) {
-        const t = new Date()
+        const t = getNow()
         const mid = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)
         const mins = Math.max(1, Math.round((mid - t) / 60000))
         app.showToast(`Türchen ${day} geht morgen auf – noch ${Math.floor(mins / 60)} Std. ${mins % 60} Min. 🔒`)

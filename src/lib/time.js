@@ -69,8 +69,24 @@ export function clearTestMode() {
 // ---------- Zeit ----------
 
 /** Aktuelle (ggf. simulierte) lokale Zeit. Bei ?date= wird das Datum ersetzt, die Uhrzeit läuft echt weiter. */
+/** Aktuelle Uhrzeit in der eingestellten Zeitzone (z. B. New York) als „Wanduhr“-Datum */
+function zonedNow() {
+  const d = new Date()
+  if (!config.timeZone) return d
+  try {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', { timeZone: config.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d)
+        .map((x) => [x.type, x.value]),
+    )
+    return new Date(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second)
+  } catch {
+    return d
+  }
+}
+
 export function getNow() {
-  const real = new Date()
+  const real = zonedNow()
   if (!simulatedDate) return real
   const [y, m, d] = simulatedDate.split('-').map(Number)
   return new Date(y, m - 1, d, real.getHours(), real.getMinutes(), real.getSeconds())
