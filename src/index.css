@@ -444,8 +444,8 @@ p {
     radial-gradient(120% 80% at 50% 35%, #f8e4ea 0%, var(--sky) 70%);
 }
 .li-eyebrow { font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--ink-rgb) / 0.7); margin-bottom: 34px; }
-.li-title { margin-top: 30px; font-size: 46px; line-height: 1.02; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
-.li-title em { font-family: 'Dancing Script', cursive; font-style: normal; font-weight: 700; font-size: 44px; color: var(--accent); }
+.li-title { margin-top: 30px; font-size: 34px; line-height: 1.02; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.li-title em { display: inline-block; margin-top: 10px; font-family: 'Dancing Script', cursive; font-style: normal; font-weight: 700; font-size: 36px; color: var(--accent); }
 .li-sub { margin-top: 14px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; color: var(--ink); }
 .li-small { margin-top: 6px; max-width: 280px; font-family: 'Nunito', sans-serif; font-size: 11.5px; line-height: 1.4; color: rgb(var(--ink-rgb) / 0.65); }
 .li-button { margin-top: 24px; display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 14px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; box-shadow: 3px 4px 0 var(--accent); transition: transform .15s; }
@@ -639,3 +639,16 @@ p {
 .bigdoor-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .ctrl-col { opacity: 0.85; }
 .ctrl-col .ctrl-btn { width: 30px; height: 30px; }
+
+/* ---------- Feinschliff: Papierstruktur, Tipp-Glitzer, Tagesgruß, Drück-Gefühl ---------- */
+.world-root::after, .door-page::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 70; opacity: 0.18; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.45 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.tap-burst { position: fixed; z-index: 45; width: 0; height: 0; pointer-events: none; }
+.tap-burst span { position: absolute; left: -6px; top: -9px; color: var(--ink); font-size: 14px; animation: tap-burst 0.9s ease-out forwards; }
+@keyframes tap-burst { from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.5); } to { opacity: 0; transform: rotate(var(--a)) translateY(-44px) scale(1.2); } }
+.greeting-note { position: absolute; z-index: 35; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 130px); width: min(84vw, 340px); margin-left: calc(min(84vw, 340px) / -2); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 16px; background: var(--paper); color: var(--ink); border: 2.4px solid var(--ink); border-radius: 6px; box-shadow: 4px 5px 0 var(--ink); }
+.greeting-note::before { content: ''; position: absolute; top: -10px; left: 50%; width: 56px; height: 18px; margin-left: -28px; background: rgb(var(--ink-rgb) / 0.18); transform: rotate(-3deg); }
+.door:active { transform: scale(0.93); }
+.hotspot:active, .hidden-heart:active { transform: scale(0.92); }

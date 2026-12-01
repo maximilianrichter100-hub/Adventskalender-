@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Building2, ChevronDown, ChevronUp, House, Minus, Palette, Plus, Search } from 'lucide-react'
+import { BookOpen, Building2, ChevronDown, ChevronUp, House, Minus, Plus, Search } from 'lucide-react'
 import HomeScene from './scenes/HomeScene'
 import NewYorkScene from './scenes/NewYorkScene'
 import Door from './Door'
@@ -20,7 +20,8 @@ import { THEMES, useApp } from '../../context/AppContext'
 import { useMusic } from '../../context/MusicContext'
 import { DOORS, getDoor } from '../../lib/doors'
 import { useNow } from '../../lib/useNow'
-import { daysUntilDoor, formatToday, getCountdown, getDecemberDay, isDoorUnlocked, isPreview } from '../../lib/time'
+import { daysUntilDoor, formatToday, getCountdown, getDailyMessage, getDecemberDay, isDoorUnlocked, isPreview } from '../../lib/time'
+import { config } from '../../config'
 import { load, save } from '../../lib/storage'
 
 const SCENES = { home: HomeScene, newyork: NewYorkScene }
@@ -39,6 +40,8 @@ export default function WorldLayer({ active }) {
   })
   const [opening, setOpening] = useState(null)
   const [revealing, setRevealing] = useState(false)
+  const [taps, setTaps] = useState([])
+  const [greeting, setGreeting] = useState(false)
   const [wobble, setWobble] = useState({})
   const [highlight, setHighlight] = useState(null)
   const [size, setSize] = useState({ w: 0, h: 0, scale: 1 })
@@ -60,9 +63,17 @@ export default function WorldLayer({ active }) {
       sessionStorage.setItem('shown-today', '1')
       findDoorRef.current?.()
     }, 4200)
+    const today = new Date().toDateString()
+    const t3 = setTimeout(() => {
+      if (localStorage.getItem('nordpol.greeted') === today) return
+      localStorage.setItem('nordpol.greeted', today)
+      setGreeting(true)
+      setTimeout(() => setGreeting(false), 9000)
+    }, 6200)
     return () => {
       clearTimeout(t)
       clearTimeout(t2)
+      clearTimeout(t3)
     }
   }, [app.introDone])
   useEffect(() => {
@@ -114,7 +125,12 @@ export default function WorldLayer({ active }) {
       requestAnimationFrame(() => setWobble((w) => ({ ...w, [day]: Date.now() })))
       wobbleTimers.current[day] = setTimeout(() => setWobble((w) => ({ ...w, [day]: 0 })), 700)
       const n = daysUntilDoor(day)
-      app.showToast(`Geduld! 🔒 Noch ${n} ${n === 1 ? 'Tag' : 'Tage'} bis zu Türchen ${day}`)
+      if (n === 1) {
+        const t = new Date()
+        const mid = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)
+        const mins = Math.max(1, Math.round((mid - t) / 60000))
+        app.showToast(`Türchen ${day} geht morgen auf – noch ${Math.floor(mins / 60)} Std. ${mins % 60} Min. 🔒`)
+      } else app.showToast(`Geduld! 🔒 Noch ${n} Tage bis Türchen ${day}`)
       return
     }
     setOpening(day)
@@ -356,6 +372,12 @@ export default function WorldLayer({ active }) {
         onPointerUp={gesture.up}
         onPointerCancel={gesture.up}
         onWheel={gesture.wheel}
+        onClick={(e) => {
+          if (!app.introDone || dragging.current || e.target.closest('button')) return
+          const id = Date.now()
+          setTaps((t) => [...t.slice(-4), { id, x: e.clientX, y: e.clientY }])
+          setTimeout(() => setTaps((t) => t.filter((p) => p.id !== id)), 900)
+        }}
       >
         <motion.div className="flex flex-col w-full" style={{ height: size.h * WORLDS.length || '200%' }} animate={track}>
           {WORLDS.map((w, wi) => {
@@ -395,6 +417,32 @@ export default function WorldLayer({ active }) {
         </motion.div>
       </div>
 
+      {taps.map((t) => (
+        <span key={t.id} className="tap-burst" style={{ left: t.x, top: t.y }}>
+          {Array.from({ length: 7 }, (_, i) => (
+            <span key={i} style={{ '--a': `${(i / 7) * 360}deg` }}>{i % 2 ? '✦' : '❄'}</span>
+          ))}
+        </span>
+      ))}
+      {/* Tagesgruß (einmal pro Tag) */}
+      <AnimatePresence>
+        {active && greeting && (
+          <motion.button
+            type="button"
+            className="greeting-note"
+            initial={{ y: 40, opacity: 0, rotate: -4 }}
+            animate={{ y: 0, opacity: 1, rotate: -2 }}
+            exit={{ y: 30, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 160, damping: 16 }}
+            onClick={() => setGreeting(false)}
+          >
+            <span className="hand text-[22px] leading-none">Guten Morgen, {config.recipientName} ♥</span>
+            <span className="text-[13px] font-bold mt-1">{getDailyMessage()}</span>
+            <span className="text-[11px] opacity-60 mt-1">antippen zum Schließen</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>{active && opening && <BigDoorOpen key={opening} day={opening} door={getDoor(opening)} />}</AnimatePresence>
 
       {/* Himmel-Effekte */}
@@ -414,15 +462,16 @@ export default function WorldLayer({ active }) {
                 <div className="min-w-0 flex-1 leading-tight">
                   <div className="hand text-[20px] leading-none truncate">{formatToday(now)}</div>
                   <div className="text-[11px] font-semibold opacity-70 truncate mt-0.5">
-                    {cd.done ? 'Heute fliege ich zu dir ✈' : `Noch ${cd.days} ${cd.days === 1 ? 'Tag' : 'Tage'} bis wir uns sehen ✈`}
+                    {app.opened.length}/24 offen · {cd.done ? 'heute flieg ich zu dir ✈' : `noch ${cd.days} ${cd.days === 1 ? 'Tag' : 'Tage'} bis wir uns sehen ✈`}
                   </div>
                 </div>
+                <button type="button" onClick={() => app.setIntroDone(false)} className="paper-icon-btn" aria-label="Unsere Geschichte nochmal ansehen">
+                  <BookOpen className="w-4 h-4" />
+                </button>
                 <button type="button" onClick={findDoor} className="chip-accent">
                   <Search className="w-3.5 h-3.5" strokeWidth={2.6} /> Türchen finden
                 </button>
-                <button type="button" onClick={app.cycleTheme} className="paper-icon-btn" aria-label={`Farbwelt wechseln (aktuell: ${themeName})`}>
-                  <Palette className="w-4 h-4" />
-                </button>
+
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <AnimatePresence mode="wait">

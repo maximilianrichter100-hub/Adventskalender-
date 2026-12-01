@@ -26,3 +26,14 @@ export function resetAll() {
     /* ignore */
   }
 }
+
+// Einmalige Bereinigung alter Stände (z. B. alte Farbwelten aus Tests)
+const STORE_VERSION = 3
+try {
+  if (Number(localStorage.getItem(PREFIX + 'version')) !== STORE_VERSION) {
+    ;['theme', 'world'].forEach((k) => localStorage.removeItem(PREFIX + k))
+    localStorage.setItem(PREFIX + 'version', String(STORE_VERSION))
+  }
+} catch {
+  /* ignore */
+}

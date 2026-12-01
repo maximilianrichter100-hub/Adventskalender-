@@ -27,7 +27,14 @@ export default function DoorLayout({ door, children, wide = false }) {
       <div className="mx-auto max-w-2xl px-3 pt-2 flex justify-end">
         <MusicPill paper />
       </div>
-      <motion.main initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className={`mx-auto ${wide ? 'max-w-2xl' : 'max-w-lg'} px-4 pb-[calc(env(safe-area-inset-bottom)+40px)] pt-3`}>{children}</motion.main>
+      <motion.main initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className={`mx-auto ${wide ? 'max-w-2xl' : 'max-w-lg'} px-4 pb-[calc(env(safe-area-inset-bottom)+40px)] pt-3`}>{children}
+        <div className="mt-10 flex flex-col items-center gap-3 text-center">
+          {door?.day < 24 && <p className="hand text-[22px] text-ink/80">Morgen wartet Türchen {door.day + 1} auf dich ♥</p>}
+          <button type="button" onClick={() => navigate('/')} className="btn-accent !text-[22px]">
+            Zurück zur Winterwelt
+          </button>
+        </div>
+      </motion.main>
     </div>
   )
 }

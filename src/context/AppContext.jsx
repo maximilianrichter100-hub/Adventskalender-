@@ -12,8 +12,7 @@ export const THEMES = [
 export function AppProvider({ children, initialIntroDone = false }) {
   const [opened, setOpened] = useState(() => load('opened', []))
   const [theme, setThemeState] = useState(() => {
-    const t = load('theme', 'rosa')
-    return THEMES.some((x) => x.id === t) ? t : 'rosa'
+    return 'rosa'
   })
   const [introDone, setIntroDone] = useState(initialIntroDone)
   const [toast, setToast] = useState(null)

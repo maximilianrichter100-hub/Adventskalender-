@@ -1,22 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
-      <stop offset="0" stop-color="#1d2f5c"/><stop offset="1" stop-color="#060c1c"/>
-    </radialGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#ffe3a3"/><stop offset="1" stop-color="#f5b942"/>
-    </radialGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <g fill="#ffffff" opacity=".85">
-    <circle cx="96" cy="110" r="5"/><circle cx="410" cy="90" r="4"/><circle cx="350" cy="160" r="3"/><circle cx="150" cy="190" r="3"/><circle cx="440" cy="220" r="3"/>
+  <rect width="512" height="512" rx="112" fill="#ecc6d0"/>
+  <g fill="#f8f3e7" stroke="#4366c6" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M136 230 L256 112 L376 230 Z"/>
+    <path d="M150 230 H362 V440 H150 Z"/>
+    <path d="M150 236 L112 256 L108 436 L150 440 Z"/>
+    <path d="M362 236 L400 256 L404 436 L362 440 Z"/>
+    <path d="M256 112 c-30 -34 -62 -24 -50 -6 c8 12 34 10 50 6 c30 -34 62 -24 50 -6 c-8 12 -34 10 -50 6 Z"/>
+    <path d="M184 270 h52 v58 h-52 Z M276 270 h52 v58 h-52 Z M232 440 V380 a24 24 0 0 1 48 0 V440"/>
   </g>
-  <path d="M60 420 Q256 330 452 420 L452 512 L60 512 Z" fill="#eaf2ff"/>
-  <path d="M146 300 L256 205 L366 300 Z" fill="#c43a3a"/>
-  <path d="M136 304 L256 198 L376 304" fill="none" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>
-  <rect x="166" y="298" width="180" height="112" fill="#7a4a2b"/>
-  <rect x="190" y="320" width="44" height="40" rx="6" fill="url(#glow)"/>
-  <rect x="278" y="320" width="44" height="40" rx="6" fill="url(#glow)"/>
-  <rect x="236" y="362" width="40" height="48" rx="6" fill="#4a2a16"/>
-  <path d="M256 70 l12 26 28 4 -20 20 5 28 -25 -13 -25 13 5 -28 -20 -20 28 -4 z" fill="url(#glow)"/>
+  <path d="M210 270 v58 M184 299 h52 M302 270 v58 M276 299 h52" stroke="#4366c6" stroke-width="8"/>
+  <path d="M256 214 c-10 -10 -24 -2 0 18 c24 -20 10 -28 0 -18" fill="#e3b3c1" stroke="#4366c6" stroke-width="7"/>
 </svg>

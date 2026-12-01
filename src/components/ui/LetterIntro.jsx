@@ -100,7 +100,7 @@ export default function LetterIntro({ onAccept, onDone }) {
       </AnimatePresence>
       {phase === 'sealed' && (
         <motion.div className="tap-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
-          <span className="tap-ring" /> tap
+          <span className="tap-ring" /> antippen
         </motion.div>
       )}
 
@@ -138,7 +138,7 @@ export default function LetterIntro({ onAccept, onDone }) {
                     <em>{config.introTitleAccent}</em>
                   </h1>
                   <button type="button" onClick={finish} className="li-button">
-                    <Heart className="h-4 w-4" fill="currentColor" /> open
+                    <Heart className="h-4 w-4" fill="currentColor" /> Kalender öffnen
                   </button>
                 </motion.div>
               )}

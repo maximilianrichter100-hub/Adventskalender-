@@ -6,8 +6,8 @@ export const config = {
   address: '700 Hunt Lane',
 
   // Texte auf dem Brief beim Start
-  introTitle: 'A little love',
-  introTitleAccent: 'just for you.',
+  introTitle: 'Ich konnte dir leider keinen Adventskalender schicken …',
+  introTitleAccent: 'daher bekommst du ihn so.',
 
   // Countdown-Ziel: dein Flug in die USA (lokale Uhrzeit auf ihrem Handy)
   reunionDate: '2026-12-25T12:00:00',

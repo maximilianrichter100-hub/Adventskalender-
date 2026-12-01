@@ -55,7 +55,7 @@ const FloatHearts = ({ x, y, delay = 0 }) =>
 
 export const SCENES = [
   {
-    caption: 'You & me',
+    caption: 'Du & ich',
     render: () => (
       <g className="cam cam-zoom">
         <Snow />
@@ -74,7 +74,7 @@ export const SCENES = [
     ),
   },
   {
-    caption: 'Christmas shopping',
+    caption: 'Geschenke shoppen',
     render: () => (
       <g className="cam cam-pan">
         <Snow />
@@ -106,7 +106,7 @@ export const SCENES = [
     ),
   },
   {
-    caption: 'Decorating the tree',
+    caption: 'Baum schmücken',
     render: () => (
       <g className="cam cam-tilt">
         <Ground />
@@ -128,7 +128,7 @@ export const SCENES = [
     ),
   },
   {
-    caption: 'Skating in New York',
+    caption: 'Eislaufen in New York',
     render: () => (
       <g className="cam cam-drift">
         <circle cx="262" cy="34" r="12" className="st-fill" />
@@ -158,7 +158,7 @@ export const SCENES = [
     ),
   },
   {
-    caption: 'Coming to you',
+    caption: 'Ich komm zu dir',
     render: () => (
       <g className="cam cam-follow">
         <text x="30" y="120" textAnchor="middle" className="st-label">DE</text>
