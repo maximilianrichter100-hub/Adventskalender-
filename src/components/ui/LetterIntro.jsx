@@ -139,11 +139,13 @@ export default function LetterIntro({ onAccept, onDone }) {
               ) : (
                 <motion.div key="final" className="story-page final" initial={{ rotateY: 95 }} animate={{ rotateY: 0 }} transition={{ duration: 0.55 }}>
                   {config.finalPhoto ? <img src={config.finalPhoto} alt="" className="final-photo" onError={(e) => (e.currentTarget.style.display = 'none')} /> : null}
-                  <h1 className="li-title">
-                    {config.introTitle}
-                    <br />
-                    <em>{config.introTitleAccent}</em>
-                  </h1>
+                  {config.introTitle ? (
+                    <h1 className="li-title">
+                      {config.introTitle}
+                      <br />
+                      <em>{config.introTitleAccent}</em>
+                    </h1>
+                  ) : null}
                   <button type="button" onClick={finish} className="li-button">
                     <Heart className="h-4 w-4" fill="currentColor" /> Kalender öffnen
                   </button>
