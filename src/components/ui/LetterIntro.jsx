@@ -4,6 +4,7 @@ import { ChevronsRight, Heart } from 'lucide-react'
 import { config } from '../../config'
 import { SCENES } from './StoryScenes'
 import MapIntro from './MapIntro'
+import Countdown from './Countdown'
 
 const PAGE_MS = 7000
 
@@ -155,7 +156,7 @@ export default function LetterIntro({ onAccept, onDone }) {
                   {config.storyPhotos?.[page] ? (
                     <img src={config.storyPhotos[page]} alt="" className={`story-polaroid ${SCENES[page].photoLeft ? 'is-left' : ''}`} onError={(e) => (e.currentTarget.style.display = 'none')} />
                   ) : null}
-                  <div className="story-caption">{SCENES[page].caption}</div>
+                  <div className="story-caption">{typeof SCENES[page].caption === 'function' ? SCENES[page].caption() : SCENES[page].caption}</div>
                   <div className="story-num">{page + 1}</div>
                 </motion.div>
               ) : (
@@ -168,6 +169,10 @@ export default function LetterIntro({ onAccept, onDone }) {
                       <em>{config.introTitleAccent}</em>
                     </h1>
                   ) : null}
+                  <div className="cd-wrap">
+                    <div className="cd-label">bis ich bei dir bin ✈</div>
+                    <Countdown />
+                  </div>
                   <button type="button" onClick={finish} className="li-button">
                     <Heart className="h-4 w-4" fill="currentColor" /> Kalender öffnen
                   </button>

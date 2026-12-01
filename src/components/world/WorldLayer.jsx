@@ -20,6 +20,7 @@ import { THEMES, useApp } from '../../context/AppContext'
 import { useMusic } from '../../context/MusicContext'
 import { DOORS, getDoor } from '../../lib/doors'
 import { useNow } from '../../lib/useNow'
+import Countdown from '../ui/Countdown'
 import { daysUntilDoor, formatToday, getCountdown, getDailyMessage, getDecemberDay, getNow, isDoorUnlocked, isPreview } from '../../lib/time'
 import { config } from '../../config'
 import { load, save } from '../../lib/storage'
@@ -461,9 +462,8 @@ export default function WorldLayer({ active }) {
               <div className="paper-card flex items-center gap-2 px-3 py-2">
                 <div className="min-w-0 flex-1 leading-tight">
                   <div className="hand text-[20px] leading-none truncate">{formatToday(now)}</div>
-                  <div className="text-[11px] font-semibold opacity-70 truncate mt-0.5">
-                    {app.opened.length}/24 offen · {cd.done ? 'heute flieg ich zu dir ✈' : `noch ${cd.days} ${cd.days === 1 ? 'Tag' : 'Tage'} bis wir uns sehen ✈`}
-                  </div>
+                  <div className="text-[11px] font-semibold opacity-70 truncate mt-0.5">{app.opened.length}/24 offen · bis ich da bin:</div>
+                  <div className="text-[12px] font-extrabold truncate">{cd.done ? 'ich bin da ♥' : <>✈ <Countdown compact /></>}</div>
                 </div>
                 <button type="button" onClick={() => app.setIntroDone(false)} className="paper-icon-btn" aria-label="Unsere Geschichte nochmal ansehen">
                   <BookOpen className="w-4 h-4" />

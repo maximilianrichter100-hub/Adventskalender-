@@ -15,7 +15,7 @@ export const config = {
   finalPhoto: './media/photos/wir.jpg',
 
   // Countdown-Ziel: dein Flug in die USA (lokale Uhrzeit auf ihrem Handy)
-  reunionDate: '2026-12-25T12:00:00',
+  reunionDate: '2026-12-25T08:00:00',
 
   // Türchen gehen um Mitternacht in DIESER Zeitzone auf (egal wo das Handy steht)
   timeZone: 'America/New_York',

@@ -1,3 +1,4 @@
+import { daysUntilDoor } from '../../lib/time'
 // Pixi-Buch als kleiner Animationsfilm: jede Seite ist eine choreografierte Szene (SVG 300 × 210).
 // Alle Abläufe laufen über CSS-Keyframes mit Verzögerungen (siehe index.css, Abschnitt „Film“).
 
@@ -172,7 +173,10 @@ export const SCENES = [
     ),
   },
   {
-    caption: 'Also bekommst du ihn so. Und am 25. steh ich vor deiner Tür ✈',
+    caption: () => {
+      const n = daysUntilDoor(25)
+      return `Also bekommst du ihn so. Und in ${n} ${n === 1 ? 'Tag' : 'Tagen'} – am Weihnachtsmorgen – steh ich vor deiner Tür ✈`
+    },
     photoLeft: true,
     render: () => (
       <g className="cam cam-follow">
