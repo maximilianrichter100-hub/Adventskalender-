@@ -668,4 +668,22 @@ p {
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .story-polaroid { position: absolute; z-index: 2; right: 6%; top: 6%; width: 44%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(6deg); opacity: 0; animation: polaroid 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 2.6s forwards; }
 @keyframes polaroid { from { opacity: 0; transform: translateY(40px) rotate(20deg) scale(0.6); } to { opacity: 1; transform: rotate(6deg); } }
-.final-photo { width: 46%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(-4deg); margin-bottom: 8px; }
+.final-photo { width: 36%; aspect-ratio: 1; object-fit: cover; background: #fff; padding: 5px 5px 16px; border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); transform: rotate(-4deg); margin-bottom: 8px; }
+
+/* ---------- Traurig werden + schöneres Rubbellos ---------- */
+.mouth-sad, .brows-sad { opacity: 0; }
+.goes-sad .mouth-happy { animation: fade-out 0.4s ease 4.3s forwards; }
+.goes-sad .mouth-sad, .goes-sad .brows-sad { animation: fade-in 0.4s ease 4.3s forwards; }
+.goes-sad .st-head { animation: head-down 0.6s ease 4.3s forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes head-down { to { transform: translateY(1.5px) rotate(-6deg); } }
+.goes-sad .st-rise, .goes-sad .st-pop { animation-play-state: running; }
+.st-trees .st-fill { fill: var(--paper); }
+.scratch-shine { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.scratch-shine::before { content: ''; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.75) 50%, transparent 60%); animation: scratch-sweep 2.8s ease-in-out infinite; }
+.scratch-shine::after { content: '✦  ♥  ✦'; position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: var(--ink); font-size: 14px; letter-spacing: 6px; animation: twinkle 1.6s ease-in-out infinite; }
+@keyframes scratch-sweep { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+.scratch-hint { position: absolute; z-index: 3; right: 14px; top: 12px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 20px; color: var(--ink); pointer-events: none; animation: hint-wiggle 1.4s ease-in-out infinite; }
+@keyframes hint-wiggle { 0%, 100% { transform: rotate(-6deg) translateX(0); } 50% { transform: rotate(4deg) translateX(-8px); } }
+.scratch-shine { z-index: 2; }
+.story-page.final .li-title { font-size: 30px; margin-top: 4px; } .story-page.final .li-title em { font-size: 28px; } .story-page.final .li-button { margin-top: 12px; }

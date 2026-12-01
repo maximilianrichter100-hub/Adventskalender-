@@ -6,8 +6,8 @@ export const config = {
   address: '700 Hunt Lane',
 
   // Texte auf dem Brief beim Start
-  introTitle: '24 Türchen bis wir uns sehen.',
-  introTitleAccent: 'Frohe Adventszeit ♥',
+  introTitle: 'Ich vermiss dich.',
+  introTitleAccent: '24 Türchen, dann bin ich da ♥',
 
   // Eigene Fotos (in public/media/photos/ ablegen). Fehlt eine Datei, wird nichts angezeigt.
   // storyPhotos: ein Polaroid pro Seite im Intro (Reihenfolge: Markt, Baum, Eislaufen, Post, Flug)

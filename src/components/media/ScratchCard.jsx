@@ -61,10 +61,10 @@ export default function ScratchCard({ revealed, onReveal, height = 220, children
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.font = `700 ${Math.round(Math.min(34, W / 10))}px Caveat, cursive`
-    ctx.fillText('Hier rubbeln ✨', W / 2, H / 2 - 12)
+    ctx.fillText('Für dich ♥', W / 2, H / 2 - 12)
     ctx.font = `700 13px Nunito, system-ui, sans-serif`
     ctx.fillStyle = 'rgba(45,79,168,0.75)'
-    ctx.fillText('mit dem Finger über das Feld wischen', W / 2, H / 2 + 18)
+    ctx.fillText('mit dem Finger freirubbeln', W / 2, H / 2 + 18)
   }, [])
 
   useEffect(() => {
@@ -150,6 +150,8 @@ export default function ScratchCard({ revealed, onReveal, height = 220, children
     <div>
       <div ref={wrap} className="relative overflow-hidden rounded-3xl border-2 border-ink bg-paper shadow-[4px_5px_0_rgb(var(--ink-rgb))]" style={{ height }}>
         <div className="absolute inset-0 flex items-center justify-center p-5 text-center">{children}</div>
+        {!done && <div className="scratch-shine" />}
+        {!done && progress < 0.05 && <div className="scratch-hint">← rubbel mich</div>}
         {!initiallyRevealed && (
         <motion.canvas
           ref={canvas}

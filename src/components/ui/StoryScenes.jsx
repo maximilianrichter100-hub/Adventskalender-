@@ -22,7 +22,9 @@ export function Person({ x = 0, y = 0, girl = false, s = 1, flip = false, walk =
         )}
         <circle cx="-3" cy="-51" r="0.95" className="st-dot" />
         <circle cx="3" cy="-51" r="0.95" className="st-dot" />
-        <path d="M-3 -47 q3 2.6 6 0" className="st-line thin" />
+        <path d="M-3 -47 q3 2.6 6 0" className="st-line thin mouth-happy" />
+        <path d="M-3 -45.5 q3 -2.6 6 0" className="st-line thin mouth-sad" />
+        <path d="M-5.5 -54.5 l3 -1.2 M5.5 -54.5 l-3 -1.2" className="st-line thin brows-sad" />
         {girl && <circle cx="-5.5" cy="-47.5" r="1.6" className="st-blush" />}
         {girl && <circle cx="5.5" cy="-47.5" r="1.6" className="st-blush" />}
       </g>
@@ -64,9 +66,9 @@ const FloatHearts = ({ x, y, delay = 0 }) =>
 
 export const SCENES = [
   {
-    caption: 'Zusammen über den Weihnachtsmarkt …',
+    caption: 'Dieses Jahr kein Weihnachtsmarkt zu zweit …',
     render: () => (
-      <g className="cam cam-pan">
+      <g className="goes-sad cam cam-pan">
         <Snow />
         <Ground w={360} />
         <g transform="translate(40 0)">
@@ -97,9 +99,9 @@ export const SCENES = [
     ),
   },
   {
-    caption: '… Plätzchen backen, den Baum schmücken …',
+    caption: '… kein Plätzchenbacken, kein Baumschmücken …',
     render: () => (
-      <g className="cam cam-tilt">
+      <g className="goes-sad cam cam-tilt">
         <Ground />
         <g transform="translate(150 168) scale(1.25)">
           <path d="M0 -92 L-22 -58 H-12 L-32 -26 H-18 L-40 6 H40 L18 -26 H32 L12 -58 H22 Z" className="st-fill" />
@@ -120,16 +122,13 @@ export const SCENES = [
     ),
   },
   {
-    caption: '… Eislaufen in New York.',
+    caption: '… und kein Schlittschuhfahren zusammen.',
     render: () => (
-      <g className="cam cam-drift">
+      <g className="goes-sad cam cam-drift">
         <circle cx="262" cy="34" r="12" className="st-fill" />
-        <g className="st-skyline">
-          <path d="M14 150 V70 H24 V50 H28 V28 H32 V50 H36 V70 H46 V150" />
-          <path d="M236 150 V82 Q236 64 248 54 Q260 64 260 82 V150" />
-          <path d="M62 150 V100 H90 V150 M196 150 V96 H224 V150 M104 150 V118 H128 V150" />
-          {[[20, 80], [38, 96], [70, 110], [80, 126], [204, 104], [214, 124], [244, 96], [252, 112]].map(([x, y], i) => (
-            <rect key={i} x={x} y={y} width="5" height="6" className="st-win" style={{ animationDelay: `${i * 0.45}s` }} />
+        <g className="st-trees">
+          {[[30, 150, 1], [70, 150, 0.8], [232, 150, 0.9], [272, 150, 1.1]].map(([x, y, k], i) => (
+            <path key={i} transform={`translate(${x} ${y}) scale(${k})`} d="M0 -50 L-14 -28 H-7 L-20 -6 H-9 L-24 14 H24 L9 -6 H20 L7 -28 H14 Z" className="st-fill" />
           ))}
         </g>
         <ellipse cx="150" cy="172" rx="132" ry="27" className="st-ice" />
@@ -151,9 +150,9 @@ export const SCENES = [
     ),
   },
   {
-    caption: 'Geht dieses Jahr leider nicht. Und per Post? Lieber nicht … 📦',
+    caption: 'Einen echten Kalender wollte ich dir schicken – aber mein letztes Paket ist nie bei dir angekommen.',
     render: () => (
-      <g className="cam cam-zoom">
+      <g className="goes-sad cam cam-zoom">
         <Ground />
         <g transform="translate(40 186)">
           <path d="M0 0 V-46 M-14 -46 h28 v-20 a14 10 0 0 0 -28 0 Z" className="st-fill" />
@@ -173,7 +172,7 @@ export const SCENES = [
     ),
   },
   {
-    caption: 'Darum ein Countdown – denn am 25. komm ich zu dir ✈',
+    caption: 'Also bekommst du ihn so. Und am 25. steh ich vor deiner Tür ✈',
     render: () => (
       <g className="cam cam-follow">
         <text x="30" y="120" textAnchor="middle" className="st-label">DE</text>
