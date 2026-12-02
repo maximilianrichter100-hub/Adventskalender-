@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Film, Pause, Play, Volume2, VolumeX } from 'lucide-react'
+import { Film, Maximize, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { useMediaExists } from '../../lib/useMediaExists'
@@ -32,6 +32,24 @@ export default function Day2Vlog({ door }) {
     setShowControls(true)
     clearTimeout(hideTimer.current)
     hideTimer.current = setTimeout(() => setShowControls(false), 2400)
+  }
+
+  // Vollbild: iPhone nutzt den nativen Video-Vollbildmodus, sonst Fullscreen-API
+  const fullscreen = () => {
+    const v = video.current
+    if (!v) return
+    music.pauseForMedia()
+    if (v.paused) v.play().catch(() => {})
+    if (v.webkitEnterFullscreen) {
+      try {
+        v.webkitEnterFullscreen()
+        return
+      } catch {
+        /* weiter */
+      }
+    }
+    const fn = v.requestFullscreen || v.webkitRequestFullscreen
+    if (fn) fn.call(v).catch?.(() => {})
   }
 
   const seek = (e) => {
@@ -122,10 +140,19 @@ export default function Day2Vlog({ door }) {
                 <button type="button" onClick={() => setMuted((m) => !m)} className="icon-btn h-9 w-9 bg-black/40 backdrop-blur" aria-label="Ton an/aus">
                   {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                 </button>
+                <button type="button" onClick={fullscreen} className="icon-btn h-9 w-9 bg-black/40 backdrop-blur" aria-label="Vollbild">
+                  <Maximize className="h-4 w-4" />
+                </button>
               </div>
             </>
           )}
         </div>
+
+        {!failed && (
+          <button type="button" onClick={fullscreen} className="btn-accent mt-4 w-full gap-2 !text-[18px]">
+            <Maximize className="h-5 w-5" /> Im Vollbild anschauen
+          </button>
+        )}
 
         <div className="mt-5">
           <h1 className="font-hand text-4xl font-bold">{door.title}</h1>
