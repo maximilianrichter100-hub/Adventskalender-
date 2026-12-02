@@ -23,72 +23,23 @@
     "locationId": "newyork",
     "slot": 0,
     "type": "vlog",
-    "title": "Daily Vlog",
+    "title": "Mein Ranking für dich",
     "video": "./media/day2.mp4",
     "thumb": "./media/photos/day2.jpg",
-    "badge": "Daily Vlog • Deutschland",
-    "description": "Ein ganz normaler Tag hier in Deutschland – nur dass ich die ganze Zeit an dich gedacht habe. Hier ist ein kleiner Einblick für dich."
+    "badge": "Ranking • Deutschland",
+    "description": "Heute gibt’s ein kleines Ranking von mir – schau’s dir an ♥"
   },
   {
     "day": 3,
     "locationId": "newyork",
     "slot": 1,
-    "type": "quiz",
-    "title": "Wie gut kennst du uns?",
-    "questions": [
-      {
-        "question": "Wo hatten wir unser erstes Date?",
-        "options": [
-          "Im Café",
-          "Im Kino",
-          "Beim Spaziergang",
-          "Beim Italiener"
-        ],
-        "answer": 0,
-        "right": "Volltreffer! Du erinnerst dich an alles. 🥹",
-        "wrong": "Hmm… ich glaube, da muss ich dich nochmal hinführen."
-      },
-      {
-        "question": "Was bestelle ich IMMER beim Bäcker?",
-        "options": [
-          "Brezel",
-          "Croissant",
-          "Zimtschnecke",
-          "Laugenstange"
-        ],
-        "answer": 0,
-        "right": "Natürlich! Du kennst mich einfach.",
-        "wrong": "Knapp daneben – aber ich verzeih dir."
-      },
-      {
-        "question": "Wie viele Stunden Zeitverschiebung liegen zwischen uns?",
-        "options": [
-          "3 Stunden",
-          "6 Stunden",
-          "9 Stunden",
-          "12 Stunden"
-        ],
-        "answer": 1,
-        "right": "Richtig – und trotzdem passen wir perfekt zusammen.",
-        "wrong": "Fast! Gefühlt sind es aber eh null Stunden."
-      },
-      {
-        "question": "Was machen wir als Erstes, wenn ich in den USA lande?",
-        "options": [
-          "Essen gehen",
-          "Ganz lange umarmen",
-          "Shoppen",
-          "Schlafen"
-        ],
-        "answer": 1,
-        "right": "Genau das. Ich lass dich nicht mehr los. 🤍",
-        "wrong": "Auch gut – aber zuerst gibt’s eine riesige Umarmung!"
-      }
-    ],
-    "reward": {
-      "title": "Gutschein: Filmabend deiner Wahl",
-      "text": "Du suchst den Film aus, ich bring die Snacks mit. Einlösbar, sobald ich bei dir bin."
-    }
+    "type": "vlog",
+    "openFx": "vlog",
+    "title": "Daily Vlog für dich",
+    "video": "./media/day3.mp4",
+    "thumb": "./media/photos/day3.jpg",
+    "badge": "Daily Vlog • Deutschland",
+    "description": "Damit du weißt, was heute bei mir so abging. Gute Nacht von mir – und guten Morgen für dich. I love you ♥"
   },
   {"day": 4, "locationId": "home", "slot": 1, "type": "memory", "title": "Unser erstes Foto", "image": "./media/photos/wir.jpg", "caption": "Weißt du noch, wie das war?", "audio": "./media/day4.m4a", "text": "Ich hab dir dazu eine kleine Sprachnachricht aufgenommen."},
   {"day": 5, "locationId": "home", "slot": 2, "type": "ticket", "title": "Dein Gutschein", "ticket": {"from": "Ich", "to": "Angelina", "label": "Gutschein", "detail": "Ein Frühstück im Bett", "seat": "Sitzplatz: neben mir", "date": "Einlösbar ab 25.12."}, "text": "Kaffee, Pancakes, und ich bring alles ans Bett."},

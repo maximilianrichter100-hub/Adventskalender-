@@ -49,7 +49,7 @@ export default function Day2Vlog({ door }) {
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--glass)] text-ink p-8 text-center">
               <Film className="w-10 h-10 text-accent" />
               <p className="text-sm font-bold">Hier erscheint bald dein Vlog</p>
-              <p className="text-[11px] opacity-60">public/media/day2.mp4</p>
+              <p className="text-[11px] opacity-60">Video kommt gleich ♥</p>
             </div>
           ) : (
             <video

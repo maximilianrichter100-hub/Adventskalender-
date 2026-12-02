@@ -10,6 +10,7 @@ import Snow from './Snow'
 import Santa from './Santa'
 import FrontDoors from './FrontDoors'
 import BigDoorOpen from './BigDoorOpen'
+import VlogOpen, { VLOG_OPEN_MS } from './VlogOpen'
 import { HiddenHearts, Hotspots } from './Surprises'
 import { HEARTS_DONE_MESSAGE, HIDDEN_HEARTS } from './surprises'
 import { celebrate } from '../../lib/confetti'
@@ -150,7 +151,7 @@ export default function WorldLayer({ active }) {
         disableForReducedMotion: true,
       })
     }
-    setTimeout(() => navigate(`/tag/${day}`), 2300)
+    setTimeout(() => navigate(`/tag/${day}`), getDoor(day)?.openFx === 'vlog' ? VLOG_OPEN_MS : 2300)
   }
 
   const findDoor = () => {
@@ -444,7 +445,9 @@ export default function WorldLayer({ active }) {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>{active && opening && <BigDoorOpen key={opening} day={opening} door={getDoor(opening)} />}</AnimatePresence>
+      <AnimatePresence>
+        {active && opening && (getDoor(opening)?.openFx === 'vlog' ? <VlogOpen key={opening} door={getDoor(opening)} /> : <BigDoorOpen key={opening} day={opening} door={getDoor(opening)} />)}
+      </AnimatePresence>
 
       {/* Himmel-Effekte */}
       <div className="pointer-events-none absolute inset-0">

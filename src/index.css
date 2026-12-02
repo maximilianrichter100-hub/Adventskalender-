@@ -740,3 +740,23 @@ p {
 .cd-cell b{font-size:22px;line-height:1;font-weight:800}
 .cd-cell span{font-size:10px;font-weight:800;opacity:.65;margin-top:2px}
 .cd-done{font-family:Caveat,cursive;font-size:26px;font-weight:700;color:var(--ink)}
+
+/* ---------- Vlog-Öffnung (Tag 3) ---------- */
+.vo-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(248,243,231,.96),rgba(236,198,208,.97) 70%)}
+.vo-clap{position:absolute;width:250px;filter:drop-shadow(5px 6px 0 var(--ink))}
+.vo-clap-top{height:38px;border:3px solid var(--ink);border-radius:8px 8px 2px 2px;transform-origin:6px 100%;background:repeating-linear-gradient(-55deg,var(--ink) 0 22px,var(--paper) 22px 44px)}
+.vo-clap-body{margin-top:4px;background:var(--ink);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.vo-clap-row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px dashed rgba(248,243,231,.45);padding-bottom:5px;color:var(--paper)}
+.vo-clap-row span{font-size:10px;font-weight:800;letter-spacing:.14em;opacity:.7}
+.vo-clap-row b{font-family:Caveat,cursive;font-size:25px;line-height:1}
+.vo-flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+.vo-polaroid{position:absolute;width:232px;padding:12px 12px 14px;background:#fffdf7;border:2.5px solid var(--ink);border-radius:6px;box-shadow:5px 6px 0 var(--ink)}
+.vo-photo{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:3px;background:var(--pink)}
+.vo-photo img{width:100%;height:100%;object-fit:cover}
+.vo-rec{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em}
+.vo-rec i{width:8px;height:8px;border-radius:99px;background:#ff3b3b;animation:vo-blink .7s steps(2) infinite}
+.vo-date{position:absolute;right:8px;bottom:8px;color:#ffb36b;font:700 13px/1 ui-monospace,monospace;text-shadow:0 0 6px rgba(255,140,60,.8)}
+.vo-caption{margin-top:10px;text-align:center;font-family:Caveat,cursive;font-weight:700;font-size:27px;color:var(--ink)}
+.vo-heart{position:absolute;left:50%;top:50%;font-size:24px;color:var(--ink);pointer-events:none}
+.vo-heart:nth-child(3n){color:#d9849b}
+@keyframes vo-blink{50%{opacity:0}}
