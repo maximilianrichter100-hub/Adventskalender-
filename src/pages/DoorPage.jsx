@@ -9,6 +9,7 @@ import { useMusic } from '../context/MusicContext'
 import Day1VideoScratch from './doors/Day1VideoScratch'
 import Day2Vlog from './doors/Day2Vlog'
 import Day3Quiz from './doors/Day3Quiz'
+import PackingListDoor from './doors/PackingListDoor'
 import { ComingSoonPage, MemoryPage, TicketPage } from './doors/TemplatePages'
 
 // Seiten nach Typ (aus doors.json)
@@ -16,6 +17,7 @@ const BY_TYPE = {
   'video-scratch': Day1VideoScratch,
   vlog: Day2Vlog,
   quiz: Day3Quiz,
+  packing: PackingListDoor,
   ticket: TicketPage,
   memory: MemoryPage,
   comingsoon: ComingSoonPage,
