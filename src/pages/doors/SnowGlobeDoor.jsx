@@ -32,10 +32,16 @@ const GIFT_CSS = `
 .gift-bow span{display:block;width:46px;height:26px;border:6px solid #4366c6;border-radius:50%;background:#5b7ad6}
 .gift-bow span:first-child{transform:rotate(-20deg) translateX(4px)}.gift-bow span:last-child{transform:rotate(20deg) translateX(-4px)}
 .sg-halo{position:absolute;top:8%;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,120,.45),rgba(255,180,90,.12) 45%,transparent 70%);filter:blur(6px);transition:opacity .7s}
-.sg-glass{position:relative;width:250px;height:250px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset -18px -22px 40px rgba(0,0,0,.35),inset 14px 16px 30px rgba(255,255,255,.25),0 0 40px rgba(255,210,140,.25)}
+.sg-glass{position:relative;width:250px;height:250px;border-radius:50%;overflow:hidden;transform:translateZ(20px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset -18px -22px 40px rgba(0,0,0,.35),inset 14px 16px 30px rgba(255,255,255,.25),0 0 40px rgba(255,210,140,.25)}
 .sg-shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse 30% 18% at 30% 20%,rgba(255,255,255,.75),transparent 70%),radial-gradient(ellipse 12% 30% at 82% 55%,rgba(255,255,255,.3),transparent 70%),radial-gradient(circle at 50% 50%,transparent 62%,rgba(255,255,255,.18) 70%,transparent 72%)}
 .sg-base{margin-top:-26px;width:210px;height:58px;border-radius:12px 12px 30px 30px/12px 12px 22px 22px;background:linear-gradient(180deg,#a86e44,#7a4a2b 60%,#5c361f);box-shadow:inset 0 6px 0 rgba(255,255,255,.18),inset 0 -6px 10px rgba(0,0,0,.3);display:grid;place-items:center;position:relative;z-index:2}
 .sg-base span{margin-top:14px;font:700 15px/1 Caveat,cursive;color:#f6e2c8;letter-spacing:.02em}
+.gift-wiggle{animation:gwig 2.6s ease-in-out infinite}
+@keyframes gwig{0%,70%,100%{transform:none}74%{transform:rotateZ(-5deg) translateY(-6px)}78%{transform:rotateZ(5deg)}82%{transform:rotateZ(-3deg) translateY(-3px)}86%{transform:rotateZ(2deg)}90%{transform:none}}
+.sg-bokeh{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.9),rgba(255,214,150,0) 70%);pointer-events:none}
+.sg-rays{position:absolute;left:50%;top:48%;width:700px;height:700px;margin:-350px 0 0 -350px;border-radius:50%;background:repeating-conic-gradient(rgba(255,220,150,.35) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:rays 2s ease-out forwards;pointer-events:none}
+@keyframes rays{0%{transform:scale(.1) rotate(0);opacity:0}25%{opacity:1}100%{transform:scale(1.2) rotate(70deg);opacity:0}}
+.sg-reflect{width:250px;height:90px;margin-top:4px;border-radius:50%/40%;background-size:250px 250px;background-position:center top;transform:scaleY(-1);opacity:.22;filter:blur(5px);-webkit-mask:linear-gradient(to top,#000,transparent 80%);mask:linear-gradient(to top,#000,transparent 80%)}
 .sg-shadow{width:190px;height:22px;margin-top:6px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%)}
 `
 // Lage der Glaskugel im Bild (in % der Bildbreite/-höhe)
@@ -49,7 +55,12 @@ export default function SnowGlobeDoor({ door }) {
   const sensorOn = useRef(false)
   const shakeCtl = useAnimationControls()
   const [light, setLight] = useState(true)
-  const [tilt, setTilt] = useState({ x: 0, y: 0 })
+  const [tilt, setTiltState] = useState({ x: 0, y: 0 })
+  const tiltRef = useRef({ x: 0, y: 0 })
+  const setTilt = (t) => {
+    tiltRef.current = t
+    setTiltState(t)
+  }
   const [info, setInfo] = useState(false)
 
   const [ready, setReady] = useState(false)
@@ -99,7 +110,7 @@ export default function SnowGlobeDoor({ door }) {
           }
         }
         ctx.beginPath()
-        ctx.arc(f.x * W, f.y * W, f.r * (W / 300), 0, 6.283)
+        ctx.arc(f.x * W + tiltRef.current.y * f.r * 1.4, f.y * W - tiltRef.current.x * f.r * 1.4, f.r * (W / 300), 0, 6.283)
         ctx.fillStyle = f.gold ? `rgba(255,210,110,${0.7 + Math.sin(f.ph * 3) * 0.3})` : 'rgba(255,255,255,0.9)'
         ctx.fill()
       }
@@ -182,7 +193,7 @@ export default function SnowGlobeDoor({ door }) {
     const r = e.currentTarget.getBoundingClientRect()
     const px = (e.clientX - r.left) / r.width - 0.5
     const py = (e.clientY - r.top) / r.height - 0.5
-    setTilt({ x: -py * 16, y: px * 16 })
+    setTilt({ x: -py * 22, y: px * 40 })
     const now = Date.now()
     if (e.pointerType !== 'mouse' && lastMove.current) {
       const v = Math.hypot(e.clientX - lastMove.current.x, e.clientY - lastMove.current.y) / Math.max(1, now - lastMove.current.t)
@@ -214,12 +225,16 @@ export default function SnowGlobeDoor({ door }) {
 
         <div className="relative mt-4 overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_35%,#2c3458,#141829_75%)] px-3 pb-3 pt-6 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
           <div className="sg-stars" />
+          {[...Array(9)].map((_, i) => (
+            <motion.span key={i} className="sg-bokeh" style={{ left: `${(i * 37) % 95}%`, top: `${(i * 53) % 90}%`, width: 14 + (i % 4) * 10, height: 14 + (i % 4) * 10 }} animate={{ y: [0, -18, 0], opacity: [0.15, 0.45, 0.15] }} transition={{ duration: 4 + (i % 3), repeat: Infinity, delay: i * 0.4 }} />
+          ))}
+          {phase === 'opening' && <div className="sg-rays" />}
           <div className="relative mx-auto h-[400px] w-full" style={{ perspective: 1000 }}>
             {/* ---------- Geschenk ---------- */}
             {phase !== 'open' && (
               <div className={`gift ${phase === 'opening' ? 'is-open' : ''}`} onClick={unwrap}>
                 <motion.div className="gift-float" animate={phase === 'gift' ? { y: [0, -10, 0], rotateY: [-28, -18, -28] } : {}} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
-                  <div className="gift-box">
+                  <div className={`gift-box ${phase === 'gift' ? 'gift-wiggle' : ''}`}>
                     <div className="gf gf-front" /><div className="gf gf-back" /><div className="gf gf-left" /><div className="gf gf-right" /><div className="gf gf-bottom" />
                     <div className="gift-lid">
                       <div className="gl gl-top" /><div className="gl gl-front" /><div className="gl gl-back" /><div className="gl gl-left" /><div className="gl gl-right" />
@@ -249,25 +264,28 @@ export default function SnowGlobeDoor({ door }) {
                     <motion.div
                       animate={{ y: [0, -12, 0], rotateY: [-10, 10, -10] }}
                       transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                      style={{ rotateX: tilt.x, rotateZ: tilt.y / 2, transformStyle: 'preserve-3d' }}
+                      style={{ transformStyle: 'preserve-3d' }}
                       className="relative flex flex-col items-center"
                     >
+                      <motion.div animate={{ rotateY: tilt.y, rotateX: tilt.x }} transition={{ type: 'spring', stiffness: 90, damping: 11 }} style={{ transformStyle: 'preserve-3d' }} className="flex flex-col items-center">
                       <div
                         className="sg-glass touch-none select-none"
                         onPointerMove={onMove}
                         onPointerLeave={() => setTilt({ x: 0, y: 0 })}
                         onClick={onTap}
                       >
-                        <img src="./media/snowglobe-inner.jpg" alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover transition-[filter] duration-700 ${light ? '' : 'brightness-75 saturate-75'}`} />
+                        <img src="./media/snowglobe-inner.jpg" alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover transition-[filter,transform] duration-500 ${light ? '' : 'brightness-75 saturate-75'}`} style={{ transform: `translate(${-tilt.y * 0.9}px, ${tilt.x * 0.9}px) scale(1.16)` }} />
                         <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: light ? 1 : 0, background: 'radial-gradient(circle at 50% 42%, rgba(255,196,110,.35), transparent 60%)', mixBlendMode: 'screen' }} />
                         {light &&
                           [[46, 22], [52, 28], [44, 33], [55, 36], [48, 41], [42, 45], [57, 47]].map(([x, y], i) => (
                             <motion.span key={i} className="absolute h-1.5 w-1.5 rounded-full" style={{ left: `${x}%`, top: `${y}%`, background: '#ffd27a', boxShadow: '0 0 8px 3px rgba(255,200,100,.8)' }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.3 + (i % 3) * 0.4, repeat: Infinity, delay: i * 0.2 }} />
                           ))}
                         <canvas ref={(el) => { canvasRef.current = el; if (el && !ready) setReady(true) }} className="absolute inset-0 h-full w-full" />
-                        <div className="sg-shine" />
+                        <div className="sg-shine transition-transform duration-500" style={{ transform: `translate(${tilt.y * 1.1}px, ${-tilt.x * 1.1}px)` }} />
                       </div>
                       <div className="sg-base"><span>Angelina & Maxi · 2026</span></div>
+                      </motion.div>
+                      <div className="sg-reflect" style={{ backgroundImage: 'url(./media/snowglobe-inner.jpg)' }} />
                     </motion.div>
                   </motion.div>
                   <motion.div className="sg-shadow" animate={{ scaleX: [1, 0.85, 1], opacity: [0.5, 0.35, 0.5] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }} />
