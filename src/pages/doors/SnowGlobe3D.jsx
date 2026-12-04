@@ -6,122 +6,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 /** Echte 3D-Schneekugel: drehen per Finger, Schnee in der Kugel, wir beide + Baum */
 const R = 1.6 // Kugelradius
 const GROUND = -0.62
-const SNOW = 420
+const SNOW = 1100
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, ...o })
-
-function person({ girl }) {
-  const g = new THREE.Group()
-  const skin = mat('#f2c9a8', { roughness: 0.5 })
-  const sweater = mat(girl ? '#2b2b33' : '#7d5f86')
-  const stripe = mat(girl ? '#5a5a66' : '#3a3440')
-  const jeans = mat(girl ? '#232b45' : '#8fb0d6')
-  const shoe = mat(girl ? '#f4f4f4' : '#555c66')
-  // Beine
-  for (const x of [-0.07, 0.07]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 0.42, 14), jeans)
-    leg.position.set(x, 0.21, 0)
-    g.add(leg)
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.17), shoe)
-    s.position.set(x, 0.03, 0.03)
-    g.add(s)
-  }
-  // Pulli + Streifen
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.4, 20), sweater)
-  body.position.y = 0.62
-  g.add(body)
-  for (const y of [0.55, 0.68]) {
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.162, 0.168, 0.05, 20), stripe)
-    r.position.y = y
-    g.add(r)
-  }
-  // Arme
-  for (const sx of [-1, 1]) {
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.36, 12), sweater)
-    arm.position.set(sx * 0.2, 0.62, 0)
-    arm.rotation.z = sx * 0.18
-    g.add(arm)
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), skin)
-    hand.position.set(sx * 0.235, 0.43, 0)
-    g.add(hand)
-  }
-  // Kopf
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), skin)
-  head.position.y = 0.98
-  g.add(head)
-  const eye = mat('#2a1a12', { roughness: 0.2 })
-  for (const x of [-0.055, 0.055]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), eye)
-    e.position.set(x, 1.0, 0.145)
-    g.add(e)
-  }
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.01, 6, 16, Math.PI), mat('#b8545a'))
-  smile.position.set(0, 0.94, 0.15)
-  smile.rotation.z = Math.PI
-  g.add(smile)
-  for (const x of [-0.09, 0.09]) {
-    const c = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), mat('#f0a0a0', { transparent: true, opacity: 0.6 }))
-    c.position.set(x, 0.955, 0.135)
-    g.add(c)
-  }
-  if (girl) {
-    const hair = mat('#d9b46a', { roughness: 0.45 })
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.172, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.42), hair)
-    cap.position.y = 0.99
-    cap.rotation.x = -0.45
-    g.add(cap)
-    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.42, 20, 1, true, Math.PI * 0.35, Math.PI * 1.3), hair)
-    back.material = hair.clone()
-    back.material.side = THREE.DoubleSide
-    back.position.set(0, 0.8, -0.01)
-    g.add(back)
-  } else {
-    const curl = mat('#2b2422', { roughness: 0.8 })
-    for (let i = 0; i < 34; i++) {
-      const a = Math.random() * Math.PI * 2
-      const t = Math.random() * 1.1
-      const c = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), curl)
-      c.position.set(Math.sin(t) * Math.cos(a) * 0.15, 0.99 + Math.cos(t) * 0.15, Math.sin(t) * Math.sin(a) * 0.15 - 0.02)
-      if (c.position.z > 0.08 && c.position.y < 1.08) continue
-      g.add(c)
-    }
-    const beard = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.012, 0.01), curl)
-    beard.position.set(0, 0.965, 0.157)
-    g.add(beard)
-  }
-  g.traverse((o) => o.isMesh && (o.castShadow = true))
-  return g
-}
-
-function tree(lights) {
-  const g = new THREE.Group()
-  const green = mat('#2f7d4a', { roughness: 0.8 })
-  ;[[0.62, 0.55, 0.35], [0.5, 0.5, 0.7], [0.36, 0.45, 1.02]].forEach(([r, h, y]) => {
-    const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 24), green)
-    c.position.y = y
-    c.castShadow = true
-    g.add(c)
-  })
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 10), mat('#6b4428'))
-  trunk.position.y = 0.05
-  g.add(trunk)
-  const colors = ['#e94b5b', '#f5c242', '#5b8ee9', '#c46ad8', '#4fc08d']
-  for (let i = 0; i < 26; i++) {
-    const y = 0.2 + Math.random() * 0.95
-    const rr = (1.22 - y) * 0.52 + 0.02
-    const a = Math.random() * Math.PI * 2
-    const isLight = i % 2 === 0
-    const m = new THREE.MeshStandardMaterial({ color: isLight ? '#ffd27a' : colors[i % 5], emissive: isLight ? '#ffb347' : '#000', emissiveIntensity: isLight ? 1.6 : 0, roughness: 0.3, metalness: 0.2 })
-    const b = new THREE.Mesh(new THREE.SphereGeometry(isLight ? 0.025 : 0.045, 10, 10), m)
-    b.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr)
-    if (isLight) lights.push(m)
-    g.add(b)
-  }
-  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshStandardMaterial({ color: '#fff4c2', emissive: '#ffe08a', emissiveIntensity: 1.2 }))
-  star.position.y = 1.3
-  g.add(star)
-  return g
-}
 
 function gifts() {
   const g = new THREE.Group()
@@ -157,7 +44,7 @@ function gifts() {
   return g
 }
 
-export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
+export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
   const host = useRef(null)
   const api = useRef({})
 
@@ -184,7 +71,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
     controls.maxDistance = 9
     controls.minPolarAngle = 0.7
     controls.maxPolarAngle = 1.85
-    controls.autoRotate = true
+    controls.autoRotate = false
     controls.autoRotateSpeed = 0.8
     controls.target.set(0, -0.15, 0)
 
@@ -236,21 +123,17 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
     ground.receiveShadow = true
     globe.add(ground)
 
-    // Szene: Baum, wir beide, Geschenke
+    // Szene: unser Clay-Bild in der Mitte (dreht sich immer zur Kamera), Geschenke drumrum
     const lights = []
     const scenery = new THREE.Group()
     scenery.position.y = GROUND
-    const t = tree(lights)
-    t.position.set(0, 0, -0.45)
-    scenery.add(t)
-    const her = person({ girl: true })
-    her.position.set(-0.24, 0, 0.3)
-    her.rotation.y = 0.12
-    const him = person({ girl: false })
-    him.position.set(0.24, 0, 0.3)
-    him.rotation.y = -0.12
-    him.scale.setScalar(1.06)
-    scenery.add(her, him, gifts())
+    const clayTex = new THREE.TextureLoader().load('./media/clay.png')
+    clayTex.colorSpace = THREE.SRGBColorSpace
+    const clayMat = new THREE.MeshBasicMaterial({ map: clayTex, transparent: true, depthWrite: false, toneMapped: false })
+    const clay = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 2.02), clayMat)
+    clay.position.set(0, 0.98, 0)
+    clay.renderOrder = 5
+    scenery.add(clay, gifts())
     // kleine Schneetannen
     for (const [x, z] of [[-0.95, -0.4], [1.0, -0.35], [-0.7, -0.85], [0.75, -0.85]]) {
       const st = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.5, 14), mat('#e9f2ec'))
@@ -258,6 +141,80 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
       scenery.add(st)
     }
     globe.add(scenery)
+    globe.scale.setScalar(0.001)
+
+    // ---------- 3D-Geschenk ----------
+    const gift = new THREE.Group()
+    scene.add(gift)
+    const pink = mat('#e3b3c1', { roughness: 0.5 })
+    const blue = mat('#4366c6', { roughness: 0.4 })
+    const S = 1.5
+    const walls = []
+    const mkWall = (rotY) => {
+      const hinge = new THREE.Group()
+      hinge.rotation.y = rotY
+      const w = new THREE.Group()
+      w.position.z = S / 2
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(S, S, 0.04), pink)
+      panel.position.y = S / 2
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.24, S, 0.05), blue)
+      rib.position.y = S / 2
+      w.add(panel, rib)
+      hinge.add(w)
+      gift.add(hinge)
+      walls.push(w)
+    }
+    ;[0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(mkWall)
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(S, 0.04, S), pink)
+    gift.add(floor)
+    const lid = new THREE.Group()
+    const lidBox = new THREE.Mesh(new THREE.BoxGeometry(S + 0.12, 0.3, S + 0.12), mat('#f3dbe2', { roughness: 0.5 }))
+    const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.32, S + 0.14), blue)
+    const r2 = new THREE.Mesh(new THREE.BoxGeometry(S + 0.14, 0.32, 0.26), blue)
+    lid.add(lidBox, r1, r2)
+    const bow = new THREE.Group()
+    for (const sx of [-1, 1]) {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.07, 12, 24), blue)
+      loop.position.set(sx * 0.2, 0.3, 0)
+      loop.rotation.set(0, sx * 0.4, sx * 0.5)
+      bow.add(loop)
+    }
+    bow.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), blue))
+    bow.position.y = 0.18
+    lid.add(bow)
+    lid.position.y = S + 0.15
+    gift.add(lid)
+    gift.position.y = -1.0
+    gift.rotation.y = -0.6
+
+    // Funken beim Öffnen
+    const SP = 160
+    const spPos = new Float32Array(SP * 3)
+    const spVel = new Float32Array(SP * 3)
+    const spGeo = new THREE.BufferGeometry()
+    spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3))
+    const spMat = new THREE.PointsMaterial({ size: 0.12, color: '#ffd27a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
+    scene.add(new THREE.Points(spGeo, spMat))
+    const burst = new THREE.PointLight('#ffd08a', 0, 8)
+    burst.position.set(0, 0, 1)
+    scene.add(burst)
+    let openT = -1
+    api.current.open = () => {
+      if (openT >= 0) return
+      openT = 0
+      for (let i = 0; i < SP; i++) {
+        spPos.set([0, -0.2, 0], i * 3)
+        const a = Math.random() * Math.PI * 2
+        const u = Math.random()
+        spVel.set([Math.cos(a) * u * 0.09, 0.05 + Math.random() * 0.12, Math.sin(a) * u * 0.09], i * 3)
+      }
+    }
+    const ease = (x) => Math.min(1, Math.max(0, x))
+    const back = (x) => {
+      x = ease(x)
+      const c = 1.9
+      return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+    }
 
     // Glas
     const glass = new THREE.Mesh(
@@ -290,18 +247,20 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
     gr.addColorStop(1, 'rgba(255,255,255,0)')
     dc.fillStyle = gr
     dc.fillRect(0, 0, 32, 32)
-    const snowMat = new THREE.PointsMaterial({ size: 0.06, map: new THREE.CanvasTexture(dot), transparent: true, depthWrite: false, color: '#ffffff' })
+    const snowMat = new THREE.PointsMaterial({ size: 0.05, map: new THREE.CanvasTexture(dot), transparent: true, depthWrite: false, color: '#ffffff' })
     const snow = new THREE.Points(sg, snowMat)
     globe.add(snow)
 
     let wobble = 0
     let gold = 0
     api.current.shake = (p = 1) => {
-      wobble = 1
+      wobble = Math.min(1.6, wobble + 1)
       for (let i = 0; i < SNOW; i++) {
-        vel[i * 3] += (Math.random() - 0.5) * 0.09 * p
-        vel[i * 3 + 1] += (0.04 + Math.random() * 0.08) * p
-        vel[i * 3 + 2] += (Math.random() - 0.5) * 0.09 * p
+        const x = pos[i * 3]
+        const z = pos[i * 3 + 2]
+        vel[i * 3] += ((Math.random() - 0.5) * 0.16 - z * 0.05) * p
+        vel[i * 3 + 1] += (0.06 + Math.random() * 0.14) * p
+        vel[i * 3 + 2] += ((Math.random() - 0.5) * 0.16 + x * 0.05) * p
       }
     }
     api.current.gold = () => {
@@ -312,6 +271,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
       warm.intensity = on ? 3 : 0
       lights.forEach((m) => (m.emissiveIntensity = on ? 1.6 : 0.05))
       renderer.toneMappingExposure = on ? 1 : 0.7
+      clayMat.color.setScalar(on ? 1 : 0.62)
     }
 
     // Tippen (ohne Ziehen) → onTap
@@ -326,13 +286,15 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
 
     let raf
     let tm = 0
+    const clock = new THREE.Clock()
     const loop = () => {
-      tm += 0.016
+      const dt = Math.min(0.05, clock.getDelta())
+      tm += dt
       for (let i = 0; i < SNOW; i++) {
         const k = i * 3
         vel[k] *= 0.95
         vel[k + 2] *= 0.95
-        vel[k + 1] = vel[k + 1] * 0.95 - 0.00025
+        vel[k + 1] = vel[k + 1] * 0.955 - 0.0002
         pos[k] += vel[k] + Math.sin(tm + i) * 0.0008
         pos[k + 1] += vel[k + 1] - 0.0035
         pos[k + 2] += vel[k + 2]
@@ -355,15 +317,53 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
       sg.attributes.position.needsUpdate = true
       if (wobble > 0.001) {
         wobble *= 0.93
-        globe.rotation.z = Math.sin(tm * 30) * 0.12 * wobble
-        globe.position.x = Math.sin(tm * 26) * 0.12 * wobble
+        globe.rotation.z = Math.sin(tm * 30) * 0.16 * wobble
+        globe.rotation.x = Math.sin(tm * 23) * 0.1 * wobble
+        globe.position.x = Math.sin(tm * 26) * 0.18 * wobble
+        globe.position.z = Math.cos(tm * 21) * 0.1 * wobble
       }
       if (gold > 0.001) {
         gold *= 0.985
         snowMat.color.setRGB(1, 1 - gold * 0.2, 1 - gold * 0.6)
-        snowMat.size = 0.06 + gold * 0.05
+        snowMat.size = 0.05 + gold * 0.05
       }
-      globe.position.y = Math.sin(tm * 1.2) * 0.06
+      if (openT < 0) {
+        // Geschenk wartet: schweben + ungeduldig ruckeln
+        gift.position.y = -1.0 + Math.sin(tm * 2) * 0.08
+        const w = tm % 2.6 > 2.1 ? Math.sin(tm * 40) * 0.08 : 0
+        gift.rotation.z = w
+        gift.rotation.y = -0.6 + Math.sin(tm * 0.8) * 0.25
+      } else if (openT < 4) {
+        openT += dt
+        const t = openT
+        bow.scale.setScalar(Math.max(0.001, 1 - ease(t / 0.25)))
+        lid.position.y = S + 0.15 + ease((t - 0.15) / 0.8) ** 2 * 6
+        lid.rotation.z = ease((t - 0.15) / 0.8) * 2.5
+        lid.position.x = ease((t - 0.15) / 0.8) * 2.5
+        walls.forEach((w) => (w.rotation.x = ease((t - 0.55) / 0.7) * 1.75))
+        burst.intensity = t > 0.5 && t < 2 ? Math.sin(((t - 0.5) / 1.5) * Math.PI) * 25 : 0
+        spMat.opacity = t > 0.5 ? Math.max(0, 1 - (t - 0.5) / 2) : 0
+        if (t > 0.5) {
+          for (let i = 0; i < SP * 3; i += 3) {
+            spPos[i] += spVel[i]
+            spPos[i + 1] += spVel[i + 1]
+            spPos[i + 2] += spVel[i + 2]
+            spVel[i + 1] -= 0.002
+          }
+          spGeo.attributes.position.needsUpdate = true
+        }
+        const g = back((t - 1.1) / 1.1)
+        globe.scale.setScalar(Math.max(0.001, g))
+        gift.scale.setScalar(Math.max(0.001, 1 - ease((t - 2.0) / 0.8)))
+        if (t > 2.3 && !controls.autoRotate) {
+          controls.autoRotate = true
+          api.current.gold?.()
+        }
+        if (t >= 4) gift.visible = false
+      }
+      globe.position.y = Math.sin(tm * 1.2) * 0.06 + (openT < 2.2 ? (1 - ease((openT - 1.1) / 1.1)) * -1.2 : 0)
+      // Bild immer zur Kamera drehen
+      clay.rotation.y = Math.atan2(camera.position.x, camera.position.z) - globe.rotation.y
       lights.forEach((m, i) => warm.intensity > 0 && (m.emissiveIntensity = 1.1 + Math.sin(tm * 3 + i) * 0.6))
       controls.update()
       renderer.render(scene, camera)
@@ -398,6 +398,9 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap }) {
   useEffect(() => {
     if (goldN) api.current.gold?.()
   }, [goldN])
+  useEffect(() => {
+    if (open) api.current.open?.()
+  }, [open])
 
   return <div ref={host} className="h-full w-full touch-none" />
 }

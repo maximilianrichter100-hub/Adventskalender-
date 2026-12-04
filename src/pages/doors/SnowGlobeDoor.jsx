@@ -207,16 +207,18 @@ export default function SnowGlobeDoor({ door }) {
     lastMove.current = { x: e.clientX, y: e.clientY, t: now }
   }
 
-  const [phase, setPhase] = useState('gift') // gift → opening → open
-  const unwrap = () => {
-    if (phase !== 'gift') return
-    startSensor() // iPhone-Erlaubnis fürs Schütteln direkt beim Auspacken
-    setPhase('opening')
-    navigator.vibrate?.([30, 60, 30])
-    setTimeout(() => {
+  const [phase, setPhase] = useState('activate') // activate → gift → open
+  const activate = async () => {
+    await startSensor() // iPhone fragt hier nach der Erlaubnis
+    setPhase('gift')
+  }
+  const tap3d = () => {
+    if (phase === 'gift') {
       setPhase('open')
-      setTimeout(() => goldBurst(), 400)
-    }, 1900)
+      navigator.vibrate?.([30, 60, 30])
+      return
+    }
+    onTap()
   }
 
   return (
@@ -225,7 +227,7 @@ export default function SnowGlobeDoor({ door }) {
       <div className="mx-auto w-full max-w-[400px]">
         <h1 className="text-center font-hand text-[40px] font-bold leading-none text-ink">{phase === 'open' ? 'Unsere Schneekugel ❄️' : 'Ein Geschenk für dich 🎁'}</h1>
         <p className="mt-1 text-center text-[14px] font-semibold text-ink/75">
-          {phase === 'open' ? 'Schüttel dein Handy, wisch drüber – oder tipp 3× schnell auf die Kugel ✨' : 'Tipp aufs Geschenk, um es auszupacken'}
+          {phase === 'open' ? 'Dreh sie mit dem Finger, schüttel dein Handy – oder tipp 3× schnell auf die Kugel ✨' : phase === 'gift' ? 'Tipp aufs Geschenk, um es auszupacken' : 'Erst kurz aktivieren – dann geht’s los'}
         </p>
 
         <div className="relative mt-4 overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_35%,#2c3458,#141829_75%)] px-3 pb-3 pt-6 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
@@ -234,47 +236,33 @@ export default function SnowGlobeDoor({ door }) {
             <motion.span key={i} className="sg-bokeh" style={{ left: `${(i * 37) % 95}%`, top: `${(i * 53) % 90}%`, width: 14 + (i % 4) * 10, height: 14 + (i % 4) * 10 }} animate={{ y: [0, -18, 0], opacity: [0.15, 0.45, 0.15] }} transition={{ duration: 4 + (i % 3), repeat: Infinity, delay: i * 0.4 }} />
           ))}
           {phase === 'opening' && <div className="sg-rays" />}
-          <div className="relative mx-auto h-[400px] w-full" style={{ perspective: 1000 }}>
-            {/* ---------- Geschenk ---------- */}
-            {phase !== 'open' && (
-              <div className={`gift ${phase === 'opening' ? 'is-open' : ''}`} onClick={unwrap}>
-                <motion.div className="gift-float" animate={phase === 'gift' ? { y: [0, -10, 0], rotateY: [-28, -18, -28] } : {}} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
-                  <div className={`gift-box ${phase === 'gift' ? 'gift-wiggle' : ''}`}>
-                    <div className="gf gf-front" /><div className="gf gf-back" /><div className="gf gf-left" /><div className="gf gf-right" /><div className="gf gf-bottom" />
-                    <div className="gift-lid">
-                      <div className="gl gl-top" /><div className="gl gl-front" /><div className="gl gl-back" /><div className="gl gl-left" /><div className="gl gl-right" />
-                      <div className="gift-bow"><span /><span /></div>
-                    </div>
-                  </div>
+          <div className="relative mx-auto h-[420px] w-full">
+            {phase === 'activate' ? (
+              <div className="flex h-full flex-col items-center justify-center gap-4 px-4 text-center">
+                <motion.div className="text-[90px]" animate={{ y: [0, -14, 0], rotate: [-6, 6, -6] }} transition={{ duration: 1.8, repeat: Infinity }}>
+                  🎁
                 </motion.div>
-                {phase === 'gift' && (
-                  <motion.div className="absolute inset-x-0 bottom-2 text-center font-hand text-[26px] font-bold text-white" animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 1.6, repeat: Infinity }}>
+                <p className="font-hand text-[28px] font-bold leading-tight text-white">Da ist was für dich drin …</p>
+                <p className="text-[13px] font-semibold text-white/70">Damit du gleich schütteln kannst, erlaub kurz den Bewegungssensor.</p>
+                <motion.button type="button" onClick={activate} whileTap={{ scale: 0.95 }} animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 1.4, repeat: Infinity }} className="btn-accent gap-2 !text-[22px]">
+                  📱 Aktivieren &amp; loslegen
+                </motion.button>
+              </div>
+            ) : (
+              <>
+                <div className="sg-halo pointer-events-none left-1/2 -translate-x-1/2" style={{ opacity: phase === 'open' && light ? 1 : 0.35 }} />
+                <Suspense fallback={<div className="grid h-full place-items-center font-hand text-[24px] text-white/70">❄️ …</div>}>
+                  <SnowGlobe3D light={light} shakeN={shakeN} goldN={goldN} onTap={tap3d} open={phase === 'open'} />
+                </Suspense>
+                {phase === 'gift' ? (
+                  <motion.div className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-hand text-[26px] font-bold text-white" animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 1.6, repeat: Infinity }}>
                     Tippen zum Auspacken 👆
                   </motion.div>
+                ) : (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[11px] font-bold text-white/55">mit dem Finger drehen ↻ · zoomen mit 2 Fingern</div>
                 )}
-              </div>
+              </>
             )}
-
-            {/* ---------- 3D-Schneekugel ---------- */}
-            <AnimatePresence>
-              {phase !== 'gift' && (
-                <motion.div
-                  className="absolute inset-0 flex flex-col items-center justify-center"
-                  initial={{ y: 160, scale: 0.3, opacity: 0 }}
-                  animate={{ y: 0, scale: 1, opacity: 1 }}
-                  transition={{ delay: phase === 'opening' ? 1.1 : 0, type: 'spring', stiffness: 90, damping: 12 }}
-                >
-                  <div className="sg-halo" style={{ opacity: light ? 1 : 0.25 }} />
-                  <div className="relative h-[400px] w-full">
-                    <Suspense fallback={<div className="grid h-full place-items-center font-hand text-[24px] text-white/70">❄️ …</div>}>
-                      <SnowGlobe3D light={light} shakeN={shakeN} goldN={goldN} onTap={onTap} />
-                    </Suspense>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[11px] font-bold text-white/55">mit dem Finger drehen ↻</div>
-                  </div>
-                  
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
 
           {phase === 'open' && (
