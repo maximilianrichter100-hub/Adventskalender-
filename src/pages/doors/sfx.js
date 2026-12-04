@@ -83,7 +83,68 @@ function bell(freq, t0, vol = 0.18) {
   tone(freq * 5.4, t0, 0.25, { vol: vol * 0.15 })
 }
 
+// tiefer Wumms
+function boomAt(t) {
+  const c = ac()
+  if (!c) return
+  const o = c.createOscillator()
+  const g = c.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(140, t)
+  o.frequency.exponentialRampToValueAtTime(38, t + 0.6)
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(0.7, t + 0.02)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9)
+  o.connect(g).connect(master)
+  o.start(t)
+  o.stop(t + 1)
+  noise(t, 0.35, { vol: 0.35, f: 500, q: 0.6, type: 'lowpass' })
+}
+
+// warmer Chor-/Streicher-Akkord
+function padAt(freqs, t, dur, vol = 0.05) {
+  const c = ac()
+  if (!c) return
+  const lp = c.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 1400
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(vol, t + 0.6)
+  g.gain.setValueAtTime(vol, t + dur - 1)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  lp.connect(g).connect(master)
+  g.connect(verb)
+  for (const f of freqs) {
+    for (const det of [-6, 6]) {
+      const o = c.createOscillator()
+      o.type = 'sawtooth'
+      o.frequency.value = f
+      o.detune.value = det
+      o.connect(lp)
+      o.start(t)
+      o.stop(t + dur + 0.1)
+    }
+  }
+}
+
 export const sfx = {
+  // Spannung: anschwellendes Rauschen + Tremolo-Ton
+  rumble(dur = 0.55) {
+    const t = now()
+    noise(t, dur, { vol: 0.22, f: 200, q: 0.8, sweepTo: 2400 })
+    for (let i = 0; i < 8; i++) tone(392 + i * 40, t + i * (dur / 8), 0.12, { type: 'triangle', vol: 0.04 + i * 0.01 })
+  },
+  boom() {
+    boomAt(now())
+  },
+  // Großes Finale beim Erscheinen der Kugel
+  reveal() {
+    const t = now()
+    padAt([261.6, 329.6, 392, 523.2], t, 3.2, 0.045)
+    ;[1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => bell(f, t + 0.2 + i * 0.08, 0.1))
+    ;[523, 659, 784].forEach((f, i) => bell(f, t + 0.9 + i * 0.15, 0.12))
+  },
   click() {
     const t = now()
     noise(t, 0.04, { vol: 0.25, f: 3500, q: 2 })

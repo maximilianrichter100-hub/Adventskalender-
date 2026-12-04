@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { Download, Gift, Lightbulb, Smartphone, Snowflake } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
+import { useMusic } from '../../context/MusicContext'
 import { sfx, unlockAudio } from './sfx'
 
 const SnowGlobe3D = lazy(() => import('./SnowGlobe3D'))
@@ -31,6 +32,8 @@ export default function SnowGlobeDoor({ door }) {
   const [info, setInfo] = useState(false)
   const [failed, setFailed] = useState(false)
   const [sensor, setSensor] = useState('off') // off | on | denied
+  const [flash, setFlash] = useState(0)
+  const music = useMusic()
   const taps = useRef([])
   const lastShake = useRef(0)
   const phaseRef = useRef(phase)
@@ -84,6 +87,7 @@ export default function SnowGlobeDoor({ door }) {
 
   const activate = async () => {
     unlockAudio()
+    music.play() // Weihnachtsmusik läuft im Hintergrund weiter
     sfx.click()
     let ok = true
     try {
@@ -102,10 +106,16 @@ export default function SnowGlobeDoor({ door }) {
     if (phaseRef.current !== 'gift') return
     setPhase('open')
     navigator.vibrate?.([30, 60, 30])
-    sfx.rustle()
-    setTimeout(() => sfx.pop(), 450)
-    setTimeout(() => sfx.whoosh(), 550)
-    setTimeout(() => sfx.magic(), 1150)
+    sfx.rumble(0.55)
+    setTimeout(() => {
+      sfx.boom()
+      sfx.pop()
+      setFlash((n) => n + 1)
+      navigator.vibrate?.(120)
+    }, 550)
+    setTimeout(() => sfx.whoosh(), 620)
+    setTimeout(() => sfx.reveal(), 1200)
+    setTimeout(() => sfx.sparkle(), 2400)
   }
 
   const onTap = () => {
@@ -175,6 +185,7 @@ export default function SnowGlobeDoor({ door }) {
                 <Suspense fallback={<div className="grid h-full place-items-center font-hand text-[26px] text-white/70">Einen Moment … ❄️</div>}>
                   <SnowGlobe3D light={light} shakeN={shakeN} goldN={goldN} open={phase === 'open'} onTap={onTap} onRotate={() => advance('rotate')} onError={() => setFailed(true)} />
                 </Suspense>
+                {flash > 0 && <motion.div key={flash} className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} />}
                 <AnimatePresence>
                   {phase === 'gift' && (
                     <motion.div key="hint" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-1">
