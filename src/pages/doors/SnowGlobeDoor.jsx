@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import { Download, Lightbulb, Smartphone, Snowflake } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
 
+const SnowGlobe3D = lazy(() => import('./SnowGlobe3D'))
 const IMG = './media/snowglobe.jpg'
 
 const GIFT_CSS = `
@@ -55,6 +56,8 @@ export default function SnowGlobeDoor({ door }) {
   const sensorOn = useRef(false)
   const shakeCtl = useAnimationControls()
   const [light, setLight] = useState(true)
+  const [shakeN, setShakeN] = useState(0)
+  const [goldN, setGoldN] = useState(0)
   const [tilt, setTiltState] = useState({ x: 0, y: 0 })
   const tiltRef = useRef({ x: 0, y: 0 })
   const setTilt = (t) => {
@@ -126,6 +129,7 @@ export default function SnowGlobeDoor({ door }) {
   }, [ready])
 
   const swirl = (power = 1) => {
+    setShakeN((n) => n + 1)
     shakeCtl.start({ rotate: [0, -5, 5, -3, 3, 0], x: [0, -10, 10, -6, 6, 0], transition: { duration: 0.6 } })
     for (const f of flakes.current) {
       const a = Math.atan2(f.y - 0.5, f.x - 0.5) + (Math.random() - 0.5)
@@ -136,6 +140,7 @@ export default function SnowGlobeDoor({ door }) {
   }
 
   const goldBurst = () => {
+    setGoldN((n) => n + 1)
     for (let i = 0; i < 60; i++) {
       flakes.current.push({ x: 0.5, y: 0.45, vx: (Math.random() - 0.5) * 0.03, vy: -Math.random() * 0.03, r: 0.8 + Math.random() * 2, ph: Math.random() * 6, gold: true })
     }
@@ -260,35 +265,13 @@ export default function SnowGlobeDoor({ door }) {
                   transition={{ delay: phase === 'opening' ? 1.1 : 0, type: 'spring', stiffness: 90, damping: 12 }}
                 >
                   <div className="sg-halo" style={{ opacity: light ? 1 : 0.25 }} />
-                  <motion.div animate={shakeCtl} style={{ transformStyle: 'preserve-3d' }}>
-                    <motion.div
-                      animate={{ y: [0, -12, 0], rotateY: [-10, 10, -10] }}
-                      transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                      style={{ transformStyle: 'preserve-3d' }}
-                      className="relative flex flex-col items-center"
-                    >
-                      <motion.div animate={{ rotateY: tilt.y, rotateX: tilt.x }} transition={{ type: 'spring', stiffness: 90, damping: 11 }} style={{ transformStyle: 'preserve-3d' }} className="flex flex-col items-center">
-                      <div
-                        className="sg-glass touch-none select-none"
-                        onPointerMove={onMove}
-                        onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-                        onClick={onTap}
-                      >
-                        <img src="./media/snowglobe-inner.jpg" alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover transition-[filter,transform] duration-500 ${light ? '' : 'brightness-75 saturate-75'}`} style={{ transform: `translate(${-tilt.y * 0.9}px, ${tilt.x * 0.9}px) scale(1.16)` }} />
-                        <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: light ? 1 : 0, background: 'radial-gradient(circle at 50% 42%, rgba(255,196,110,.35), transparent 60%)', mixBlendMode: 'screen' }} />
-                        {light &&
-                          [[46, 22], [52, 28], [44, 33], [55, 36], [48, 41], [42, 45], [57, 47]].map(([x, y], i) => (
-                            <motion.span key={i} className="absolute h-1.5 w-1.5 rounded-full" style={{ left: `${x}%`, top: `${y}%`, background: '#ffd27a', boxShadow: '0 0 8px 3px rgba(255,200,100,.8)' }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.3 + (i % 3) * 0.4, repeat: Infinity, delay: i * 0.2 }} />
-                          ))}
-                        <canvas ref={(el) => { canvasRef.current = el; if (el && !ready) setReady(true) }} className="absolute inset-0 h-full w-full" />
-                        <div className="sg-shine transition-transform duration-500" style={{ transform: `translate(${tilt.y * 1.1}px, ${-tilt.x * 1.1}px)` }} />
-                      </div>
-                      <div className="sg-base"><span>Angelina & Maxi · 2026</span></div>
-                      </motion.div>
-                      <div className="sg-reflect" style={{ backgroundImage: 'url(./media/snowglobe-inner.jpg)' }} />
-                    </motion.div>
-                  </motion.div>
-                  <motion.div className="sg-shadow" animate={{ scaleX: [1, 0.85, 1], opacity: [0.5, 0.35, 0.5] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }} />
+                  <div className="relative h-[400px] w-full">
+                    <Suspense fallback={<div className="grid h-full place-items-center font-hand text-[24px] text-white/70">❄️ …</div>}>
+                      <SnowGlobe3D light={light} shakeN={shakeN} goldN={goldN} onTap={onTap} />
+                    </Suspense>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[11px] font-bold text-white/55">mit dem Finger drehen ↻</div>
+                  </div>
+                  
                 </motion.div>
               )}
             </AnimatePresence>
