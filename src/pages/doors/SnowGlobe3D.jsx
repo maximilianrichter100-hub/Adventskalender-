@@ -55,6 +55,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
     renderer.setSize(el.clientWidth, el.clientHeight)
     renderer.shadowMap.enabled = true
     renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.outputColorSpace = THREE.SRGBColorSpace
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -62,7 +63,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
 
     const camera = new THREE.PerspectiveCamera(34, el.clientWidth / el.clientHeight, 0.1, 50)
-    camera.position.set(0, 0.6, 7)
+    camera.position.set(0, 0.7, 8)
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
@@ -73,7 +74,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
     controls.maxPolarAngle = 1.85
     controls.autoRotate = false
     controls.autoRotateSpeed = 0.8
-    controls.target.set(0, -0.15, 0)
+    controls.target.set(0, -0.3, 0)
 
     scene.add(new THREE.HemisphereLight('#fff4e6', '#3a4060', 0.9))
     const sun = new THREE.DirectionalLight('#ffffff', 1.2)
@@ -99,6 +100,10 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
     rim.rotation.x = Math.PI / 2
     rim.position.y = -1.25
     globe.add(rim)
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1.43, 0.045, 10, 64), new THREE.MeshStandardMaterial({ color: '#e7c27a', metalness: 0.9, roughness: 0.25 }))
+    band.rotation.x = Math.PI / 2
+    band.position.y = -1.84
+    globe.add(band)
     // Namensschild
     const cv = document.createElement('canvas')
     cv.width = 512
@@ -115,7 +120,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
 
     // Schneeboden in der Kugel
     const capT = Math.acos(GROUND / R)
-    const bowl = new THREE.Mesh(new THREE.SphereGeometry(R - 0.02, 48, 24, 0, Math.PI * 2, capT, Math.PI - capT), mat('#f4f7ff', { side: THREE.BackSide }))
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(R - 0.02, 48, 24, 0, Math.PI * 2, capT, Math.PI - capT), mat('#f4f7ff', { side: THREE.DoubleSide }))
     globe.add(bowl)
     const ground = new THREE.Mesh(new THREE.CircleGeometry(Math.sqrt(R * R - GROUND * GROUND) - 0.02, 48), mat('#ffffff', { roughness: 0.9 }))
     ground.rotation.x = -Math.PI / 2
@@ -130,8 +135,8 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
     const clayTex = new THREE.TextureLoader().load('./media/clay.png')
     clayTex.colorSpace = THREE.SRGBColorSpace
     const clayMat = new THREE.MeshBasicMaterial({ map: clayTex, transparent: true, depthWrite: false, toneMapped: false })
-    const clay = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 2.02), clayMat)
-    clay.position.set(0, 0.98, 0)
+    const clay = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.94), clayMat)
+    clay.position.set(0, 0.9, -0.05)
     clay.renderOrder = 5
     scenery.add(clay, gifts())
     // kleine Schneetannen
@@ -199,9 +204,11 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
     burst.position.set(0, 0, 1)
     scene.add(burst)
     let openT = -1
+    let openStart = 0
     api.current.open = () => {
       if (openT >= 0) return
       openT = 0
+      openStart = performance.now()
       for (let i = 0; i < SP; i++) {
         spPos.set([0, -0.2, 0], i * 3)
         const a = Math.random() * Math.PI * 2
@@ -218,10 +225,20 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
 
     // Glas
     const glass = new THREE.Mesh(
-      new THREE.SphereGeometry(R, 64, 48),
-      new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6, depthWrite: false }),
+      new THREE.SphereGeometry(R, 72, 54, 0, Math.PI * 2, 0, Math.acos(-1.22 / R)),
+      new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: 0, transparent: true, opacity: 0.07, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.3, depthWrite: false }),
     )
     glass.renderOrder = 10
+    // weicher Rand-Schimmer (Fresnel)
+    const rimMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { c: { value: new THREE.Color('#cfe0ff') } },
+      vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); n = normalize(normalMatrix*normal); v = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
+      fragmentShader: 'uniform vec3 c; varying vec3 n; varying vec3 v; void main(){ float f = pow(1.-abs(dot(n,v)), 4.); float h = pow(max(dot(n, normalize(vec3(-0.45,0.55,0.7))),0.), 90.) + 0.5*pow(max(dot(n, normalize(vec3(0.6,-0.1,0.8))),0.), 140.); float a = f*0.55 + h*0.9; gl_FragColor = vec4(c*f*0.55 + vec3(h*0.95), a); }',
+    })
+    const rimSphere = new THREE.Mesh(new THREE.SphereGeometry(R + 0.005, 72, 54, 0, Math.PI * 2, 0, Math.acos(-1.22 / R)), rimMat)
+    rimSphere.renderOrder = 11
+    globe.add(rimSphere)
     globe.add(glass)
 
     // Schnee
@@ -334,7 +351,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
         gift.rotation.z = w
         gift.rotation.y = -0.6 + Math.sin(tm * 0.8) * 0.25
       } else if (openT < 4) {
-        openT += dt
+        openT = (performance.now() - openStart) / 1000
         const t = openT
         bow.scale.setScalar(Math.max(0.001, 1 - ease(t / 0.25)))
         lid.position.y = S + 0.15 + ease((t - 0.15) / 0.8) ** 2 * 6
@@ -359,7 +376,7 @@ export default function SnowGlobe3D({ light, shakeN, goldN, onTap, open }) {
           controls.autoRotate = true
           api.current.gold?.()
         }
-        if (t >= 4) gift.visible = false
+        if (t >= 2.85) gift.visible = false
       }
       globe.position.y = Math.sin(tm * 1.2) * 0.06 + (openT < 2.2 ? (1 - ease((openT - 1.1) / 1.1)) * -1.2 : 0)
       // Bild immer zur Kamera drehen
