@@ -5,6 +5,7 @@ import { Download, Gift, Lightbulb, Smartphone, Snowflake } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { sfx, unlockAudio } from './sfx'
+import { daysUntilDoor } from '../../lib/time'
 
 const SnowGlobe3D = lazy(() => import('./SnowGlobe3D'))
 const IMG = './media/snowglobe.jpg'
@@ -33,6 +34,9 @@ export default function SnowGlobeDoor({ door }) {
   const [failed, setFailed] = useState(false)
   const [sensor, setSensor] = useState('off') // off | on | denied
   const [flash, setFlash] = useState(0)
+  const [countdown, setCountdown] = useState(false)
+  const [shown, setShown] = useState(24)
+  const daysLeft = Math.max(0, daysUntilDoor(25))
   const music = useMusic()
   const taps = useRef([])
   const lastShake = useRef(0)
@@ -51,6 +55,7 @@ export default function SnowGlobeDoor({ door }) {
         sfx.success()
         confetti({ particleCount: 160, spread: 100, origin: { y: 0.5 }, colors: ['#4366c6', '#e3b3c1', '#ffd27a', '#ffffff'] })
       }, 500)
+      setTimeout(() => setCountdown(true), 2600)
     } else sfx.click()
   }, [])
 
@@ -122,7 +127,7 @@ export default function SnowGlobeDoor({ door }) {
     if (phaseRef.current === 'gift') return unwrap()
     if (phaseRef.current !== 'open') return
     const now = Date.now()
-    taps.current = [...taps.current.filter((x) => now - x < 1100), now]
+    taps.current = [...taps.current.filter((x) => now - x < 1500), now]
     if (taps.current.length >= 3) {
       taps.current = []
       setGoldN((n) => n + 1)
@@ -144,6 +149,25 @@ export default function SnowGlobeDoor({ door }) {
       return n
     })
   }
+
+  // Countdown zählt sichtbar runter: 24 → noch X Tage
+  useEffect(() => {
+    if (!countdown) return undefined
+    setShown(24)
+    let n = 24
+    const id = setInterval(() => {
+      n -= 1
+      if (n < daysLeft) return clearInterval(id)
+      setShown(n)
+      sfx.click()
+      if (n === daysLeft) {
+        clearInterval(id)
+        setTimeout(() => sfx.reveal(), 150)
+        navigator.vibrate?.([40, 60, 40])
+      }
+    }, 260)
+    return () => clearInterval(id)
+  }, [countdown, daysLeft])
 
   const cur = STEPS[step]
   const done = step >= STEPS.length
@@ -185,6 +209,40 @@ export default function SnowGlobeDoor({ door }) {
                 <Suspense fallback={<div className="grid h-full place-items-center font-hand text-[26px] text-white/70">Einen Moment … ❄️</div>}>
                   <SnowGlobe3D light={light} shakeN={shakeN} goldN={goldN} open={phase === 'open'} onTap={onTap} onRotate={() => advance('rotate')} onError={() => setFailed(true)} />
                 </Suspense>
+                {phase === 'open' && cur?.id === 'rotate' && (
+                  <motion.div className="pointer-events-none absolute left-1/2 top-[42%] text-[44px]" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0], x: [-70, 50, 50, -70] }} transition={{ delay: 2.8, duration: 2.2, repeat: Infinity }}>
+                    👆
+                  </motion.div>
+                )}
+                {phase === 'open' && cur?.id === 'gold' && (
+                  <div className="pointer-events-none absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2">
+                    <motion.div className="h-24 w-24 rounded-full border-4 border-[#ffd27a]" animate={{ scale: [0.8, 1.3], opacity: [0.9, 0] }} transition={{ duration: 1, repeat: Infinity }} />
+                    <div className="absolute inset-0 grid place-items-center font-hand text-[26px] font-bold text-[#ffd27a] drop-shadow">3× tippen</div>
+                  </div>
+                )}
+                <AnimatePresence>
+                  {countdown && (
+                    <motion.div key="cd" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#121626]/80 px-6 text-center text-white backdrop-blur-sm" onClick={() => shown === daysLeft && setCountdown(false)}>
+                      <motion.div className="absolute top-10 text-[40px]" initial={{ x: -260, y: 30, rotate: 10 }} animate={{ x: 260, y: -20, rotate: -5 }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}>
+                        ✈️
+                      </motion.div>
+                      <p className="text-[15px] font-extrabold uppercase tracking-[0.2em] text-white/70">Noch</p>
+                      <motion.div key={shown} initial={{ scale: 1.6, opacity: 0, rotateX: -90 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} className="font-hand text-[140px] font-bold leading-none text-[#ffd27a] drop-shadow-[0_0_30px_rgba(255,200,110,.6)]">
+                        {shown}
+                      </motion.div>
+                      <p className="text-[22px] font-extrabold">{shown === 1 ? 'Tag' : 'Tage'}</p>
+                      {shown === daysLeft && (
+                        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
+                          <p className="mt-3 font-hand text-[30px] font-bold leading-tight">… dann steh ich vor deiner Tür ♥</p>
+                          <p className="mt-1 text-[13px] font-semibold text-white/70">Am Weihnachtsmorgen, 25.12. ✈</p>
+                          <motion.button type="button" whileTap={{ scale: 0.95 }} onClick={() => setCountdown(false)} className="mt-5 rounded-2xl bg-white/90 px-6 py-2.5 text-[16px] font-extrabold text-ink">
+                            Zurück zur Kugel ❄️
+                          </motion.button>
+                        </motion.div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 {flash > 0 && <motion.div key={flash} className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} />}
                 <AnimatePresence>
                   {phase === 'gift' && (
@@ -223,6 +281,9 @@ export default function SnowGlobeDoor({ door }) {
                           <span className="ml-auto text-[11px] font-bold text-white/60">
                             {step + 1}/{STEPS.length}
                           </span>
+                          <button type="button" onClick={() => advance(cur.id)} className="text-[11px] font-bold text-white/50 underline underline-offset-2">
+                            weiter
+                          </button>
                         </div>
                         <div className="text-[12.5px] font-semibold leading-snug text-white/80">{cur.text}</div>
                       </div>
@@ -231,6 +292,7 @@ export default function SnowGlobeDoor({ door }) {
                     <motion.div key="done" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-white/10 px-3 py-3 text-center text-white">
                       <div className="font-hand text-[28px] font-bold leading-none">Frohe Weihnachten, Angelina ♥</div>
                       <div className="mt-1 text-[12px] font-semibold text-white/70">Du kannst jetzt alles so oft machen, wie du willst.</div>
+                      <button type="button" onClick={() => setCountdown(true)} className="mt-2 text-[12px] font-bold text-[#ffd27a] underline underline-offset-2">Countdown nochmal ansehen ✈</button>
                     </motion.div>
                   )}
                 </AnimatePresence>

@@ -644,7 +644,6 @@ export default function SnowGlobe3D({ light, shakeN, goldN, open, onTap, onRotat
         gift.position.y = -1.1 - ft * 0.6
         if (t > 2.4 && !controls.enableRotate) {
           controls.enableRotate = true
-          controls.enableZoom = true
           controls.autoRotate = true
           api.current.gold?.()
         }
