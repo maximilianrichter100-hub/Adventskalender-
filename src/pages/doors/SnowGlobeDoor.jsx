@@ -20,6 +20,7 @@ const STEPS = [
 
 const CSS = `
 .sg-bokeh{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.9),rgba(255,214,150,0) 70%);pointer-events:none}
+.cd-beat{animation:cdbeat 1.1s ease-in-out .5s infinite}@keyframes cdbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.16)}28%{transform:scale(.96)}42%{transform:scale(1.1)}70%{transform:scale(1)}}
 .sg-halo{position:absolute;top:6%;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,120,.4),rgba(255,180,90,.1) 45%,transparent 70%);filter:blur(8px);transition:opacity .8s;pointer-events:none}
 `
 
@@ -55,7 +56,6 @@ export default function SnowGlobeDoor({ door }) {
         sfx.success()
         confetti({ particleCount: 160, spread: 100, origin: { y: 0.5 }, colors: ['#4366c6', '#e3b3c1', '#ffd27a', '#ffffff'] })
       }, 500)
-      setTimeout(() => setCountdown(true), 2600)
     } else sfx.click()
   }, [])
 
@@ -121,6 +121,7 @@ export default function SnowGlobeDoor({ door }) {
     setTimeout(() => sfx.whoosh(), 620)
     setTimeout(() => sfx.reveal(), 1200)
     setTimeout(() => sfx.sparkle(), 2400)
+    setTimeout(() => setCountdown(true), 4300)
   }
 
   const onTap = () => {
@@ -163,7 +164,20 @@ export default function SnowGlobeDoor({ door }) {
       if (n === daysLeft) {
         clearInterval(id)
         setTimeout(() => sfx.reveal(), 150)
-        navigator.vibrate?.([40, 60, 40])
+        navigator.vibrate?.([40, 60, 40, 60, 120])
+        const colors = ['#ffd27a', '#e3b3c1', '#4366c6', '#ffffff', '#ff8fb0']
+        const end = Date.now() + 2600
+        ;(function fw() {
+          confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: 0.7 }, colors })
+          confetti({ particleCount: 6, angle: 120, spread: 70, origin: { x: 1, y: 0.7 }, colors })
+          if (Date.now() < end) requestAnimationFrame(fw)
+        })()
+        ;[300, 900, 1500].forEach((d, i) =>
+          setTimeout(() => {
+            confetti({ particleCount: 70, spread: 360, startVelocity: 28, gravity: 0.7, ticks: 120, origin: { x: [0.3, 0.7, 0.5][i], y: [0.35, 0.3, 0.25][i] }, colors, shapes: ['star'] })
+            sfx.boom()
+          }, d),
+        )
       }
     }, 260)
     return () => clearInterval(id)
@@ -227,10 +241,24 @@ export default function SnowGlobeDoor({ door }) {
                         ✈️
                       </motion.div>
                       <p className="text-[15px] font-extrabold uppercase tracking-[0.2em] text-white/70">Noch</p>
-                      <motion.div key={shown} initial={{ scale: 1.6, opacity: 0, rotateX: -90 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} className="font-hand text-[140px] font-bold leading-none text-[#ffd27a] drop-shadow-[0_0_30px_rgba(255,200,110,.6)]">
+                      <motion.div key={shown} initial={{ scale: 1.6, opacity: 0, rotateX: -90 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} className={`font-hand text-[140px] font-bold leading-none text-[#ffd27a] drop-shadow-[0_0_30px_rgba(255,200,110,.6)] ${shown === daysLeft ? 'cd-beat' : ''}`}>
                         {shown}
                       </motion.div>
                       <p className="text-[22px] font-extrabold">{shown === 1 ? 'Tag' : 'Tage'}</p>
+                      {shown === daysLeft && (
+                        <>
+                          <motion.div className="pointer-events-none absolute left-0 top-[18%] flex items-center gap-1" initial={{ x: -320 }} animate={{ x: 460 }} transition={{ duration: 3.6, ease: 'easeInOut' }}>
+                            <span className="whitespace-nowrap rounded-md bg-[#ffd27a] px-2 py-0.5 text-[13px] font-extrabold text-[#5a3b00] shadow">Noch {daysLeft} Tage ♥</span>
+                            <span className="text-[14px] text-white/60">〰</span>
+                            <span className="text-[38px]">✈️</span>
+                          </motion.div>
+                          {[...Array(16)].map((_, i) => (
+                            <motion.span key={i} className="pointer-events-none absolute top-0 text-[22px]" style={{ left: `${(i * 61) % 96}%` }} initial={{ y: -40, opacity: 0 }} animate={{ y: 520, opacity: [0, 1, 1, 0], rotate: (i % 2 ? 1 : -1) * 40 }} transition={{ delay: 0.3 + (i % 8) * 0.18, duration: 2.6 + (i % 3) * 0.5, ease: 'easeIn' }}>
+                              {i % 3 ? '♥' : '❄️'}
+                            </motion.span>
+                          ))}
+                        </>
+                      )}
                       {shown === daysLeft && (
                         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
                           <p className="mt-3 font-hand text-[30px] font-bold leading-tight">… dann steh ich vor deiner Tür ♥</p>
