@@ -43,7 +43,7 @@
   },
   {"day": 4, "locationId": "home", "slot": 1, "type": "packing", "title": "Maxis Packliste für Angelina"},
   {"day": 5, "locationId": "home", "slot": 2, "type": "snowglobe", "title": "Unsere Schneekugel", "thumb": "./media/snowglobe.jpg"},
-  {"day": 6, "locationId": "newyork", "slot": 2, "type": "comingsoon", "title": "Nikolaus-Überraschung", "text": "Hier wartet bald etwas für dich."},
+  {"day": 6, "locationId": "newyork", "slot": 2, "type": "nikolaus", "title": "Der Nikolaus war da!"},
   {"day": 7, "locationId": "newyork", "slot": 3, "type": "comingsoon", "title": "Post für dich", "text": "Hier wartet bald etwas für dich."},
   {"day": 8, "locationId": "home", "slot": 3, "type": "comingsoon", "title": "Türchen 8", "text": "Hier wartet bald etwas für dich."},
   {"day": 9, "locationId": "home", "slot": 4, "type": "comingsoon", "title": "Filmabend", "text": "Hier wartet bald etwas für dich."},

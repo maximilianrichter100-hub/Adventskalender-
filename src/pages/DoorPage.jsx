@@ -11,6 +11,7 @@ import Day2Vlog from './doors/Day2Vlog'
 import Day3Quiz from './doors/Day3Quiz'
 import PackingListDoor from './doors/PackingListDoor'
 import SnowGlobeDoor from './doors/SnowGlobeDoor'
+import NikolausDoor from './doors/NikolausDoor'
 import { ComingSoonPage, MemoryPage, TicketPage } from './doors/TemplatePages'
 
 // Seiten nach Typ (aus doors.json)
@@ -20,6 +21,7 @@ const BY_TYPE = {
   quiz: Day3Quiz,
   packing: PackingListDoor,
   snowglobe: SnowGlobeDoor,
+  nikolaus: NikolausDoor,
   ticket: TicketPage,
   memory: MemoryPage,
   comingsoon: ComingSoonPage,

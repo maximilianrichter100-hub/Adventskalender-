@@ -129,6 +129,67 @@ function padAt(freqs, t, dur, vol = 0.05) {
 }
 
 export const sfx = {
+  knock() {
+    const t = now()
+    noise(t, 0.09, { vol: 0.7, f: 260, q: 1.2, type: 'lowpass' })
+    tone(110, t, 0.12, { vol: 0.25, toVerb: false })
+  },
+  creak() {
+    const c = ac()
+    if (!c) return
+    const t = now()
+    const o = c.createOscillator()
+    const g = c.createGain()
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 900
+    bp.Q.value = 6
+    o.type = 'sawtooth'
+    o.frequency.setValueAtTime(70, t)
+    o.frequency.linearRampToValueAtTime(140, t + 0.5)
+    o.frequency.linearRampToValueAtTime(95, t + 0.9)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(0.18, t + 0.1)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1)
+    o.connect(bp).connect(g).connect(master)
+    o.start(t)
+    o.stop(t + 1.05)
+  },
+  // „Ho ho ho“ – drei tiefe, gesungene Silben
+  hoho() {
+    const c = ac()
+    if (!c) return
+    const t0 = now()
+    ;[0, 0.42, 0.84].forEach((d, i) => {
+      const t = t0 + d
+      const f = [146, 130, 110][i]
+      const g = c.createGain()
+      const lp = c.createBiquadFilter()
+      lp.type = 'bandpass'
+      lp.frequency.value = 520
+      lp.Q.value = 1.4
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.linearRampToValueAtTime(0.5, t + 0.05)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36)
+      lp.connect(g).connect(master)
+      g.connect(verb)
+      for (const det of [-8, 0, 8]) {
+        const o = c.createOscillator()
+        o.type = 'sawtooth'
+        o.frequency.setValueAtTime(f * 1.06, t)
+        o.frequency.exponentialRampToValueAtTime(f, t + 0.3)
+        o.detune.value = det
+        o.connect(lp)
+        o.start(t)
+        o.stop(t + 0.4)
+      }
+      noise(t, 0.08, { vol: 0.12, f: 1200, q: 1 })
+    })
+  },
+  collect(n = 0) {
+    const t = now()
+    ;[784, 988, 1175, 1568].slice(0, 2 + n).forEach((f, i) => bell(f * (1 + n * 0.12), t + i * 0.06, 0.12))
+  },
   // Spannung: anschwellendes Rauschen + Tremolo-Ton
   rumble(dur = 0.55) {
     const t = now()
