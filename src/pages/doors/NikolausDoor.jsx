@@ -5,6 +5,7 @@ import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { config } from '../../config'
 import { sfx, unlockAudio } from './sfx'
+import { say, stopSpeech, unlockSpeech } from './speech'
 
 const Nikolaus3D = lazy(() => import('./Nikolaus3D'))
 const COLORS = ['#c8263a', '#ffd27a', '#ffffff', '#4366c6', '#e3b3c1']
@@ -34,17 +35,17 @@ function FinalScene({ onLook, looked, onReplay }) {
       {/* Mond */}
       <div className="absolute right-6 top-6 h-14 w-14 rounded-full bg-[#fff6d8] shadow-[0_0_40px_10px_rgba(255,240,200,.35)]" />
       {/* Schlitten mit Rentieren + Glitzerspur */}
-      <motion.div className="absolute left-0 top-[16%] flex items-end text-[34px]" initial={{ x: -320, y: 0 }} animate={{ x: 520, y: [0, -30, 10, -20, 0] }} transition={{ duration: 4.2, ease: 'easeInOut' }}>
+      <motion.div className="absolute left-0 top-[4%] flex items-end text-[34px]" initial={{ x: -320, y: 0 }} animate={{ x: 520, y: [0, -30, 10, -20, 0] }} transition={{ duration: 4.2, ease: 'easeInOut' }}>
         <span className="mr-1 h-[2px] w-40 self-center rounded bg-gradient-to-r from-transparent to-[#ffd27a]" />
         <span>🛷</span>
         <span className="text-[26px]">🦌🦌</span>
       </motion.div>
       {/* Geschenk fällt vor die Tür */}
-      <motion.div className="absolute left-1/2 text-[34px]" style={{ marginLeft: -6 }} initial={{ top: '14%', opacity: 0, rotate: -40 }} animate={{ top: ['14%', '14%', '66%', '63%', '66%'], opacity: [0, 1, 1, 1, 1], rotate: [-40, -40, 10, -5, 0] }} transition={{ duration: 3.4, times: [0, 0.45, 0.8, 0.9, 1], delay: 1 }}>
+      <motion.div className="absolute left-1/2 text-[34px]" style={{ marginLeft: -6 }} initial={{ top: '8%', opacity: 0, rotate: -40 }} animate={{ top: ['8%', '8%', '55%', '52%', '55%'], opacity: [0, 1, 1, 1, 1], rotate: [-40, -40, 10, -5, 0] }} transition={{ duration: 3.4, times: [0, 0.45, 0.8, 0.9, 1], delay: 1 }}>
         🎁
       </motion.div>
       {/* Haus */}
-      <div className="absolute inset-x-0 bottom-[13%] flex justify-center"><motion.svg viewBox="0 0 200 170" className="w-[58%]" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 80, damping: 14 }}>
+      <div className="absolute inset-x-0 bottom-[37%] flex justify-center"><motion.svg viewBox="0 0 200 170" className="w-[44%]" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 80, damping: 14 }}>
         <rect x="0" y="150" width="200" height="20" fill="#eef3ff" />
         <polygon points="20,70 100,15 180,70" fill="#f6efe2" stroke="#4366c6" strokeWidth="3" />
         <rect x="32" y="68" width="136" height="84" fill="#e8b4c4" stroke="#4366c6" strokeWidth="3" />
@@ -63,20 +64,28 @@ function FinalScene({ onLook, looked, onReplay }) {
         </text>
       </motion.svg></div>
       {/* Text */}
-      <div className="absolute inset-x-0 top-[24%] px-5 text-center">
+      <div className="absolute inset-x-0 top-[9%] px-5 text-center">
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="font-hand text-[34px] font-bold leading-none text-[#ffd27a]">
           Ho ho ho, {config.recipientName}! 🎅
         </motion.p>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="mt-2 text-[14px] font-semibold leading-snug text-white/90">
           Du musst heute nicht nur die Türchen hier drin öffnen …
           <br />
-          <b className="text-white">sondern auch deine echte Haustür in der {config.address || '700 Hunt Lane'}!</b>
+          <b className="text-white">sondern auch deine echte Haustür daheim – geh selbst nachschauen!</b>
         </motion.p>
       </div>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 4.2 }} className="absolute inset-x-0 bottom-3 px-4 text-center">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 4.2 }} className="absolute inset-x-0 bottom-3 z-10 px-4 text-center">
         {!looked ? (
           <>
-            <p className="mb-2 text-[13px] font-semibold text-white/85">Der Nikolaus war persönlich bei dir und hat dir was dagelassen. Schau mal nach! 👀</p>
+            <div className="mb-2 rounded-2xl border-2 border-[#ffd27a] bg-[#1b2140] px-3 py-2 text-left">
+              <p className="text-[12px] font-extrabold uppercase tracking-wider text-[#ffd27a]">Deine echte Haustür 🚪</p>
+              <p className="text-[14px] font-semibold leading-snug text-white">
+                Der Nikolaus war <b>persönlich bei dir</b> und hat dir etwas <b>vor die Tür gelegt</b>.
+              </p>
+              <p className="mt-1 text-[13px] font-bold text-white">
+                📍 {config.address || '700 Hunt Lane'} · 🕗 heute zwischen <span className="text-[#ffd27a]">8 und 11 Uhr</span>
+              </p>
+            </div>
             <motion.button type="button" onClick={onLook} whileTap={{ scale: 0.95 }} animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 1.2, repeat: Infinity }} className="btn-accent w-full !text-[22px]">
               Ich schau sofort nach! 🏃‍♀️
             </motion.button>
@@ -110,6 +119,7 @@ export default function NikolausDoor({ door }) {
 
   const start = () => {
     unlockAudio()
+    unlockSpeech()
     music.play()
     sfx.click()
     setPhase('play')
@@ -118,7 +128,8 @@ export default function NikolausDoor({ door }) {
   const onEvent = useCallback((name, d) => {
     if (name === 'star') {
       setStars(d)
-      sfx.collect(d)
+      sfx.clicks(3)
+      setTimeout(() => sfx.collect(d), 260)
       navigator.vibrate?.(40)
     } else if (name === 'miss') setMisses((m) => m + 1)
     else if (name === 'quest-done') {
@@ -138,6 +149,7 @@ export default function NikolausDoor({ door }) {
     else if (name === 'nikolaus') {
       sfx.boom()
       setTimeout(() => sfx.hoho(), 300)
+      setTimeout(() => say('Ho ho ho!', { pitch: 0.3, rate: 0.7 }), 1400)
       setTimeout(() => sfx.reveal(), 1500)
       setHoho(true)
       confetti({ particleCount: 120, spread: 100, origin: { y: 0.45 }, colors: COLORS })
@@ -146,6 +158,13 @@ export default function NikolausDoor({ door }) {
       setTimeout(() => {
         setPhase('final')
         sfx.magic()
+        setTimeout(
+          () =>
+            say(
+              `Ho ho ho! Hallo ${config.recipientName}! Ich bin's, der Nikolaus. Toll gemacht! Aber heute musst du nicht nur die Türchen hier drin öffnen, sondern auch deine echte Haustür, bei dir daheim, in der Seven Hundred Hunt Lane. Ich war nämlich persönlich bei dir und habe dir etwas vor die Tür gelegt. Schau heute zwischen acht und elf Uhr morgens nach! Ho ho ho, frohen Nikolaus!`,
+            ),
+          1200,
+        )
       }, 900)
     }
   }, [])
@@ -162,6 +181,7 @@ export default function NikolausDoor({ door }) {
   }
 
   const replay = () => {
+    stopSpeech()
     setStep('quest')
     setStars(0)
     setKnocks(0)

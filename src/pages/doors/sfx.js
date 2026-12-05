@@ -27,6 +27,12 @@ function ac() {
 }
 
 export function unlockAudio() {
+  // iPhone: Töne auch bei Lautlos-Schalter abspielen
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'
+  } catch {
+    /* ignore */
+  }
   const c = ac()
   if (!c) return
   const o = c.createOscillator()
@@ -129,10 +135,21 @@ function padAt(freqs, t, dur, vol = 0.05) {
 }
 
 export const sfx = {
+  // „Klopf“ auf Holz
   knock() {
     const t = now()
-    noise(t, 0.09, { vol: 0.7, f: 260, q: 1.2, type: 'lowpass' })
-    tone(110, t, 0.12, { vol: 0.25, toVerb: false })
+    noise(t, 0.07, { vol: 1.0, f: 320, q: 1.5, type: 'lowpass' })
+    noise(t, 0.03, { vol: 0.5, f: 2200, q: 2 })
+    tone(95, t, 0.16, { vol: 0.45, toVerb: false })
+    tone(210, t, 0.09, { type: 'triangle', vol: 0.25, toVerb: false })
+  },
+  // „Klick, klick, klick“
+  clicks(n = 3) {
+    const t = now()
+    for (let i = 0; i < n; i++) {
+      noise(t + i * 0.09, 0.025, { vol: 0.6, f: 4200, q: 4 })
+      tone(2400, t + i * 0.09, 0.03, { type: 'square', vol: 0.06, toVerb: false })
+    }
   },
   creak() {
     const c = ac()
