@@ -126,13 +126,13 @@ export default function NikolausDoor({ door }) {
     music.play()
     sfx.click()
     setPhase('play')
-    setTimeout(() => speak(0), 1800)
+    speak(0)
   }
 
   // Musik während der Stimme pausieren, danach weiter
   const speak = useCallback(
-    (i) => {
-      playVoice(i, { onStart: () => music.pauseForMedia(), onEnd: () => music.resumeFromMedia() })
+    (i, queue = false) => {
+      playVoice(i, { queue, onStart: () => music.pauseForMedia(), onEnd: () => music.resumeFromMedia() })
     },
     [music],
   )
@@ -146,21 +146,21 @@ export default function NikolausDoor({ door }) {
     } else if (name === 'miss') {
       missRef.current += 1
       setMisses(missRef.current)
-      if (missRef.current === 2) speak(3) // Tipp: Tanne, Schneemann, Haus
+      if (missRef.current === 2) speak(3, true) // Tipp: Tanne, Schneemann, Haus
     }
     else if (name === 'quest-done') {
       setStep('door1')
       playSound('sparkle')
-      setTimeout(() => speak(4), 500)
+      setTimeout(() => speak(4, true), 500)
     } else if (name === 'door') {
       playSound('creak')
       if (d === 1) {
         setStep('knock')
-        setTimeout(() => speak(5), 1700)
+        setTimeout(() => speak(5, true), 1700)
       }
       if (d === 2) {
         setStep('hold')
-        setTimeout(() => speak(6), 1700)
+        setTimeout(() => speak(6, true), 1700)
       }
       if (d === 3) setStep('nikolaus')
     } else if (name === 'knock') {
@@ -188,7 +188,7 @@ export default function NikolausDoor({ door }) {
   const look = () => {
     setLooked(true)
     sfx.success()
-    setTimeout(() => speak(7), 600)
+    setTimeout(() => speak(7, true), 600)
     const end = Date.now() + 2200
     ;(function fw() {
       confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: 0.7 }, colors: COLORS })

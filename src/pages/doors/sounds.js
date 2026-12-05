@@ -7,7 +7,7 @@ export function unlockSounds() {
   if (unlocked) return
   unlocked = true
   for (const n of NAMES) {
-    pools[n] = [0, 1, 2].map(() => {
+    pools[n] = [0, 1].map(() => {
       const a = new Audio(`./media/sfx/${n}.mp3`)
       a.preload = 'auto'
       a.muted = true
