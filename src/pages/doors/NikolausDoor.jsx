@@ -1,11 +1,11 @@
-import { Suspense, lazy, useCallback, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { config } from '../../config'
 import { sfx, unlockAudio } from './sfx'
-import { playVoice, stopVoice, unlockVoices } from './voice'
+import { isSpeaking, playVoice, setVoiceHooks, stopVoice, unlockVoices } from './voice'
 import { playSound, unlockSounds } from './sounds'
 
 const Nikolaus3D = lazy(() => import('./Nikolaus3D'))
@@ -27,7 +27,21 @@ function Hint({ icon, title, text, children, k }) {
 }
 
 /** Abschluss: Schlitten fliegt zur 700 Hunt Lane und lässt ein Geschenk vor der Tür */
-function FinalScene({ onLook, looked, onReplay }) {
+function Speaking({ className = '' }) {
+  return (
+    <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} className={`flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[#c8263a] shadow-lg ${className}`}>
+      <span className="text-[20px]">🎅</span>
+      <span className="flex h-4 items-end gap-[3px]">
+        {[0, 1, 2, 3].map((i) => (
+          <motion.span key={i} className="w-[3px] rounded-full bg-[#c8263a]" animate={{ height: [4, 16, 6, 12, 4] }} transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.12 }} />
+        ))}
+      </span>
+      <span className="text-[12px] font-extrabold">spricht …</span>
+    </motion.div>
+  )
+}
+
+function FinalScene({ onLook, looked, onReplay, ready, speaking }) {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-20 overflow-hidden bg-[radial-gradient(circle_at_50%_20%,#2c3458,#0f1222_80%)] text-white">
       {[...Array(40)].map((_, i) => (
@@ -75,7 +89,9 @@ function FinalScene({ onLook, looked, onReplay }) {
           <b className="text-white">sondern auch deine echte Haustür daheim – geh selbst nachschauen!</b>
         </motion.p>
       </div>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 4.2 }} className="absolute inset-x-0 bottom-3 z-10 px-4 text-center">
+      <AnimatePresence>{speaking && <Speaking className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2" />}</AnimatePresence>
+      {ready && (
+      <motion.div initial={{ opacity: 0, y: 30, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }} className="absolute inset-x-0 bottom-3 z-10 px-4 text-center">
         {!looked ? (
           <>
             <div className="mb-2 rounded-2xl border-2 border-[#ffd27a] bg-[#1b2140] px-3 py-2 text-left">
@@ -101,6 +117,7 @@ function FinalScene({ onLook, looked, onReplay }) {
           </motion.div>
         )}
       </motion.div>
+      )}
     </motion.div>
   )
 }
@@ -130,12 +147,35 @@ export default function NikolausDoor({ door }) {
   }
 
   // Musik während der Stimme pausieren, danach weiter
-  const speak = useCallback(
-    (i, queue = false) => {
-      playVoice(i, { queue, onStart: () => music.pauseForMedia(), onEnd: () => music.resumeFromMedia() })
-    },
-    [music],
-  )
+  const [speaking, setSpeaking] = useState(false)
+  const [finalReady, setFinalReady] = useState(false)
+  const musicRef = useRef(music)
+  musicRef.current = music
+  // Musik aus, solange der Nikolaus spricht – zusätzlich Wächter, falls sie wieder anspringt
+  useEffect(() => {
+    setVoiceHooks({
+      onSpeak: () => {
+        setSpeaking(true)
+        musicRef.current.pauseForMedia()
+      },
+      onEnded: (i) => {
+        if (i === 2) setFinalReady(true) // Info-Karte erst nach der Botschaft
+      },
+      onSilent: () => {
+        setSpeaking(false)
+        musicRef.current.resumeFromMedia()
+      },
+    })
+    const guard = setInterval(() => {
+      if (isSpeaking()) musicRef.current.pauseForMedia()
+    }, 400)
+    return () => {
+      clearInterval(guard)
+      setVoiceHooks(null)
+      stopVoice()
+    }
+  }, [])
+  const speak = useCallback((i, queue = false) => playVoice(i, { queue }), [])
 
   const onEvent = useCallback((name, d) => {
     if (name === 'star') {
@@ -151,16 +191,16 @@ export default function NikolausDoor({ door }) {
     else if (name === 'quest-done') {
       setStep('door1')
       playSound('sparkle')
-      setTimeout(() => speak(4, true), 500)
+      setTimeout(() => speak(4), 500)
     } else if (name === 'door') {
       playSound('creak')
       if (d === 1) {
         setStep('knock')
-        setTimeout(() => speak(5, true), 1700)
+        setTimeout(() => speak(5), 1500)
       }
       if (d === 2) {
         setStep('hold')
-        setTimeout(() => speak(6, true), 1700)
+        setTimeout(() => speak(6), 1500)
       }
       if (d === 3) setStep('nikolaus')
     } else if (name === 'knock') {
@@ -181,6 +221,7 @@ export default function NikolausDoor({ door }) {
         setPhase('final')
         sfx.magic()
         setTimeout(() => speak(2), 2200)
+        setTimeout(() => setFinalReady(true), 26000) // Sicherheitsnetz
       }, 900)
     }
   }, [speak])
@@ -208,6 +249,7 @@ export default function NikolausDoor({ door }) {
     missRef.current = 0
     setHoho(false)
     setLooked(false)
+    setFinalReady(false)
     setRun((r) => r + 1)
     setPhase('play')
   }
@@ -251,6 +293,7 @@ export default function NikolausDoor({ door }) {
             </div>
           )}
 
+          <AnimatePresence>{phase === 'play' && speaking && <Speaking className="absolute right-3 top-3 z-10" />}</AnimatePresence>
           {/* Ho-ho-ho-Sprechblase */}
           <AnimatePresence>
             {phase === 'play' && hoho && (
@@ -291,7 +334,7 @@ export default function NikolausDoor({ door }) {
             </div>
           )}
 
-          <AnimatePresence>{phase === 'final' && <FinalScene onLook={look} looked={looked} onReplay={replay} />}</AnimatePresence>
+          <AnimatePresence>{phase === 'final' && <FinalScene onLook={look} looked={looked} onReplay={replay} ready={finalReady} speaking={speaking} />}</AnimatePresence>
         </div>
       </div>
     </DoorLayout>
