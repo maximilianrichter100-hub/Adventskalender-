@@ -5,7 +5,7 @@ import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { config } from '../../config'
 import { sfx, unlockAudio } from './sfx'
-import { say, stopSpeech, unlockSpeech } from './speech'
+import { playVoice, stopVoice, unlockVoices } from './voice'
 
 const Nikolaus3D = lazy(() => import('./Nikolaus3D'))
 const COLORS = ['#c8263a', '#ffd27a', '#ffffff', '#4366c6', '#e3b3c1']
@@ -119,11 +119,20 @@ export default function NikolausDoor({ door }) {
 
   const start = () => {
     unlockAudio()
-    unlockSpeech()
+    unlockVoices()
     music.play()
     sfx.click()
     setPhase('play')
+    setTimeout(() => speak(0), 1800)
   }
+
+  // Musik während der Stimme pausieren, danach weiter
+  const speak = useCallback(
+    (i) => {
+      playVoice(i, { onStart: () => music.pauseForMedia(), onEnd: () => music.resumeFromMedia() })
+    },
+    [music],
+  )
 
   const onEvent = useCallback((name, d) => {
     if (name === 'star') {
@@ -148,8 +157,7 @@ export default function NikolausDoor({ door }) {
     else if (name === 'hold') setHold(d)
     else if (name === 'nikolaus') {
       sfx.boom()
-      setTimeout(() => sfx.hoho(), 300)
-      setTimeout(() => say('Ho ho ho!', { pitch: 0.3, rate: 0.7 }), 1400)
+      setTimeout(() => speak(1), 900)
       setTimeout(() => sfx.reveal(), 1500)
       setHoho(true)
       confetti({ particleCount: 120, spread: 100, origin: { y: 0.45 }, colors: COLORS })
@@ -158,16 +166,10 @@ export default function NikolausDoor({ door }) {
       setTimeout(() => {
         setPhase('final')
         sfx.magic()
-        setTimeout(
-          () =>
-            say(
-              `Ho ho ho! Hallo ${config.recipientName}! Ich bin's, der Nikolaus. Toll gemacht! Aber heute musst du nicht nur die Türchen hier drin öffnen, sondern auch deine echte Haustür, bei dir daheim, in der Seven Hundred Hunt Lane. Ich war nämlich persönlich bei dir und habe dir etwas vor die Tür gelegt. Schau heute zwischen acht und elf Uhr morgens nach! Ho ho ho, frohen Nikolaus!`,
-            ),
-          1200,
-        )
+        setTimeout(() => speak(2), 2200)
       }, 900)
     }
-  }, [])
+  }, [speak])
 
   const look = () => {
     setLooked(true)
@@ -181,7 +183,8 @@ export default function NikolausDoor({ door }) {
   }
 
   const replay = () => {
-    stopSpeech()
+    stopVoice()
+    music.resumeFromMedia()
     setStep('quest')
     setStars(0)
     setKnocks(0)
