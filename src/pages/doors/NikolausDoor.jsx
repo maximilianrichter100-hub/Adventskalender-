@@ -6,6 +6,7 @@ import { useMusic } from '../../context/MusicContext'
 import { config } from '../../config'
 import { sfx, unlockAudio } from './sfx'
 import { playVoice, stopVoice, unlockVoices } from './voice'
+import { playSound, unlockSounds } from './sounds'
 
 const Nikolaus3D = lazy(() => import('./Nikolaus3D'))
 const COLORS = ['#c8263a', '#ffd27a', '#ffffff', '#4366c6', '#e3b3c1']
@@ -120,6 +121,7 @@ export default function NikolausDoor({ door }) {
   const start = () => {
     unlockAudio()
     unlockVoices()
+    unlockSounds()
     music.play()
     sfx.click()
     setPhase('play')
@@ -137,26 +139,26 @@ export default function NikolausDoor({ door }) {
   const onEvent = useCallback((name, d) => {
     if (name === 'star') {
       setStars(d)
-      sfx.clicks(3)
-      setTimeout(() => sfx.collect(d), 260)
+      playSound('clicks')
+      setTimeout(() => playSound('star'), 250)
       navigator.vibrate?.(40)
     } else if (name === 'miss') setMisses((m) => m + 1)
     else if (name === 'quest-done') {
       setStep('door1')
-      sfx.sparkle()
+      playSound('sparkle')
     } else if (name === 'door') {
-      sfx.creak()
+      playSound('creak')
       if (d === 1) setStep('knock')
       if (d === 2) setStep('hold')
       if (d === 3) setStep('nikolaus')
     } else if (name === 'knock') {
       setKnocks(d)
-      sfx.knock()
+      playSound('knock')
       navigator.vibrate?.(30)
-    } else if (name === 'hold-start') sfx.rumble(1.2)
+    } else if (name === 'hold-start') playSound('rumble')
     else if (name === 'hold') setHold(d)
     else if (name === 'nikolaus') {
-      sfx.boom()
+      playSound('boom')
       setTimeout(() => speak(1), 900)
       setTimeout(() => sfx.reveal(), 1500)
       setHoho(true)
