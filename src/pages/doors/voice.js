@@ -1,5 +1,5 @@
 // Echte Nikolaus-Stimme (ElevenLabs-Aufnahmen). Wird beim ersten Tippen freigeschaltet (iPhone).
-const FILES = ['./media/voice/nikolaus1.mp3', './media/voice/nikolaus2.mp3', './media/voice/nikolaus3.mp3']
+const FILES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `./media/voice/nikolaus${n}.mp3`)
 let clips = null
 let current = null
 

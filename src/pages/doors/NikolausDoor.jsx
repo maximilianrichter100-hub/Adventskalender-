@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useState } from 'react'
+import { Suspense, lazy, useCallback, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import DoorLayout from '../DoorLayout'
@@ -117,6 +117,7 @@ export default function NikolausDoor({ door }) {
   const [looked, setLooked] = useState(false)
   const [failed, setFailed] = useState(false)
   const [run, setRun] = useState(0)
+  const missRef = useRef(0)
 
   const start = () => {
     unlockAudio()
@@ -142,14 +143,25 @@ export default function NikolausDoor({ door }) {
       playSound('clicks')
       setTimeout(() => playSound('star'), 250)
       navigator.vibrate?.(40)
-    } else if (name === 'miss') setMisses((m) => m + 1)
+    } else if (name === 'miss') {
+      missRef.current += 1
+      setMisses(missRef.current)
+      if (missRef.current === 2) speak(3) // Tipp: Tanne, Schneemann, Haus
+    }
     else if (name === 'quest-done') {
       setStep('door1')
       playSound('sparkle')
+      setTimeout(() => speak(4), 500)
     } else if (name === 'door') {
       playSound('creak')
-      if (d === 1) setStep('knock')
-      if (d === 2) setStep('hold')
+      if (d === 1) {
+        setStep('knock')
+        setTimeout(() => speak(5), 1700)
+      }
+      if (d === 2) {
+        setStep('hold')
+        setTimeout(() => speak(6), 1700)
+      }
       if (d === 3) setStep('nikolaus')
     } else if (name === 'knock') {
       setKnocks(d)
@@ -176,6 +188,7 @@ export default function NikolausDoor({ door }) {
   const look = () => {
     setLooked(true)
     sfx.success()
+    setTimeout(() => speak(7), 600)
     const end = Date.now() + 2200
     ;(function fw() {
       confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: 0.7 }, colors: COLORS })
@@ -192,6 +205,7 @@ export default function NikolausDoor({ door }) {
     setKnocks(0)
     setHold(0)
     setMisses(0)
+    missRef.current = 0
     setHoho(false)
     setLooked(false)
     setRun((r) => r + 1)
