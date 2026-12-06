@@ -29,7 +29,7 @@ const CSS = `
 .hc-glare{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
   background:radial-gradient(farthest-corner circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.9) 0%,rgba(255,255,255,.15) 30%,rgba(0,0,0,.35) 100%)}
 .hc-title{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 12px;background:linear-gradient(180deg,transparent,rgba(5,8,25,.85));text-align:center}
-.hc-name{font:900 34px/1 'Inter',system-ui;letter-spacing:.12em;color:transparent;
+.hc-name{font:900 30px/1 'Inter',system-ui;letter-spacing:.1em;color:transparent;
   background:linear-gradient(100deg,#fff 0%,#ffd6f0 15%,#c9f3ff 30%,#fff7c2 45%,#e1c9ff 60%,#fff 75%);background-size:300% 100%;background-position:var(--mx,50%) 0;
   -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .hc-sub{margin-top:5px;font:800 9.5px/1 'Inter';letter-spacing:.3em;color:#e9ecff}
@@ -38,7 +38,7 @@ const CSS = `
   background:linear-gradient(100deg,#fff,#ffd6f0,#c9f3ff,#fff7c2,#fff);background-size:300% 100%;background-position:var(--mx,50%) 0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .hc-back{transform:rotateY(180deg);background:radial-gradient(circle at 50% 45%,#4366c6,#141a33 72%);border:7px solid #e8e8f2;display:grid;place-items:center}
 .hc-back-logo{width:64%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#ff3d8b,#ffcc3d,#3dffb2,#3db8ff,#b33dff,#ff3d8b);display:grid;place-items:center;box-shadow:0 0 30px rgba(255,255,255,.35)}
-.hc-back-logo span{width:80%;aspect-ratio:1;border-radius:50%;background:#141a33;display:grid;place-items:center;color:#fff;font:900 20px/1 'Inter';letter-spacing:.14em}
+.hc-back-logo span{width:80%;aspect-ratio:1;border-radius:50%;background:#141a33;display:grid;place-items:center;color:#fff;font:900 15px/1 'Inter';letter-spacing:.12em}
 .bp{position:relative;width:min(64vw,240px);aspect-ratio:5/8.4;touch-action:none;user-select:none}
 .bp-body{position:absolute;inset:0;border-radius:8px 8px 12px 12px;overflow:hidden;background:linear-gradient(160deg,#0e1440,#3a4fc0 40%,#b02a6a 75%,#ff8a4c);box-shadow:0 25px 50px rgba(0,0,0,.55)}
 .bp-foil{position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.5;pointer-events:none;
@@ -99,7 +99,8 @@ async function renderCardPng() {
   ;['#ffffff', '#ffd6f0', '#c9f3ff', '#fff7c2', '#e1c9ff', '#ffffff'].forEach((col, i) => tg.addColorStop(i / 5, col))
   g.fillStyle = tg
   g.font = '900 130px Inter, system-ui, sans-serif'
-  g.fillText('M A X I', W / 2, H - 210)
+  g.font = '900 112px Inter, system-ui, sans-serif'
+  g.fillText('G A U N E R', W / 2, H - 210)
   g.fillStyle = '#e9ecff'
   g.font = '800 34px Inter, sans-serif'
   g.fillText('L I M I T E D   E D I T I O N   ·   1 / 1', W / 2, H - 145)
@@ -121,7 +122,7 @@ function Card() {
           <div className="hc-glare" />
           <div className="hc-badge">1 / 1</div>
           <div className="hc-title">
-            <div className="hc-name">MAXI</div>
+            <div className="hc-name">GAUNER</div>
             <div className="hc-sub">LIMITED EDITION</div>
             <div className="hc-stars">★★★★★</div>
           </div>
@@ -129,7 +130,7 @@ function Card() {
       </div>
       <div className="hc-face hc-back">
         <div className="hc-back-logo">
-          <span>MAXI</span>
+          <span>GAUNER</span>
         </div>
       </div>
     </div>
@@ -145,6 +146,7 @@ export default function CardDoor({ door }) {
   const [spin, setSpin] = useState({ x: 0, y: 0 })
   const sceneRef = useRef(null)
   const drag = useRef(null)
+  const packRef = useRef(null)
   const cardDrag = useRef(null)
   const sensorTilt = useRef({ x: 0, y: 0 })
   const userSpin = useRef({ x: 0, y: 0, vx: 0, vy: 0, active: false })
@@ -249,7 +251,6 @@ export default function CardDoor({ door }) {
       setTimeout(() => playSound('whoosh', 0.6), 1300)
       setTimeout(() => playSound('sparkle'), 2000)
       setTimeout(() => {
-        setBanner(true)
         sfx.reveal()
         const colors = ['#ffffff', '#ff3d8b', '#ffcc3d', '#3dffb2', '#3db8ff', '#b33dff']
         confetti({ particleCount: 150, spread: 110, origin: { y: 0.45 }, colors, shapes: ['star', 'circle'] })
@@ -259,23 +260,34 @@ export default function CardDoor({ door }) {
     }, 1300)
   }, [])
 
-  // Aufreißen: irgendwo aufs Pack, dann quer ziehen
-  const onPackDown = (e) => {
+  // Aufreißen: irgendwo im Bild ansetzen (auch neben dem Pack) und quer durchziehen
+  const onSceneDown = (e) => {
     if (phaseRef.current !== 'pack') return
     e.currentTarget.setPointerCapture?.(e.pointerId)
-    const rect = e.currentTarget.getBoundingClientRect()
-    const fx = (e.clientX - rect.left) / rect.width
-    drag.current = { minX: e.clientX, maxX: e.clientX, rect }
-    setTear({ p: 0, y: Math.max(0.1, Math.min(0.9, (e.clientY - rect.top) / rect.height)), l: fx, r: fx })
-    playSound('foil')
+    drag.current = { inside: false, minX: 0, maxX: 0 }
+    onSceneMove(e)
   }
-  const onPackMove = (e) => {
+  const onSceneMove = (e) => {
     const d = drag.current
-    if (!d || phaseRef.current !== 'pack') return
-    d.minX = Math.min(d.minX, e.clientX)
-    d.maxX = Math.max(d.maxX, e.clientX)
-    const p = Math.min(1, (d.maxX - d.minX) / (d.rect.width * 0.7))
-    setTear((tr) => ({ ...tr, p, l: (d.minX - d.rect.left) / d.rect.width, r: (d.maxX - d.rect.left) / d.rect.width }))
+    if (!d || phaseRef.current !== 'pack' || !packRef.current) return
+    const rect = packRef.current.getBoundingClientRect()
+    const inY = e.clientY >= rect.top - 20 && e.clientY <= rect.bottom + 20
+    if (!inY) return
+    const x = Math.max(rect.left, Math.min(rect.right, e.clientX))
+    if (!d.inside) {
+      d.inside = true
+      d.minX = x
+      d.maxX = x
+      d.rect = rect
+      playSound('foil')
+      const fy = Math.max(0.1, Math.min(0.9, (e.clientY - rect.top) / rect.height))
+      setTear({ p: 0, y: fy, l: (x - rect.left) / rect.width, r: (x - rect.left) / rect.width })
+      return
+    }
+    d.minX = Math.min(d.minX, x)
+    d.maxX = Math.max(d.maxX, x)
+    const p = Math.min(1, (d.maxX - d.minX) / (rect.width * 0.7))
+    setTear((tr) => ({ ...tr, p, l: (d.minX - rect.left) / rect.width, r: (d.maxX - rect.left) / rect.width }))
     navigator.vibrate?.(5)
     if (Math.random() < 0.18) playSound('foil', 0.8)
     if (p >= 1) {
@@ -283,7 +295,7 @@ export default function CardDoor({ door }) {
       open()
     }
   }
-  const onPackUp = () => {
+  const onSceneUp = () => {
     if (!drag.current) return
     drag.current = null
     setTear((tr) => (tr.p < 1 ? { ...tr, p: 0, l: 0, r: 0 } : tr))
@@ -316,13 +328,13 @@ export default function CardDoor({ door }) {
     setSaving(true)
     try {
       const blob = await renderCardPng()
-      const file = new File([blob], 'maxi-limited-edition.png', { type: 'image/png' })
+      const file = new File([blob], 'gauner-limited-edition.png', { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Maxi – Limited Edition' })
       else {
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = 'maxi-limited-edition.png'
+        a.download = 'gauner-limited-edition.png'
         a.click()
         setTimeout(() => URL.revokeObjectURL(url), 3000)
       }
@@ -354,7 +366,7 @@ export default function CardDoor({ door }) {
         <h1 className="text-center font-hand text-[38px] font-bold leading-none text-ink">Limited Edition ✨</h1>
 
         {true && (
-          <div ref={sceneRef} className="hc-scene relative mt-4 flex min-h-[580px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_35%,#2c3458,#0b0e1c_75%)] px-3 py-6 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
+          <div ref={sceneRef} onPointerDown={onSceneDown} onPointerMove={onSceneMove} onPointerUp={onSceneUp} onPointerCancel={onSceneUp} style={phase === 'pack' ? { touchAction: 'none' } : undefined} className="hc-scene relative mt-4 flex min-h-[580px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_35%,#2c3458,#0b0e1c_75%)] px-3 py-6 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
             <motion.div className="pointer-events-none absolute left-1/2 top-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2" style={{ background: 'repeating-conic-gradient(rgba(170,200,255,.12) 0 6deg, transparent 6deg 18deg)', WebkitMaskImage: 'radial-gradient(circle, #000 12%, transparent 58%)', maskImage: 'radial-gradient(circle, #000 12%, transparent 58%)' }} animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} />
 
             {phase === 'activate' && (
@@ -380,7 +392,7 @@ export default function CardDoor({ door }) {
               {(phase === 'pack' || phase === 'opening') && (
                 <motion.div key="pack" className="relative flex flex-col items-center" initial={{ y: -320, rotate: -25, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: 520, rotate: 10, opacity: 0, transition: { duration: 0.6, ease: 'easeIn' } }} transition={{ type: 'spring', stiffness: 120, damping: 12 }}>
                   <div style={{ transform: `rotateX(${spin.x * 0.6}deg) rotateY(${spin.y * 0.6}deg)`, transformStyle: 'preserve-3d' }}>
-                    <motion.div className="bp" animate={phase === 'opening' ? { scale: [1, 1.1, 1.04] } : { y: [0, -8, 0] }} transition={phase === 'opening' ? { duration: 0.45 } : { duration: 2.4, repeat: Infinity }} onPointerDown={onPackDown} onPointerMove={onPackMove} onPointerUp={onPackUp} onPointerCancel={onPackUp}>
+                    <motion.div className="bp" animate={phase === 'opening' ? { scale: [1, 1.1, 1.04] } : { y: [0, -8, 0] }} transition={phase === 'opening' ? { duration: 0.45 } : { duration: 2.4, repeat: Infinity }} ref={packRef}>
                       {packPart(false)}
                       {packPart(true)}
                       <div className="pointer-events-none absolute inset-x-0 top-[24%] flex flex-col items-center text-center text-white" style={{ opacity: phase === 'opening' ? 0 : 1, transition: 'opacity .3s' }}>
@@ -400,7 +412,7 @@ export default function CardDoor({ door }) {
                         👆
                       </motion.span>
                       <p className="font-hand text-[27px] font-bold leading-none">Zieh einmal quer drüber!</p>
-                      <p className="text-[12px] font-semibold text-white/60">egal wo – mit dem Finger einfach durchschneiden</p>
+                      <p className="text-[12px] font-semibold text-white/60">auch neben dem Pack ansetzen und ganz durchziehen</p>
                     </div>
                   )}
                 </motion.div>
