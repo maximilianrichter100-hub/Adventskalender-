@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { ArrowRight, Download, Maximize } from 'lucide-react'
+import { Download } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { sfx, unlockAudio } from './sfx'
 import { playSound, unlockSounds } from './sounds'
 
 const ART = './media/photos/card-full.jpg'
-const VIDEO = './media/day7.mp4'
+const LOOP = './media/music/card-loop.mp3'
 
 const CSS = `
 .hc-scene{perspective:1200px}
@@ -142,7 +142,6 @@ export default function CardDoor({ door }) {
   const [tear, setTear] = useState({ p: 0, y: 0.16, l: 0, r: 0 })
   const [banner, setBanner] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [hasVideo, setHasVideo] = useState(true)
   const [spin, setSpin] = useState({ x: 0, y: 0 })
   const sceneRef = useRef(null)
   const drag = useRef(null)
@@ -151,7 +150,17 @@ export default function CardDoor({ door }) {
   const userSpin = useRef({ x: 0, y: 0, vx: 0, vy: 0, active: false })
   const phaseRef = useRef(phase)
   phaseRef.current = phase
-  const videoRef = useRef(null)
+  const loopRef = useRef(null)
+
+  // beim Verlassen: Loop aus, normale Musik wieder an
+  useEffect(
+    () => () => {
+      loopRef.current?.pause()
+      music.resumeFromMedia()
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
 
   const setVars = useCallback((rx, ry) => {
     const el = sceneRef.current
@@ -165,7 +174,7 @@ export default function CardDoor({ door }) {
   }, [])
 
   useEffect(() => {
-    if (phase === 'activate' || phase === 'video') return undefined
+    if (phase === 'activate') return undefined
     let base = null
     const onOri = (e) => {
       if (e.beta == null) return
@@ -204,8 +213,17 @@ export default function CardDoor({ door }) {
   const activate = async () => {
     unlockAudio()
     unlockSounds()
-    music.play()
     sfx.click()
+    // eigener Sound im Hintergrund, in Dauerschleife
+    music.play()
+    music.pauseForMedia()
+    if (!loopRef.current) {
+      const a = new Audio(LOOP)
+      a.loop = true
+      a.volume = 0.8
+      loopRef.current = a
+    }
+    loopRef.current.play().catch(() => {})
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission()
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') await DeviceMotionEvent.requestPermission()
@@ -224,10 +242,12 @@ export default function CardDoor({ door }) {
     setTimeout(() => playSound('boom'), 250)
     navigator.vibrate?.([60, 40, 160])
     setTimeout(() => {
-      userSpin.current = { x: 0, y: -1080, vx: 0, vy: 0, active: false } // Karte wirbelt heraus
+      userSpin.current = { x: 720, y: -1440, vx: 0, vy: 0, active: false } // Karte wirbelt in alle Richtungen heraus
       setPhase('card')
       playSound('whoosh')
-      setTimeout(() => playSound('sparkle'), 700)
+      setTimeout(() => playSound('whoosh', 0.8), 650)
+      setTimeout(() => playSound('whoosh', 0.6), 1300)
+      setTimeout(() => playSound('sparkle'), 2000)
       setTimeout(() => {
         setBanner(true)
         sfx.reveal()
@@ -313,22 +333,6 @@ export default function CardDoor({ door }) {
     setSaving(false)
   }
 
-  const fullscreen = () => {
-    const v = videoRef.current
-    if (!v) return
-    music.pauseForMedia()
-    v.play().catch(() => {})
-    if (v.webkitEnterFullscreen) {
-      try {
-        v.webkitEnterFullscreen()
-        return
-      } catch {
-        /* weiter */
-      }
-    }
-    v.requestFullscreen?.().catch?.(() => {})
-  }
-
   const packPart = (top) => (
     <motion.div
       className="bp-body"
@@ -347,9 +351,9 @@ export default function CardDoor({ door }) {
     <DoorLayout door={door}>
       <style>{CSS}</style>
       <div className="mx-auto w-full max-w-[420px]">
-        <h1 className="text-center font-hand text-[38px] font-bold leading-none text-ink">{phase === 'video' ? 'Montagsmotivation 💪' : 'Limited Edition ✨'}</h1>
+        <h1 className="text-center font-hand text-[38px] font-bold leading-none text-ink">Limited Edition ✨</h1>
 
-        {phase !== 'video' && (
+        {true && (
           <div ref={sceneRef} className="hc-scene relative mt-4 flex min-h-[580px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_35%,#2c3458,#0b0e1c_75%)] px-3 py-6 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
             <motion.div className="pointer-events-none absolute left-1/2 top-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2" style={{ background: 'repeating-conic-gradient(rgba(170,200,255,.12) 0 6deg, transparent 6deg 18deg)', WebkitMaskImage: 'radial-gradient(circle, #000 12%, transparent 58%)', maskImage: 'radial-gradient(circle, #000 12%, transparent 58%)' }} animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} />
 
@@ -414,7 +418,7 @@ export default function CardDoor({ door }) {
             {phase === 'opening' && <motion.div className="pointer-events-none absolute inset-0 z-20 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 1, 0] }} transition={{ duration: 1.3, times: [0, 0.6, 0.75, 1] }} />}
 
             {phase === 'card' && (
-              <motion.div className="relative flex flex-col items-center" initial={{ y: 300, scale: 0.2, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 90, damping: 12 }}>
+              <motion.div className="relative flex flex-col items-center" initial={{ x: 0, y: 320, scale: 0.15, rotate: 0, opacity: 0 }} animate={{ x: [0, -110, 120, -60, 30, 0], y: [320, -160, -60, -120, 20, 0], scale: [0.15, 0.7, 1.25, 0.85, 1.12, 1], rotate: [0, -35, 25, -15, 6, 0], opacity: [0, 1, 1, 1, 1, 1] }} transition={{ duration: 2.4, times: [0, 0.22, 0.45, 0.65, 0.85, 1], ease: 'easeInOut' }}>
                 <motion.div className="pointer-events-none absolute left-1/2 top-[42%] h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'conic-gradient(from 0deg, rgba(255,61,139,.35), rgba(255,204,61,.35), rgba(61,255,178,.35), rgba(61,184,255,.35), rgba(179,61,255,.35), rgba(255,61,139,.35))', filter: 'blur(40px)' }} animate={{ rotate: 360, scale: [0.9, 1.08, 0.9] }} transition={{ rotate: { duration: 8, repeat: Infinity, ease: 'linear' }, scale: { duration: 3, repeat: Infinity } }} />
                 <div className="relative touch-none" onPointerDown={onCardDown} onPointerMove={onCardMove} onPointerUp={onCardUp} onPointerCancel={onCardUp} style={{ transform: `rotateX(${spin.x}deg) rotateY(${spin.y}deg)`, transformStyle: 'preserve-3d', willChange: 'transform' }}>
                   <Card />
@@ -439,31 +443,9 @@ export default function CardDoor({ door }) {
             <button type="button" onClick={save} disabled={saving} className="btn-accent w-full gap-2 !text-[20px]">
               <Download className="h-5 w-5" /> {saving ? 'Wird erstellt …' : 'Karte als Bild speichern'}
             </button>
-            <button type="button" onClick={() => setPhase('video')} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-[var(--paper)] py-3 text-[17px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
-              Weiter <ArrowRight className="h-5 w-5" />
-            </button>
           </motion.div>
         )}
 
-        {phase === 'video' && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
-            <div className="relative overflow-hidden rounded-[22px] border-2 border-ink bg-black shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-              {hasVideo ? (
-                <video ref={videoRef} src={VIDEO} controls playsInline preload="metadata" className="block w-full" onPlay={() => music.pauseForMedia()} onPause={() => music.resumeFromMedia()} onEnded={() => music.resumeFromMedia()} onError={() => setHasVideo(false)} />
-              ) : (
-                <div className="grid aspect-[9/12] place-items-center p-6 text-center font-hand text-[24px] text-white/80">Das Video kommt gleich … 🎬</div>
-              )}
-            </div>
-            {hasVideo && (
-              <button type="button" onClick={fullscreen} className="btn-accent mt-3 w-full gap-2 !text-[18px]">
-                <Maximize className="h-5 w-5" /> Im Vollbild anschauen
-              </button>
-            )}
-            <button type="button" onClick={() => setPhase('card')} className="mt-3 w-full text-center text-[13px] font-bold text-ink/70 underline underline-offset-2">
-              ← nochmal zur Karte
-            </button>
-          </motion.div>
-        )}
       </div>
     </DoorLayout>
   )
