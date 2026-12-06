@@ -1,5 +1,5 @@
 // Geräusche als echte Audio-Dateien (laufen am iPhone zuverlässig, auch im Lautlos-Modus)
-const NAMES = ['knock', 'clicks', 'star', 'creak', 'boom', 'sparkle', 'rumble']
+const NAMES = ['knock', 'clicks', 'star', 'creak', 'boom', 'sparkle', 'rumble', 'foil', 'rip', 'whoosh']
 const pools = {}
 let unlocked = false
 

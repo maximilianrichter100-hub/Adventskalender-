@@ -220,12 +220,14 @@ export default function CardDoor({ door }) {
   const open = useCallback(() => {
     if (phaseRef.current !== 'pack') return
     setPhase('opening')
-    playSound('boom')
+    playSound('rip')
+    setTimeout(() => playSound('boom'), 250)
     navigator.vibrate?.([60, 40, 160])
     setTimeout(() => {
       userSpin.current = { x: 0, y: -1080, vx: 0, vy: 0, active: false } // Karte wirbelt heraus
       setPhase('card')
-      playSound('sparkle')
+      playSound('whoosh')
+      setTimeout(() => playSound('sparkle'), 700)
       setTimeout(() => {
         setBanner(true)
         sfx.reveal()
@@ -245,7 +247,7 @@ export default function CardDoor({ door }) {
     const fx = (e.clientX - rect.left) / rect.width
     drag.current = { minX: e.clientX, maxX: e.clientX, rect }
     setTear({ p: 0, y: Math.max(0.1, Math.min(0.9, (e.clientY - rect.top) / rect.height)), l: fx, r: fx })
-    playSound('rumble', 0.7)
+    playSound('foil')
   }
   const onPackMove = (e) => {
     const d = drag.current
@@ -255,6 +257,7 @@ export default function CardDoor({ door }) {
     const p = Math.min(1, (d.maxX - d.minX) / (d.rect.width * 0.7))
     setTear((tr) => ({ ...tr, p, l: (d.minX - d.rect.left) / d.rect.width, r: (d.maxX - d.rect.left) / d.rect.width }))
     navigator.vibrate?.(5)
+    if (Math.random() < 0.18) playSound('foil', 0.8)
     if (p >= 1) {
       drag.current = null
       open()
@@ -400,11 +403,20 @@ export default function CardDoor({ door }) {
               )}
             </AnimatePresence>
 
+            {phase === 'opening' &&
+              [...Array(26)].map((_, i) => {
+                const a = (i / 26) * Math.PI * 2
+                const d = 140 + (i % 5) * 40
+                return (
+                  <motion.span key={i} className="pointer-events-none absolute left-1/2 top-[40%] z-10 h-3 w-2 rounded-[2px]" style={{ background: ['#ff3d8b', '#ffcc3d', '#3dffb2', '#3db8ff', '#b33dff', '#ffffff'][i % 6], boxShadow: '0 0 8px rgba(255,255,255,.8)' }} initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }} animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d + 120, rotate: 720, opacity: 0 }} transition={{ duration: 1.3, ease: 'easeOut', delay: 0.15 }} />
+                )
+              })}
             {phase === 'opening' && <motion.div className="pointer-events-none absolute inset-0 z-20 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 1, 0] }} transition={{ duration: 1.3, times: [0, 0.6, 0.75, 1] }} />}
 
             {phase === 'card' && (
               <motion.div className="relative flex flex-col items-center" initial={{ y: 300, scale: 0.2, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 90, damping: 12 }}>
-                <div className="touch-none" onPointerDown={onCardDown} onPointerMove={onCardMove} onPointerUp={onCardUp} onPointerCancel={onCardUp} style={{ transform: `rotateX(${spin.x}deg) rotateY(${spin.y}deg)`, transformStyle: 'preserve-3d', willChange: 'transform' }}>
+                <motion.div className="pointer-events-none absolute left-1/2 top-[42%] h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'conic-gradient(from 0deg, rgba(255,61,139,.35), rgba(255,204,61,.35), rgba(61,255,178,.35), rgba(61,184,255,.35), rgba(179,61,255,.35), rgba(255,61,139,.35))', filter: 'blur(40px)' }} animate={{ rotate: 360, scale: [0.9, 1.08, 0.9] }} transition={{ rotate: { duration: 8, repeat: Infinity, ease: 'linear' }, scale: { duration: 3, repeat: Infinity } }} />
+                <div className="relative touch-none" onPointerDown={onCardDown} onPointerMove={onCardMove} onPointerUp={onCardUp} onPointerCancel={onCardUp} style={{ transform: `rotateX(${spin.x}deg) rotateY(${spin.y}deg)`, transformStyle: 'preserve-3d', willChange: 'transform' }}>
                   <Card />
                 </div>
                 <p className="mt-4 text-center text-[12px] font-semibold text-white/70">Neig dein Handy oder dreh die Karte mit dem Finger ↻</p>
