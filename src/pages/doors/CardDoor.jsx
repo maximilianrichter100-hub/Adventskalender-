@@ -1,78 +1,57 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Download, Maximize, Sparkles } from 'lucide-react'
+import { ArrowRight, Download, Maximize } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { sfx, unlockAudio } from './sfx'
 import { playSound, unlockSounds } from './sounds'
 
-const ART = './media/photos/card-maxi.jpg'
+const ART = './media/photos/card-full.jpg'
 const VIDEO = './media/day7.mp4'
-const ATTACKS = [
-  { cost: '⚡⚡', name: 'Bizeps-Flex', dmg: '120', text: 'Lässt jedes Herz schneller schlagen. Nicht abwehrbar.' },
-  { cost: '✈️❤️', name: 'Flug nach NY', dmg: '∞', text: 'Am 25.12. steht er vor deiner Tür. Garantierter Volltreffer.' },
-]
-const STATS = [
-  ['CHA', 99],
-  ['KUS', 99],
-  ['HUM', 97],
-  ['TAN', 12],
-]
 
 const CSS = `
-.tc-scene{perspective:1100px}
-.tc-card{position:relative;width:min(78vw,300px);aspect-ratio:63/88;border-radius:18px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s ease-out;will-change:transform}
-.tc-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.tc-front{background:linear-gradient(145deg,#f7d774,#d9a93b 30%,#fff1b8 50%,#c8902a 70%,#f7d774);padding:9px;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 2px #7a5512 inset}
-.tc-inner{position:relative;height:100%;border-radius:11px;background:linear-gradient(180deg,#ffe9a8,#f6c66a 40%,#e9a94d);overflow:hidden;display:flex;flex-direction:column;padding:8px 9px 7px}
-.tc-top{display:flex;align-items:baseline;justify-content:space-between;color:#3a2405}
-.tc-name{font:900 22px/1 'Inter',system-ui;letter-spacing:.02em}
-.tc-sub{font:800 8.5px/1 'Inter';letter-spacing:.14em;text-transform:uppercase;opacity:.7}
-.tc-hp{font:900 17px/1 'Inter';color:#b3261e}
-.tc-hp small{font-size:9px;margin-right:2px}
-.tc-art{position:relative;margin-top:5px;height:47%;border-radius:6px;border:3px solid #fff4cf;box-shadow:0 0 0 2px #a0721f,0 4px 10px rgba(0,0,0,.25);overflow:hidden;background:#89b4d6}
-.tc-art img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-.tc-strip{margin:5px 2px 0;padding:2px 6px;border-radius:999px;background:linear-gradient(90deg,#c8902a,#fff1b8,#c8902a);font:800 8px/1.4 'Inter';color:#4a2e06;text-align:center;letter-spacing:.04em}
-.tc-atk{display:flex;flex-direction:column;gap:5px;margin-top:6px;color:#2b1a04}
-.tc-atk-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:5px}
-.tc-atk-cost{font-size:12px}
-.tc-atk-name{font:900 12.5px/1.1 'Inter'}
-.tc-atk-dmg{font:900 16px/1 'Inter'}
-.tc-atk-text{grid-column:1/-1;font:600 8.5px/1.25 'Inter';opacity:.85}
-.tc-stats{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:6px;border-top:1.5px solid rgba(90,55,5,.35)}
-.tc-stat{text-align:center;color:#3a2405}
-.tc-stat b{display:block;font:900 14px/1 'Inter'}
-.tc-stat span{font:800 7.5px/1 'Inter';letter-spacing:.1em;opacity:.7}
-.tc-foot{display:flex;justify-content:space-between;margin-top:5px;font:800 7.5px/1 'Inter';color:#5a3a0a;letter-spacing:.06em}
-/* Holo-Effekte, bewegen sich mit der Neigung */
-.tc-holo{position:absolute;inset:0;border-radius:18px;pointer-events:none;mix-blend-mode:color-dodge;opacity:.2;
-  background:repeating-linear-gradient(115deg,#ff7aa2 0%,#ffd36b 7%,#8affc1 14%,#7ab8ff 21%,#d38aff 28%,#ff7aa2 35%);
-  background-size:300% 300%;background-position:var(--mx,50%) var(--my,50%);filter:saturate(1.3)}
-.tc-sparkle{position:absolute;inset:0;border-radius:18px;pointer-events:none;mix-blend-mode:screen;opacity:.45;
-  background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 40% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 55% 45%,#fff,transparent),radial-gradient(1.5px 1.5px at 12% 82%,#fff,transparent);
-  background-size:60px 60px;background-position:calc(var(--mx,50%) * .6) calc(var(--my,50%) * .6)}
-.tc-glare{position:absolute;inset:0;border-radius:18px;pointer-events:none;mix-blend-mode:soft-light;
-  background:radial-gradient(farthest-corner circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.85) 0%,rgba(255,255,255,.2) 25%,rgba(0,0,0,.18) 90%)}
-.tc-shine{position:absolute;inset:0;border-radius:18px;pointer-events:none;mix-blend-mode:screen;opacity:.55;
-  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) calc(var(--mx,50%) - 10%),transparent calc(var(--mx,50%) + 8%))}
-.tc-back{transform:rotateY(180deg);background:radial-gradient(circle at 50% 45%,#4366c6,#1c2a5e 70%);border:9px solid #f3d27a;display:grid;place-items:center}
-.tc-back-logo{width:62%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,#ff7aa2,#ffd36b,#8affc1,#7ab8ff,#d38aff,#ff7aa2);display:grid;place-items:center;box-shadow:0 0 30px rgba(255,255,255,.4)}
-.tc-back-logo span{width:78%;aspect-ratio:1;border-radius:50%;background:#1c2a5e;display:grid;place-items:center;color:#fff;font:900 22px/1 'Inter';letter-spacing:.06em}
-/* Booster-Pack */
-.tp{position:relative;width:min(70vw,250px);aspect-ratio:5/8;transform-style:preserve-3d}
-.tp-body{position:absolute;inset:0;border-radius:10px 10px 14px 14px;overflow:hidden;
-  background:linear-gradient(160deg,#1c2a5e,#4366c6 45%,#c8263a 100%);box-shadow:0 20px 45px rgba(0,0,0,.5)}
-.tp-foil{position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.22;background:repeating-linear-gradient(120deg,#ff7aa2 0,#ffd36b 6%,#8affc1 12%,#7ab8ff 18%,#ff7aa2 24%);background-size:250% 250%;background-position:var(--mx,50%) var(--my,50%)}
-.tp-crimp{position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,rgba(0,0,0,.15) 4px 8px)}
-.tp-top{position:absolute;left:0;right:0;top:0;height:16%;border-radius:10px 10px 0 0;overflow:hidden;
-  background:linear-gradient(160deg,#1c2a5e,#3653a8);transform-origin:0% 100%}
+.hc-scene{perspective:1200px}
+.hc-card{position:relative;width:min(70vw,270px);aspect-ratio:3/5;border-radius:16px;transform-style:preserve-3d}
+.hc-face{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hc-front{padding:7px;background:linear-gradient(135deg,#d8d8e0,#ffffff 20%,#9aa3b8 40%,#f4f4fb 60%,#b9c0d4 80%,#ffffff);box-shadow:0 25px 50px rgba(0,0,0,.55)}
+.hc-front-in{position:relative;height:100%;border-radius:10px;overflow:hidden;background:#111}
+.hc-front-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.hc-rainbow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.42;
+  background:repeating-linear-gradient(var(--ang,115deg),#ff3d8b 0%,#ffcc3d 5%,#3dffb2 10%,#3db8ff 15%,#b33dff 20%,#ff3d8b 25%);
+  background-size:400% 400%;background-position:var(--mx,50%) var(--my,50%);filter:saturate(1.4) brightness(1.05);
+  -webkit-mask-image:radial-gradient(farthest-corner at var(--gx,50%) var(--gy,40%),#000 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.85) 100%);mask-image:radial-gradient(farthest-corner at var(--gx,50%) var(--gy,40%),#000 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.85) 100%)}
+.hc-glitter{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;
+  background-image:radial-gradient(1.4px 1.4px at 10% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 30% 70%,#fff,transparent),radial-gradient(1.6px 1.6px at 55% 35%,#fff,transparent),radial-gradient(1.2px 1.2px at 75% 80%,#fff,transparent),radial-gradient(1.4px 1.4px at 90% 15%,#fff,transparent),radial-gradient(1px 1px at 45% 90%,#fff,transparent);
+  background-size:46px 46px,58px 58px,52px 52px,64px 64px,40px 40px,70px 70px;background-position:calc(var(--mx,50%) * -1) var(--my,50%)}
+.hc-shine{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:overlay;
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.95) calc(var(--mx,50%) - 6%),rgba(255,255,255,0) calc(var(--mx,50%) + 6%),transparent 70%)}
+.hc-glare{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(farthest-corner circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.9) 0%,rgba(255,255,255,.15) 30%,rgba(0,0,0,.35) 100%)}
+.hc-title{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 12px;background:linear-gradient(180deg,transparent,rgba(5,8,25,.85));text-align:center}
+.hc-name{font:900 34px/1 'Inter',system-ui;letter-spacing:.12em;color:transparent;
+  background:linear-gradient(100deg,#fff 0%,#ffd6f0 15%,#c9f3ff 30%,#fff7c2 45%,#e1c9ff 60%,#fff 75%);background-size:300% 100%;background-position:var(--mx,50%) 0;
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.hc-sub{margin-top:5px;font:800 9.5px/1 'Inter';letter-spacing:.3em;color:#e9ecff}
+.hc-stars{margin-top:6px;font-size:12px;letter-spacing:4px;color:#ffe27a;text-shadow:0 0 8px rgba(255,220,120,.9)}
+.hc-badge{position:absolute;top:10px;right:10px;padding:3px 8px;border-radius:999px;font:900 9px/1.3 'Inter';letter-spacing:.12em;color:#1c1c2e;
+  background:linear-gradient(100deg,#fff,#ffd6f0,#c9f3ff,#fff7c2,#fff);background-size:300% 100%;background-position:var(--mx,50%) 0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.hc-back{transform:rotateY(180deg);background:radial-gradient(circle at 50% 45%,#4366c6,#141a33 72%);border:7px solid #e8e8f2;display:grid;place-items:center}
+.hc-back-logo{width:64%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#ff3d8b,#ffcc3d,#3dffb2,#3db8ff,#b33dff,#ff3d8b);display:grid;place-items:center;box-shadow:0 0 30px rgba(255,255,255,.35)}
+.hc-back-logo span{width:80%;aspect-ratio:1;border-radius:50%;background:#141a33;display:grid;place-items:center;color:#fff;font:900 20px/1 'Inter';letter-spacing:.14em}
+.bp{position:relative;width:min(64vw,240px);aspect-ratio:5/8.4;touch-action:none;user-select:none}
+.bp-body{position:absolute;inset:0;border-radius:8px 8px 12px 12px;overflow:hidden;background:linear-gradient(160deg,#0e1440,#3a4fc0 40%,#b02a6a 75%,#ff8a4c);box-shadow:0 25px 50px rgba(0,0,0,.55)}
+.bp-foil{position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.5;pointer-events:none;
+  background:repeating-linear-gradient(var(--ang,120deg),#ff3d8b 0,#ffcc3d 4%,#3dffb2 8%,#3db8ff 12%,#b33dff 16%,#ff3d8b 20%);background-size:400% 400%;background-position:var(--mx,50%) var(--my,50%)}
+.bp-wrinkle{position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 7px,rgba(255,255,255,.35) 8px,rgba(0,0,0,.25) 10px,rgba(255,255,255,0) 14px)}
+.bp-crimp{position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 3px,rgba(0,0,0,.2) 3px 6px)}
+.bp-shine{position:absolute;inset:-30%;pointer-events:none;mix-blend-mode:overlay;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.9) calc(var(--mx,50%) - 4%),transparent calc(var(--mx,50%) + 6%))}
 `
 
-/** Karte als Bild zum Speichern (Canvas) */
 async function renderCardPng() {
   const W = 1080
-  const H = 1508
+  const H = 1800
   const c = document.createElement('canvas')
   c.width = W
   c.height = H
@@ -87,211 +66,140 @@ async function renderCardPng() {
     g.closePath()
   }
   let grd = g.createLinearGradient(0, 0, W, H)
-  ;['#f7d774', '#d9a93b', '#fff1b8', '#c8902a', '#f7d774'].forEach((col, i) => grd.addColorStop(i / 4, col))
+  ;['#d8d8e0', '#ffffff', '#9aa3b8', '#f4f4fb', '#b9c0d4', '#ffffff'].forEach((col, i) => grd.addColorStop(i / 5, col))
   g.fillStyle = grd
-  rr(0, 0, W, H, 60)
+  rr(0, 0, W, H, 64)
   g.fill()
-  grd = g.createLinearGradient(0, 0, 0, H)
-  grd.addColorStop(0, '#ffe9a8')
-  grd.addColorStop(0.45, '#f6c66a')
-  grd.addColorStop(1, '#e9a94d')
-  g.fillStyle = grd
-  rr(34, 34, W - 68, H - 68, 38)
-  g.fill()
-  // Regenbogen-Schimmer
-  const holo = g.createLinearGradient(0, 0, W, H)
-  ;['rgba(255,122,162,.18)', 'rgba(255,211,107,.18)', 'rgba(138,255,193,.18)', 'rgba(122,184,255,.18)', 'rgba(211,138,255,.18)'].forEach((col, i) => holo.addColorStop(i / 4, col))
-  g.fillStyle = holo
-  rr(34, 34, W - 68, H - 68, 38)
-  g.fill()
-  g.fillStyle = '#3a2405'
-  g.font = '900 78px Inter, system-ui, sans-serif'
-  g.fillText('MAXI', 74, 150)
-  g.font = '800 26px Inter, sans-serif'
-  g.globalAlpha = 0.7
-  g.fillText('LIMITED EDITION · NR. 1 / 1', 76, 192)
-  g.globalAlpha = 1
-  g.fillStyle = '#b3261e'
-  g.font = '900 64px Inter, sans-serif'
-  g.textAlign = 'right'
-  g.fillText('999 KP', W - 74, 150)
-  g.textAlign = 'left'
-  // Bild
   const img = await new Promise((res, rej) => {
     const i = new Image()
     i.onload = () => res(i)
     i.onerror = rej
     i.src = ART
   })
-  const ax = 74
-  const ay = 220
-  const aw = W - 148
-  const ah = 640
+  const p = 28
   g.save()
-  rr(ax, ay, aw, ah, 20)
+  rr(p, p, W - 2 * p, H - 2 * p, 40)
   g.clip()
-  const s = Math.max(aw / img.width, ah / img.height)
-  const iw = img.width * s
-  const ih = img.height * s
-  g.drawImage(img, ax + (aw - iw) / 2, ay + (ah - ih) * 0.18, iw, ih)
+  const s = Math.max((W - 2 * p) / img.width, (H - 2 * p) / img.height)
+  g.drawImage(img, p + (W - 2 * p - img.width * s) / 2, p + (H - 2 * p - img.height * s) * 0.2, img.width * s, img.height * s)
+  grd = g.createLinearGradient(0, 0, W, H)
+  ;['rgba(255,61,139,.22)', 'rgba(255,204,61,.18)', 'rgba(61,255,178,.18)', 'rgba(61,184,255,.22)', 'rgba(179,61,255,.22)'].forEach((col, i) => grd.addColorStop(i / 4, col))
+  g.globalCompositeOperation = 'overlay'
+  g.fillStyle = grd
+  g.fillRect(0, 0, W, H)
+  g.globalCompositeOperation = 'source-over'
+  const fade = g.createLinearGradient(0, H - 420, 0, H)
+  fade.addColorStop(0, 'rgba(5,8,25,0)')
+  fade.addColorStop(1, 'rgba(5,8,25,.88)')
+  g.fillStyle = fade
+  g.fillRect(0, H - 420, W, 420)
   g.restore()
-  g.lineWidth = 10
-  g.strokeStyle = '#fff4cf'
-  rr(ax, ay, aw, ah, 20)
-  g.stroke()
-  // Band
-  g.fillStyle = '#c8902a'
-  rr(110, 885, W - 220, 46, 23)
-  g.fill()
-  g.fillStyle = '#4a2e06'
-  g.font = '800 26px Inter, sans-serif'
   g.textAlign = 'center'
-  g.fillText('Typ: Charmeur ⚡ · Größe: genau richtig · Fundort: Deutschland', W / 2, 917)
-  g.textAlign = 'left'
-  let y = 1000
-  for (const a of ATTACKS) {
-    g.fillStyle = '#2b1a04'
-    g.font = '900 44px Inter, sans-serif'
-    g.fillText(`${a.cost}  ${a.name}`, 74, y)
-    g.textAlign = 'right'
-    g.fillText(a.dmg, W - 74, y)
-    g.textAlign = 'left'
-    g.font = '600 28px Inter, sans-serif'
-    g.globalAlpha = 0.85
-    g.fillText(a.text, 74, y + 44)
-    g.globalAlpha = 1
-    y += 130
-  }
-  g.strokeStyle = 'rgba(90,55,5,.35)'
-  g.lineWidth = 4
-  g.beginPath()
-  g.moveTo(74, 1270)
-  g.lineTo(W - 74, 1270)
-  g.stroke()
-  STATS.forEach(([k, v], i) => {
-    const x = 74 + ((W - 148) / 4) * (i + 0.5)
-    g.textAlign = 'center'
-    g.fillStyle = '#3a2405'
-    g.font = '900 60px Inter, sans-serif'
-    g.fillText(String(v), x, 1345)
-    g.font = '800 24px Inter, sans-serif'
-    g.fillText(k, x, 1380)
-  })
-  g.textAlign = 'left'
-  g.font = '800 24px Inter, sans-serif'
-  g.fillStyle = '#5a3a0a'
-  g.fillText('★ 1/1 · ADVENT 2026', 74, 1445)
-  g.textAlign = 'right'
-  g.fillText('NUR FÜR ANGELINA', W - 74, 1445)
+  const tg = g.createLinearGradient(200, 0, 880, 0)
+  ;['#ffffff', '#ffd6f0', '#c9f3ff', '#fff7c2', '#e1c9ff', '#ffffff'].forEach((col, i) => tg.addColorStop(i / 5, col))
+  g.fillStyle = tg
+  g.font = '900 130px Inter, system-ui, sans-serif'
+  g.fillText('M A X I', W / 2, H - 210)
+  g.fillStyle = '#e9ecff'
+  g.font = '800 34px Inter, sans-serif'
+  g.fillText('L I M I T E D   E D I T I O N   ·   1 / 1', W / 2, H - 145)
+  g.fillStyle = '#ffe27a'
+  g.font = '44px sans-serif'
+  g.fillText('★ ★ ★ ★ ★', W / 2, H - 80)
   return new Promise((res) => c.toBlob(res, 'image/png'))
 }
 
-function CardFace() {
+function Card() {
   return (
-    <>
-      <div className="tc-face tc-front">
-        <div className="tc-inner">
-          <div className="tc-top">
-            <div>
-              <div className="tc-name">MAXI</div>
-              <div className="tc-sub">Limited Edition · Nr. 1/1</div>
-            </div>
-            <div className="tc-hp">
-              <small>KP</small>999
-            </div>
-          </div>
-          <div className="tc-art">
-            <img src={ART} alt="Maxi" draggable={false} />
-          </div>
-          <div className="tc-strip">Typ: Charmeur ⚡ · Größe: genau richtig · Fundort: Deutschland</div>
-          <div className="tc-atk">
-            {ATTACKS.map((a) => (
-              <div key={a.name} className="tc-atk-row">
-                <span className="tc-atk-cost">{a.cost}</span>
-                <span className="tc-atk-name">{a.name}</span>
-                <span className="tc-atk-dmg">{a.dmg}</span>
-                <span className="tc-atk-text">{a.text}</span>
-              </div>
-            ))}
-          </div>
-          <div className="tc-stats">
-            {STATS.map(([k, v]) => (
-              <div key={k} className="tc-stat">
-                <b>{v}</b>
-                <span>{k}</span>
-              </div>
-            ))}
-          </div>
-          <div className="tc-foot">
-            <span>★ 1/1 · ADVENT 2026</span>
-            <span>NUR FÜR ANGELINA</span>
+    <div className="hc-card">
+      <div className="hc-face hc-front">
+        <div className="hc-front-in">
+          <img src={ART} alt="Maxi" draggable={false} />
+          <div className="hc-rainbow" />
+          <div className="hc-glitter" />
+          <div className="hc-shine" />
+          <div className="hc-glare" />
+          <div className="hc-badge">1 / 1</div>
+          <div className="hc-title">
+            <div className="hc-name">MAXI</div>
+            <div className="hc-sub">LIMITED EDITION</div>
+            <div className="hc-stars">★★★★★</div>
           </div>
         </div>
-        <div className="tc-holo" />
-        <div className="tc-sparkle" />
-        <div className="tc-glare" />
-        <div className="tc-shine" />
       </div>
-      <div className="tc-face tc-back">
-        <div className="tc-back-logo">
+      <div className="hc-face hc-back">
+        <div className="hc-back-logo">
           <span>MAXI</span>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
 export default function CardDoor({ door }) {
   const music = useMusic()
-  const [phase, setPhase] = useState('activate') // activate → pack → opening → card
-  const [tear, setTear] = useState(0)
-  const [flip, setFlip] = useState(180)
+  const [phase, setPhase] = useState('activate') // activate → pack → opening → card → video
+  const [tear, setTear] = useState({ p: 0, y: 0.16, l: 0, r: 0 })
   const [banner, setBanner] = useState(false)
   const [saving, setSaving] = useState(false)
   const [hasVideo, setHasVideo] = useState(true)
+  const [spin, setSpin] = useState({ x: 0, y: 0 })
   const sceneRef = useRef(null)
-  const tilt = useRef({ rx: 0, ry: 0 })
-  const dragRef = useRef(null)
+  const drag = useRef(null)
+  const cardDrag = useRef(null)
+  const sensorTilt = useRef({ x: 0, y: 0 })
+  const userSpin = useRef({ x: 0, y: 0, vx: 0, vy: 0, active: false })
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
   const videoRef = useRef(null)
 
-  // Neigung → CSS-Variablen (Karte + Pack schimmern)
-  const applyTilt = useCallback((rx, ry) => {
-    tilt.current = { rx, ry }
+  const setVars = useCallback((rx, ry) => {
     const el = sceneRef.current
     if (!el) return
-    const mx = 50 + ry * 2.2
-    const my = 50 - rx * 2.2
-    el.style.setProperty('--rx', `${rx}deg`)
-    el.style.setProperty('--ry', `${ry}deg`)
-    el.style.setProperty('--mx', `${mx}%`)
-    el.style.setProperty('--my', `${my}%`)
-    el.style.setProperty('--gx', `${50 + ry * 3}%`)
-    el.style.setProperty('--gy', `${40 - rx * 3}%`)
+    const nx = (((ry % 360) + 540) % 360) - 180
+    el.style.setProperty('--mx', `${50 + nx * 1.6}%`)
+    el.style.setProperty('--my', `${50 - rx * 2.4}%`)
+    el.style.setProperty('--gx', `${50 + Math.max(-45, Math.min(45, nx)) * 1.3}%`)
+    el.style.setProperty('--gy', `${40 - rx * 2}%`)
+    el.style.setProperty('--ang', `${115 + nx * 0.6}deg`)
   }, [])
 
   useEffect(() => {
-    if (phase === 'activate') return undefined
+    if (phase === 'activate' || phase === 'video') return undefined
     let base = null
     const onOri = (e) => {
       if (e.beta == null) return
       if (!base) base = { b: e.beta, g: e.gamma }
-      const rx = Math.max(-22, Math.min(22, -(e.beta - base.b) * 0.8))
-      const ry = Math.max(-25, Math.min(25, (e.gamma - base.g) * 0.9))
-      applyTilt(rx, ry)
+      sensorTilt.current = { x: Math.max(-28, Math.min(28, -(e.beta - base.b))), y: Math.max(-35, Math.min(35, (e.gamma - base.g) * 1.2)) }
     }
     window.addEventListener('deviceorientation', onOri)
-    // ohne Sensor: sanftes Schweben
+    let raf
     let t = 0
-    const idle = setInterval(() => {
-      if (base) return
-      t += 0.05
-      applyTilt(Math.sin(t) * 6, Math.cos(t * 0.8) * 10)
-    }, 50)
-    return () => {
-      window.removeEventListener('deviceorientation', onOri)
-      clearInterval(idle)
+    const loop = () => {
+      t += 0.016
+      const u = userSpin.current
+      if (!u.active) {
+        u.y += u.vy
+        u.x += u.vx
+        u.vy *= 0.95
+        u.vx *= 0.95
+        const target = Math.round(u.y / 360) * 360
+        u.y += (target - u.y) * 0.035
+        u.x += (0 - u.x) * 0.06
+      }
+      const idle = base ? { x: 0, y: 0 } : { x: Math.sin(t * 0.9) * 7, y: Math.cos(t * 0.7) * 12 }
+      const rx = u.x + sensorTilt.current.x + idle.x
+      const ry = u.y + sensorTilt.current.y + idle.y
+      setSpin({ x: rx, y: ry })
+      setVars(rx, ry)
+      raf = requestAnimationFrame(loop)
     }
-  }, [phase, applyTilt])
+    loop()
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('deviceorientation', onOri)
+    }
+  }, [phase, setVars])
 
   const activate = async () => {
     unlockAudio()
@@ -304,63 +212,94 @@ export default function CardDoor({ door }) {
     } catch {
       /* ohne Sensor geht's auch */
     }
+    navigator.vibrate?.(30)
     setPhase('pack')
     sfx.rustle()
   }
 
   const open = useCallback(() => {
-    if (phase !== 'pack') return
+    if (phaseRef.current !== 'pack') return
     setPhase('opening')
-    setTear(1)
     playSound('boom')
-    navigator.vibrate?.([40, 50, 120])
+    navigator.vibrate?.([60, 40, 160])
     setTimeout(() => {
+      userSpin.current = { x: 0, y: -1080, vx: 0, vy: 0, active: false } // Karte wirbelt heraus
       setPhase('card')
       playSound('sparkle')
-      setTimeout(() => setFlip(0), 300) // Karte dreht sich um
       setTimeout(() => {
         setBanner(true)
-        setTimeout(() => setBanner(false), 6500)
         sfx.reveal()
-        const colors = ['#f7d774', '#fff1b8', '#ff7aa2', '#7ab8ff', '#8affc1']
-        confetti({ particleCount: 140, spread: 100, origin: { y: 0.4 }, colors, shapes: ['star', 'circle'] })
-        setTimeout(() => confetti({ particleCount: 80, spread: 140, startVelocity: 25, origin: { y: 0.35 }, colors, shapes: ['star'] }), 450)
-      }, 1300)
-    }, 1100)
-  }, [phase])
+        const colors = ['#ffffff', '#ff3d8b', '#ffcc3d', '#3dffb2', '#3db8ff', '#b33dff']
+        confetti({ particleCount: 150, spread: 110, origin: { y: 0.45 }, colors, shapes: ['star', 'circle'] })
+        setTimeout(() => confetti({ particleCount: 90, spread: 160, startVelocity: 28, origin: { y: 0.35 }, colors, shapes: ['star'] }), 450)
+      }, 1500)
+      setTimeout(() => setBanner(false), 7500)
+    }, 1300)
+  }, [])
 
-  // Aufreißen: Finger über die Kante ziehen
+  // Aufreißen: irgendwo aufs Pack, dann quer ziehen
   const onPackDown = (e) => {
-    if (phase !== 'pack') return
-    dragRef.current = { x: e.clientX, w: e.currentTarget.getBoundingClientRect().width }
-    playSound('rumble', 0.6)
+    if (phaseRef.current !== 'pack') return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    const rect = e.currentTarget.getBoundingClientRect()
+    const fx = (e.clientX - rect.left) / rect.width
+    drag.current = { minX: e.clientX, maxX: e.clientX, rect }
+    setTear({ p: 0, y: Math.max(0.1, Math.min(0.9, (e.clientY - rect.top) / rect.height)), l: fx, r: fx })
+    playSound('rumble', 0.7)
   }
   const onPackMove = (e) => {
-    if (!dragRef.current || phase !== 'pack') return
-    const p = Math.max(0, Math.min(1, Math.abs(e.clientX - dragRef.current.x) / (dragRef.current.w * 0.8)))
-    setTear(p)
-    if (p > 0.92) {
-      dragRef.current = null
+    const d = drag.current
+    if (!d || phaseRef.current !== 'pack') return
+    d.minX = Math.min(d.minX, e.clientX)
+    d.maxX = Math.max(d.maxX, e.clientX)
+    const p = Math.min(1, (d.maxX - d.minX) / (d.rect.width * 0.7))
+    setTear((tr) => ({ ...tr, p, l: (d.minX - d.rect.left) / d.rect.width, r: (d.maxX - d.rect.left) / d.rect.width }))
+    navigator.vibrate?.(5)
+    if (p >= 1) {
+      drag.current = null
       open()
     }
   }
   const onPackUp = () => {
-    dragRef.current = null
-    if (phase === 'pack' && tear < 0.92) setTear(0)
+    if (!drag.current) return
+    drag.current = null
+    setTear((tr) => (tr.p < 1 ? { ...tr, p: 0, l: 0, r: 0 } : tr))
+  }
+
+  const onCardDown = (e) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    cardDrag.current = { x: e.clientX, y: e.clientY, t: performance.now() }
+    userSpin.current.active = true
+  }
+  const onCardMove = (e) => {
+    const d = cardDrag.current
+    if (!d) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    const dt = Math.max(8, performance.now() - d.t)
+    const u = userSpin.current
+    u.y += dx * 0.7
+    u.x = Math.max(-40, Math.min(40, u.x - dy * 0.4))
+    u.vy = ((dx * 0.7) / dt) * 16
+    u.vx = 0
+    cardDrag.current = { x: e.clientX, y: e.clientY, t: performance.now() }
+  }
+  const onCardUp = () => {
+    cardDrag.current = null
+    userSpin.current.active = false
   }
 
   const save = async () => {
     setSaving(true)
     try {
       const blob = await renderCardPng()
-      const file = new File([blob], 'maxi-sammelkarte.png', { type: 'image/png' })
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Maxi – Limited Edition' })
-      } else {
+      const file = new File([blob], 'maxi-limited-edition.png', { type: 'image/png' })
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Maxi – Limited Edition' })
+      else {
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = 'maxi-sammelkarte.png'
+        a.download = 'maxi-limited-edition.png'
         a.click()
         setTimeout(() => URL.revokeObjectURL(url), 3000)
       }
@@ -387,120 +326,130 @@ export default function CardDoor({ door }) {
     v.requestFullscreen?.().catch?.(() => {})
   }
 
+  const packPart = (top) => (
+    <motion.div
+      className="bp-body"
+      style={top ? { clipPath: `inset(0 0 ${100 - tear.y * 100}% 0)`, transformOrigin: `${tear.l * 100}% ${tear.y * 100}%` } : { clipPath: `inset(${tear.y * 100}% 0 0 0)` }}
+      animate={phase === 'opening' ? (top ? { y: -340, x: 170, rotate: 60, opacity: 0 } : { y: 30 }) : top ? { rotate: -tear.p * 7, y: -tear.p * 4 } : { y: 0 }}
+      transition={phase === 'opening' ? { duration: 0.9, ease: 'easeOut' } : { duration: 0.05 }}
+    >
+      <div className="bp-foil" />
+      <div className="bp-wrinkle" />
+      <div className="bp-shine" />
+      <div className={`bp-crimp ${top ? 'top-0' : 'bottom-0'}`} />
+    </motion.div>
+  )
+
   return (
     <DoorLayout door={door}>
       <style>{CSS}</style>
       <div className="mx-auto w-full max-w-[420px]">
-        <h1 className="text-center font-hand text-[38px] font-bold leading-none text-ink">{phase === 'card' ? 'Deine Sammelkarte ✨' : 'Ein Booster-Pack für dich'}</h1>
+        <h1 className="text-center font-hand text-[38px] font-bold leading-none text-ink">{phase === 'video' ? 'Montagsmotivation 💪' : 'Limited Edition ✨'}</h1>
 
-        <div ref={sceneRef} className="tc-scene relative mt-4 flex min-h-[560px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_35%,#2c3458,#0f1222_75%)] px-3 py-6 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-          {/* Lichtstrahlen hinten */}
-          {phase !== 'activate' && (
-            <motion.div className="pointer-events-none absolute left-1/2 top-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'repeating-conic-gradient(rgba(255,215,120,.16) 0 7deg, transparent 7deg 20deg)', WebkitMaskImage: 'radial-gradient(circle, #000 15%, transparent 60%)', maskImage: 'radial-gradient(circle, #000 15%, transparent 60%)' }} animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} />
-          )}
+        {phase !== 'video' && (
+          <div ref={sceneRef} className="hc-scene relative mt-4 flex min-h-[580px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_35%,#2c3458,#0b0e1c_75%)] px-3 py-6 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
+            <motion.div className="pointer-events-none absolute left-1/2 top-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2" style={{ background: 'repeating-conic-gradient(rgba(170,200,255,.12) 0 6deg, transparent 6deg 18deg)', WebkitMaskImage: 'radial-gradient(circle, #000 12%, transparent 58%)', maskImage: 'radial-gradient(circle, #000 12%, transparent 58%)' }} animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} />
 
-          {phase === 'activate' && (
-            <div className="relative flex flex-col items-center gap-4 text-center text-white">
-              <motion.div className="text-[90px]" animate={{ rotate: [-8, 8, -8], y: [0, -10, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
-                🃏
-              </motion.div>
-              <p className="font-hand text-[32px] font-bold leading-tight">Heute gibt’s was zum Sammeln …</p>
-              <p className="max-w-[280px] text-[13px] font-semibold text-white/75">Ton an 🔊 und erlaub gleich die Bewegung – dann glänzt deine Karte, wenn du dein Handy neigst.</p>
-              <motion.button type="button" onClick={activate} whileTap={{ scale: 0.94 }} animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.3, repeat: Infinity }} className="btn-accent !text-[23px]">
-                📱 Aktivieren &amp; loslegen
-              </motion.button>
-            </div>
-          )}
-
-          {/* Booster-Pack */}
-          <AnimatePresence>
-            {(phase === 'pack' || phase === 'opening') && (
-              <motion.div key="pack" className="relative flex flex-col items-center" initial={{ y: -300, rotate: -20, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: 500, opacity: 0, rotate: 8, transition: { duration: 0.7, ease: 'easeIn' } }} transition={{ type: 'spring', stiffness: 120, damping: 12 }}>
-                <motion.div className="tp touch-none select-none" style={{ transform: 'rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))' }} animate={phase === 'opening' ? { scale: [1, 1.08, 1] } : { y: [0, -8, 0] }} transition={phase === 'opening' ? { duration: 0.4 } : { duration: 2.4, repeat: Infinity }} onPointerDown={onPackDown} onPointerMove={onPackMove} onPointerUp={onPackUp} onPointerCancel={onPackUp}>
-                  <div className="tp-body">
-                    <div className="tp-foil" />
-                    <div className="tp-crimp bottom-0" />
-                    <div className="absolute inset-x-0 top-[22%] flex flex-col items-center text-center text-white">
-                      <span className="rounded-full bg-[#f7d774] px-3 py-0.5 text-[10px] font-extrabold tracking-[.2em] text-[#4a2e06]">LIMITED EDITION</span>
-                      <span className="mt-3 text-[44px] font-black leading-none tracking-tight drop-shadow-[0_3px_0_#1c2a5e]">MAXI</span>
-                      <span className="mt-1 text-[11px] font-extrabold tracking-[.25em] text-white/80">SAMMELKARTEN</span>
-                      <motion.span className="mt-5 text-[54px]" animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }}>
-                        ⚡
-                      </motion.span>
-                      <span className="mt-4 text-[10px] font-bold text-white/70">1 Karte · Seltenheit: 1 von 1</span>
+            {phase === 'activate' && (
+              <div className="relative flex flex-col items-center gap-4 text-center text-white">
+                <motion.div animate={{ rotateY: [-30, 30, -30], rotateZ: [-6, 6, -6], y: [0, -10, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }} style={{ transformStyle: 'preserve-3d' }}>
+                  <div className="hc-card" style={{ width: 112 }}>
+                    <div className="hc-face hc-back" style={{ transform: 'none' }}>
+                      <div className="hc-back-logo">
+                        <span style={{ fontSize: 11 }}>MAXI</span>
+                      </div>
                     </div>
                   </div>
-                  {/* Abreißstreifen */}
-                  <motion.div className="tp-top" animate={phase === 'opening' ? { y: -260, x: 140, rotate: 55, opacity: 0 } : { rotate: -tear * 14 }} transition={phase === 'opening' ? { duration: 0.8, ease: 'easeOut' } : { duration: 0.05 }}>
-                    <div className="tp-foil" />
-                    <div className="tp-crimp top-0" />
-                  </motion.div>
-                  {/* Riss-Linie */}
-                  <div className="pointer-events-none absolute left-0 top-[16%] h-[3px] bg-[#ffe9a8] shadow-[0_0_12px_4px_rgba(255,220,140,.9)]" style={{ width: `${tear * 100}%` }} />
-                  {phase === 'opening' && <motion.div className="pointer-events-none absolute inset-x-0 top-[10%] h-24 rounded-full bg-[#fff6d0] blur-2xl" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 1, 0.6], scale: [0.4, 1.4, 1.2] }} transition={{ duration: 0.9 }} />}
                 </motion.div>
-                {phase === 'pack' && (
-                  <div className="mt-5 flex flex-col items-center gap-2 text-white">
-                    <div className="flex items-center gap-2">
-                      <motion.span className="text-[28px]" animate={{ x: [-40, 40, -40] }} transition={{ duration: 1.6, repeat: Infinity }}>
+                <p className="font-hand text-[32px] font-bold leading-tight">Heute gibt’s was zum Sammeln …</p>
+                <p className="max-w-[290px] text-[13px] font-semibold text-white/75">Ton an 🔊 und erlaub gleich die Bewegung – dann glänzt alles, wenn du dein Handy neigst.</p>
+                <motion.button type="button" onClick={activate} whileTap={{ scale: 0.94 }} animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.3, repeat: Infinity }} className="btn-accent !text-[23px]">
+                  Aktivieren &amp; loslegen
+                </motion.button>
+              </div>
+            )}
+
+            <AnimatePresence>
+              {(phase === 'pack' || phase === 'opening') && (
+                <motion.div key="pack" className="relative flex flex-col items-center" initial={{ y: -320, rotate: -25, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: 520, rotate: 10, opacity: 0, transition: { duration: 0.6, ease: 'easeIn' } }} transition={{ type: 'spring', stiffness: 120, damping: 12 }}>
+                  <div style={{ transform: `rotateX(${spin.x * 0.6}deg) rotateY(${spin.y * 0.6}deg)`, transformStyle: 'preserve-3d' }}>
+                    <motion.div className="bp" animate={phase === 'opening' ? { scale: [1, 1.1, 1.04] } : { y: [0, -8, 0] }} transition={phase === 'opening' ? { duration: 0.45 } : { duration: 2.4, repeat: Infinity }} onPointerDown={onPackDown} onPointerMove={onPackMove} onPointerUp={onPackUp} onPointerCancel={onPackUp}>
+                      {packPart(false)}
+                      {packPart(true)}
+                      <div className="pointer-events-none absolute inset-x-0 top-[24%] flex flex-col items-center text-center text-white" style={{ opacity: phase === 'opening' ? 0 : 1, transition: 'opacity .3s' }}>
+                        <span className="rounded-full bg-white/90 px-3 py-0.5 text-[10px] font-extrabold tracking-[.25em] text-[#1c1c2e]">LIMITED EDITION</span>
+                        <span className="mt-4 text-[48px] font-black leading-none tracking-[.08em] drop-shadow-[0_3px_0_rgba(0,0,0,.35)]">MAXI</span>
+                        <span className="mt-1.5 text-[11px] font-extrabold tracking-[.3em] text-white/85">SAMMELKARTE</span>
+                        <span className="mt-8 text-[22px] tracking-[6px] text-[#ffe27a] drop-shadow-[0_0_8px_rgba(255,220,120,.9)]">★★★★★</span>
+                        <span className="mt-6 text-[10px] font-bold tracking-wider text-white/75">1 KARTE · SELTENHEIT 1/1</span>
+                      </div>
+                      {tear.p > 0 && phase === 'pack' && <div className="pointer-events-none absolute h-[3px] rounded-full bg-[#fff6d0] shadow-[0_0_14px_5px_rgba(255,230,150,.95)]" style={{ top: `${tear.y * 100}%`, left: `${tear.l * 100}%`, width: `${Math.max(2, (tear.r - tear.l) * 100)}%` }} />}
+                      {phase === 'opening' && <motion.div className="pointer-events-none absolute inset-x-[-30%] h-40 rounded-full bg-white blur-2xl" style={{ top: `calc(${tear.y * 100}% - 80px)` }} initial={{ opacity: 0, scale: 0.3 }} animate={{ opacity: [0, 1, 0.8], scale: [0.3, 1.6, 1.4] }} transition={{ duration: 1 }} />}
+                    </motion.div>
+                  </div>
+                  {phase === 'pack' && (
+                    <div className="mt-5 flex flex-col items-center gap-1 text-white">
+                      <motion.span className="text-[26px]" animate={{ x: [-60, 60, -60] }} transition={{ duration: 1.6, repeat: Infinity }}>
                         👆
                       </motion.span>
+                      <p className="font-hand text-[27px] font-bold leading-none">Zieh einmal quer drüber!</p>
+                      <p className="text-[12px] font-semibold text-white/60">egal wo – mit dem Finger einfach durchschneiden</p>
                     </div>
-                    <p className="font-hand text-[26px] font-bold leading-none">Zieh oben einmal quer drüber!</p>
-                    <button type="button" onClick={open} className="text-[12px] font-bold text-white/60 underline underline-offset-2">
-                      oder hier tippen zum Aufreißen
-                    </button>
-                  </div>
-                )}
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {phase === 'opening' && <motion.div className="pointer-events-none absolute inset-0 z-20 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 1, 0] }} transition={{ duration: 1.3, times: [0, 0.6, 0.75, 1] }} />}
+
+            {phase === 'card' && (
+              <motion.div className="relative flex flex-col items-center" initial={{ y: 300, scale: 0.2, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 90, damping: 12 }}>
+                <div className="touch-none" onPointerDown={onCardDown} onPointerMove={onCardMove} onPointerUp={onCardUp} onPointerCancel={onCardUp} style={{ transform: `rotateX(${spin.x}deg) rotateY(${spin.y}deg)`, transformStyle: 'preserve-3d', willChange: 'transform' }}>
+                  <Card />
+                </div>
+                <p className="mt-4 text-center text-[12px] font-semibold text-white/70">Neig dein Handy oder dreh die Karte mit dem Finger ↻</p>
               </motion.div>
             )}
-          </AnimatePresence>
 
-          {/* Karte */}
-          {phase === 'card' && (
-            <motion.div className="relative flex flex-col items-center" initial={{ y: 260, scale: 0.4, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 110, damping: 13 }}>
-              <motion.div animate={{ rotateY: flip }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformStyle: 'preserve-3d' }}>
-                <div className="tc-card">
-                  <CardFace />
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-
-          <AnimatePresence>
-            {banner && (
-              <motion.div key="banner" initial={{ y: 40, opacity: 0, scale: 0.8 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 14 }} className="absolute inset-x-3 bottom-3 z-10 rounded-2xl border-2 border-[#f7d774] bg-[#141a33]/90 px-3 py-2 text-center text-white backdrop-blur">
-                <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold uppercase tracking-[.2em] text-[#f7d774]">
-                  <Sparkles className="h-3.5 w-3.5" /> Ultra selten <Sparkles className="h-3.5 w-3.5" />
-                </div>
-                <div className="font-hand text-[24px] font-bold leading-tight">Du hast die erste exklusive Limited-Edition-Sammelkarte von Maxi gezogen!</div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <AnimatePresence>
+              {banner && (
+                <motion.div key="banner" initial={{ y: -40, opacity: 0, scale: 0.85 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -40, opacity: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 14 }} className="pointer-events-none absolute inset-x-3 top-3 z-10 rounded-2xl border border-white/40 bg-[#0b0e1c]/80 px-3 py-2 text-center text-white backdrop-blur">
+                  <div className="text-[11px] font-extrabold uppercase tracking-[.25em] text-[#ffe27a]">★ Ultra selten ★</div>
+                  <div className="font-hand text-[22px] font-bold leading-tight">Du hast die erste exklusive Limited-Edition-Sammelkarte von Maxi gezogen!</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
 
         {phase === 'card' && (
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2 }} className="mt-3 space-y-3">
-            <p className="text-center text-[13px] font-semibold text-ink/75">Neig dein Handy – die Karte glänzt und spiegelt wie eine echte Holo-Karte ✨</p>
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2 }} className="mt-3 space-y-2">
             <button type="button" onClick={save} disabled={saving} className="btn-accent w-full gap-2 !text-[20px]">
               <Download className="h-5 w-5" /> {saving ? 'Wird erstellt …' : 'Karte als Bild speichern'}
             </button>
+            <button type="button" onClick={() => setPhase('video')} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-[var(--paper)] py-3 text-[17px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
+              Weiter <ArrowRight className="h-5 w-5" />
+            </button>
+          </motion.div>
+        )}
 
-            <div className="pt-4">
-              <h2 className="text-center font-hand text-[32px] font-bold leading-none text-ink">Und jetzt: Montagsmotivation 💪</h2>
-              <div className="relative mt-3 overflow-hidden rounded-[22px] border-2 border-ink bg-black shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-                {hasVideo ? (
-                  <video ref={videoRef} src={VIDEO} controls playsInline preload="metadata" className="block w-full" onPlay={() => music.pauseForMedia()} onPause={() => music.resumeFromMedia()} onEnded={() => music.resumeFromMedia()} onError={() => setHasVideo(false)} />
-                ) : (
-                  <div className="grid aspect-[9/12] place-items-center p-6 text-center font-hand text-[24px] text-white/80">Das Video kommt gleich … 🎬</div>
-                )}
-              </div>
-              {hasVideo && (
-                <button type="button" onClick={fullscreen} className="btn-accent mt-3 w-full gap-2 !text-[18px]">
-                  <Maximize className="h-5 w-5" /> Im Vollbild anschauen
-                </button>
+        {phase === 'video' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+            <div className="relative overflow-hidden rounded-[22px] border-2 border-ink bg-black shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
+              {hasVideo ? (
+                <video ref={videoRef} src={VIDEO} controls playsInline preload="metadata" className="block w-full" onPlay={() => music.pauseForMedia()} onPause={() => music.resumeFromMedia()} onEnded={() => music.resumeFromMedia()} onError={() => setHasVideo(false)} />
+              ) : (
+                <div className="grid aspect-[9/12] place-items-center p-6 text-center font-hand text-[24px] text-white/80">Das Video kommt gleich … 🎬</div>
               )}
             </div>
+            {hasVideo && (
+              <button type="button" onClick={fullscreen} className="btn-accent mt-3 w-full gap-2 !text-[18px]">
+                <Maximize className="h-5 w-5" /> Im Vollbild anschauen
+              </button>
+            )}
+            <button type="button" onClick={() => setPhase('card')} className="mt-3 w-full text-center text-[13px] font-bold text-ink/70 underline underline-offset-2">
+              ← nochmal zur Karte
+            </button>
           </motion.div>
         )}
       </div>
