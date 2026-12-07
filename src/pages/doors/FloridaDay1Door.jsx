@@ -1,34 +1,371 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Car, Check, Hotel, Plane, Sunset } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plane, X } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
+import { useMusic } from '../../context/MusicContext'
+import { playSound, unlockSounds } from './sounds'
 
-const PLAN = [
-  { time: '09:00 Uhr', Icon: Plane, title: 'Abflug Richtung Sonne ✈️', text: 'Koffer sind gepackt, Winterjacke aus, Urlaubsmodus an!' },
-  { time: '12:30 Uhr', Icon: Car, title: 'Landung in Florida & Mietwagen 🚗', text: 'Ankommen, warmes Wetter spüren und unseren Roadtrip-Wagen abholen.' },
-  { time: '15:00 Uhr', Icon: Hotel, title: 'Check-in in Naples 🏨', text: 'Ankunft im La Quinta Inn & Suites Naples Downtown, kurz frisch machen und ankommen.' },
-  { time: '17:30 Uhr', Icon: Sunset, title: 'Erster Abend in Florida 🌅', text: 'Erster Spaziergang, richtig gut essen gehen und auf unseren Trip anstoßen!' },
-]
+const LOOP = './media/music/florida-loop.mp3'
 const CHECKS = ['Sonnenbrille & Sommer-Outfits am Start', 'Kamera-Speicher für 1.000 Fotos frei', 'Maximale Vorfreude aktiviert']
 
-const WINTER = 'linear-gradient(160deg,#141a33 0%,#2c3458 55%,#4366c6 100%)'
-const FLORIDA = 'linear-gradient(160deg,#1fb5b0 0%,#ff8a6b 55%,#ffcc5c 100%)'
+/* ---------- kleine Comic-Bausteine ---------- */
+const CSS = `
+.fl-panel{position:relative;overflow:hidden;border:4px solid #14213d;border-radius:22px;box-shadow:6px 7px 0 #14213d}
+.fl-dots{position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(#14213d 1.2px,transparent 1.3px);background-size:9px 9px}
+.fl-bubble{position:absolute;background:#fff;border:3px solid #14213d;border-radius:18px;padding:4px 12px;font:900 18px/1.1 'Inter';color:#14213d;box-shadow:3px 3px 0 #14213d;white-space:nowrap}
+.fl-bubble:after{content:'';position:absolute;bottom:-12px;left:22px;border:8px solid transparent;border-top:10px solid #14213d}
+.fl-pow{position:absolute;font:900 30px/1 'Inter';color:#ffcc5c;-webkit-text-stroke:2px #14213d;text-shadow:3px 3px 0 #14213d;letter-spacing:.02em}
+.fl-e{position:absolute;line-height:1;filter:drop-shadow(2px 3px 0 rgba(20,33,61,.35))}
+`
+const E = ({ c, style, size = 40, ...m }) => (
+  <motion.span className="fl-e" style={{ fontSize: size, ...style }} {...m}>
+    {c}
+  </motion.span>
+)
+const Sun = ({ top = '10%', right = '12%', size = 64 }) => (
+  <motion.div className="absolute rounded-full bg-[#ffd95c] shadow-[0_0_40px_12px_rgba(255,217,92,.6)]" style={{ top, right, width: size, height: size }} animate={{ scale: [1, 1.07, 1] }} transition={{ duration: 2.5, repeat: Infinity }} />
+)
+const Waves = ({ bottom = 0, color = '#1fb5b0', h = 70 }) => (
+  <svg className="absolute inset-x-0" style={{ bottom, height: h }} viewBox="0 0 400 70" preserveAspectRatio="none">
+    <motion.path fill={color} animate={{ d: ['M0 30 Q50 15 100 30 T200 30 T300 30 T400 30 V70 H0Z', 'M0 30 Q50 45 100 30 T200 30 T300 30 T400 30 V70 H0Z', 'M0 30 Q50 15 100 30 T200 30 T300 30 T400 30 V70 H0Z'] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }} />
+    <motion.path fill="rgba(255,255,255,.35)" animate={{ d: ['M0 40 Q60 30 120 40 T240 40 T360 40 T480 40 V70 H0Z', 'M0 40 Q60 50 120 40 T240 40 T360 40 T480 40 V70 H0Z', 'M0 40 Q60 30 120 40 T240 40 T360 40 T480 40 V70 H0Z'] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} />
+  </svg>
+)
+const Palm = ({ left, bottom = 40, size = 64, delay = 0 }) => <E c="🌴" size={size} style={{ left, bottom, transformOrigin: '50% 100%' }} animate={{ rotate: [-4, 4, -4] }} transition={{ duration: 3, repeat: Infinity, delay }} />
+
+/* ---------- Szenen ---------- */
+const SCENES = {
+  landing: () => (
+    <>
+      <Sun />
+      <div className="absolute inset-x-0 bottom-0 h-[30%] bg-[#6b7280]" />
+      <div className="absolute inset-x-0 bottom-[13%] h-1.5 bg-[repeating-linear-gradient(90deg,#fff_0_22px,transparent_22px_44px)]" />
+      <Palm left="4%" bottom="28%" />
+      <Palm left="78%" bottom="28%" size={74} delay={0.6} />
+      <E c="✈️" size={64} style={{ left: 0, top: 0 }} initial={{ x: -80, y: 20, rotate: 20 }} animate={{ x: [-80, 120, 150], y: [20, 170, 175], rotate: [20, 5, 0] }} transition={{ duration: 2.6, ease: 'easeOut' }} />
+      <motion.div className="fl-pow" style={{ right: '8%', top: '40%' }} initial={{ scale: 0, rotate: -10 }} animate={{ scale: [0, 1.3, 1] }} transition={{ delay: 2.4 }}>
+        TOUCHDOWN!
+      </motion.div>
+    </>
+  ),
+  coast: () => (
+    <>
+      <Sun top="8%" right="70%" size={54} />
+      <Waves bottom="38%" h={60} />
+      <div className="absolute inset-x-0 bottom-0 h-[38%] bg-[#f3d9a4]" />
+      <div className="absolute inset-x-0 bottom-[12%] h-[14%] bg-[#3f4652]" />
+      <motion.div className="absolute bottom-[18%] h-1 w-[200%] bg-[repeating-linear-gradient(90deg,#ffd95c_0_26px,transparent_26px_52px)]" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }} />
+      <motion.div className="absolute bottom-[26%] flex w-[200%] justify-around" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}>
+        {[...Array(8)].map((_, i) => (
+          <span key={i} style={{ fontSize: 50 + (i % 3) * 10 }}>
+            🌴
+          </span>
+        ))}
+      </motion.div>
+      <E c="🚗" size={64} style={{ left: '38%', bottom: '12%', transform: 'scaleX(-1)' }} animate={{ y: [0, -4, 0] }} transition={{ duration: 0.35, repeat: Infinity }} />
+      <div className="fl-bubble" style={{ left: '8%', top: '30%' }}>
+        Roadtrip! 🎶
+      </div>
+    </>
+  ),
+  beach: () => (
+    <>
+      <Sun />
+      <Waves bottom="34%" h={80} />
+      <div className="absolute inset-x-0 bottom-0 h-[36%] bg-[#f3d9a4]" />
+      <E c="⛱️" size={84} style={{ left: '12%', bottom: '20%' }} animate={{ rotate: [-3, 3, -3] }} transition={{ duration: 3, repeat: Infinity }} />
+      <div className="absolute bottom-[12%] left-[44%] h-6 w-24 rounded-md bg-[repeating-linear-gradient(90deg,#ff8a6b_0_12px,#fff_12px_24px)]" />
+      <E c="😎" size={34} style={{ left: '48%', bottom: '15%' }} animate={{ rotate: [-10, 10, -10] }} transition={{ duration: 1.6, repeat: Infinity }} />
+      <E c="🦀" size={36} style={{ bottom: '6%', left: 0 }} animate={{ x: [20, 260, 20] }} transition={{ duration: 8, repeat: Infinity, ease: 'linear' }} />
+      <E c="🐚" size={26} style={{ right: '10%', bottom: '8%' }} />
+    </>
+  ),
+  hotel: () => (
+    <>
+      <Sun top="6%" right="8%" size={46} />
+      <div className="absolute inset-x-0 bottom-0 h-[22%] bg-[#9fd3a8]" />
+      <E c="🏨" size={130} style={{ left: '50%', bottom: '14%', marginLeft: -65 }} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 90 }} />
+      <Palm left="6%" bottom="16%" />
+      <Palm left="78%" bottom="16%" delay={0.5} />
+      <E c="🔑" size={42} style={{ right: '22%', top: '22%', transformOrigin: '50% 0%' }} animate={{ rotate: [-25, 25, -25] }} transition={{ duration: 1.4, repeat: Infinity }} />
+      <div className="fl-bubble" style={{ left: '10%', top: '16%' }}>
+        Check-in! ✨
+      </div>
+    </>
+  ),
+  sunset: () => (
+    <>
+      <motion.div className="absolute left-1/2 h-24 w-24 -translate-x-1/2 rounded-full bg-[#ffcc5c] shadow-[0_0_60px_20px_rgba(255,160,90,.7)]" initial={{ top: '12%' }} animate={{ top: '42%' }} transition={{ duration: 6, ease: 'easeInOut' }} />
+      <Waves bottom="0%" h={150} color="#2a4d8f" />
+      <div className="absolute bottom-[30%] left-[8%] right-[30%] h-2 bg-[#14213d]" />
+      {[10, 22, 34, 46, 58].map((l) => (
+        <div key={l} className="absolute bottom-[14%] h-[17%] w-1.5 bg-[#14213d]" style={{ left: `${l}%` }} />
+      ))}
+      <E c="🥂" size={52} style={{ right: '10%', bottom: '30%' }} animate={{ rotate: [0, -12, 12, 0], scale: [1, 1.15, 1] }} transition={{ duration: 1.8, repeat: Infinity }} />
+      <motion.div className="fl-pow" style={{ right: '6%', top: '14%', fontSize: 24 }} animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 1.8, repeat: Infinity }}>
+        KLING!
+      </motion.div>
+    </>
+  ),
+  breakfast: () => (
+    <>
+      <Sun top="10%" right="72%" size={50} />
+      <div className="absolute inset-x-0 bottom-0 h-[40%] bg-[#c98b5a]" />
+      <div className="absolute inset-x-[8%] bottom-[30%] h-3 rounded-full bg-[#8a5a34]" />
+      <E c="🥞" size={78} style={{ left: '14%', bottom: '32%' }} animate={{ y: [0, -10, 0] }} transition={{ duration: 1.2, repeat: Infinity }} />
+      <E c="🍳" size={54} style={{ left: '44%', bottom: '32%' }} animate={{ rotate: [-6, 6, -6] }} transition={{ duration: 1.5, repeat: Infinity }} />
+      <E c="☕" size={58} style={{ right: '10%', bottom: '32%' }} />
+      {[0, 1, 2].map((i) => (
+        <motion.span key={i} className="absolute h-8 w-1.5 rounded-full bg-white/80" style={{ right: `${16 + i * 4}%`, bottom: '48%' }} animate={{ y: [0, -40], opacity: [0, 1, 0] }} transition={{ duration: 1.8, repeat: Infinity, delay: i * 0.5 }} />
+      ))}
+      <div className="fl-bubble" style={{ left: '12%', top: '14%' }}>
+        Guten Morgen! 🥰
+      </div>
+    </>
+  ),
+  glades: () => (
+    <>
+      <Sun top="8%" right="10%" size={50} />
+      <div className="absolute inset-x-0 bottom-0 h-[45%] bg-[#b9c46a]" />
+      <div className="absolute inset-x-0 bottom-[12%] h-[14%] bg-[#3f4652]" />
+      <motion.div className="absolute bottom-[26%] flex w-[200%] justify-around" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' }}>
+        {[...Array(10)].map((_, i) => (
+          <span key={i} style={{ fontSize: 34 + (i % 3) * 8 }}>
+            {i % 3 ? '🌾' : '🌳'}
+          </span>
+        ))}
+      </motion.div>
+      <E c="🚙" size={62} style={{ left: '36%', bottom: '12%', transform: 'scaleX(-1)' }} animate={{ y: [0, -4, 0] }} transition={{ duration: 0.3, repeat: Infinity }} />
+      <div className="absolute right-[8%] top-[26%] rotate-3 rounded-md border-[3px] border-[#14213d] bg-[#2f6e4a] px-2 py-1 text-[12px] font-black text-white shadow-[3px_3px_0_#14213d]">EVERGLADES CITY →</div>
+    </>
+  ),
+  airboat: () => (
+    <>
+      <Sun top="6%" right="70%" size={46} />
+      <div className="absolute inset-x-0 top-[34%] flex justify-around text-[44px]">
+        {['🌿', '🌳', '🌿', '🌳', '🌿'].map((c, i) => (
+          <span key={i}>{c}</span>
+        ))}
+      </div>
+      <Waves bottom="0%" h={190} color="#2f8f8a" />
+      <motion.div className="absolute bottom-[18%]" initial={{ x: -200 }} animate={{ x: [-200, 60, 40, 60] }} transition={{ duration: 3, times: [0, 0.6, 0.8, 1] }}>
+        <motion.div animate={{ y: [0, -5, 0], rotate: [-1, 1, -1] }} transition={{ duration: 0.6, repeat: Infinity }}>
+          <svg width="220" height="110" viewBox="0 0 220 110">
+            <path d="M10 70 L200 70 L180 95 L30 95 Z" fill="#e8e8f2" stroke="#14213d" strokeWidth="4" />
+            <rect x="70" y="45" width="40" height="25" fill="#ff8a6b" stroke="#14213d" strokeWidth="4" />
+            <rect x="150" y="14" width="8" height="58" fill="#14213d" />
+            <circle cx="154" cy="36" r="30" fill="none" stroke="#14213d" strokeWidth="4" />
+            <motion.g style={{ originX: '154px', originY: '36px' }} animate={{ rotate: 360 }} transition={{ duration: 0.25, repeat: Infinity, ease: 'linear' }}>
+              <rect x="151" y="8" width="6" height="56" rx="3" fill="#6b7280" />
+            </motion.g>
+            <text x="80" y="40" fontSize="26">🧑‍🤝‍🧑</text>
+          </svg>
+        </motion.div>
+      </motion.div>
+      <motion.div className="absolute bottom-[16%] left-0 h-2 w-40 rounded-full bg-white/70" animate={{ opacity: [0.2, 0.8, 0.2], x: [-40, 30] }} transition={{ duration: 0.8, repeat: Infinity }} />
+      <E c="🦩" size={36} style={{ top: '14%', left: 0 }} animate={{ x: [400, -60] }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
+      <motion.div className="fl-pow" style={{ right: '6%', top: '16%' }} animate={{ scale: [1, 1.15, 1], rotate: [-4, 4, -4] }} transition={{ duration: 0.5, repeat: Infinity }}>
+        BRRRMMM!
+      </motion.div>
+    </>
+  ),
+  lunch: () => (
+    <>
+      <div className="absolute inset-x-0 bottom-0 h-[40%] bg-[#e4c79a]" />
+      <div className="absolute bottom-[26%] left-1/2 h-20 w-56 -translate-x-1/2 rounded-[50%] border-4 border-[#14213d] bg-white" />
+      <E c="🦀" size={72} style={{ left: '50%', bottom: '32%', marginLeft: -36 }} animate={{ rotate: [-12, 12, -12], y: [0, -8, 0] }} transition={{ duration: 0.8, repeat: Infinity }} />
+      <E c="🍋" size={34} style={{ left: '26%', bottom: '30%' }} />
+      <E c="🍤" size={40} style={{ right: '24%', bottom: '30%' }} animate={{ rotate: [0, 15, 0] }} transition={{ duration: 1.2, repeat: Infinity }} />
+      <div className="fl-bubble" style={{ left: '14%', top: '14%' }}>
+        Stone Crab? Lecker! 😋
+      </div>
+    </>
+  ),
+  post: () => (
+    <>
+      <Sun top="8%" right="8%" size={46} />
+      <div className="absolute inset-x-0 bottom-0 h-[30%] bg-[#b9c46a]" />
+      <div className="absolute bottom-[26%] left-1/2 -translate-x-1/2">
+        <div className="mx-auto h-0 w-0 border-x-[46px] border-b-[30px] border-x-transparent border-b-[#c8263a]" />
+        <div className="h-16 w-[92px] border-4 border-[#14213d] bg-white">
+          <div className="mt-1 text-center text-[8px] font-black text-[#14213d]">U.S. POST OFFICE</div>
+          <div className="mx-auto mt-1 h-7 w-5 bg-[#4366c6]" />
+        </div>
+      </div>
+      {[0, 1, 2, 3].map((i) => (
+        <E key={i} c="✉️" size={26} style={{ left: '48%', bottom: '40%' }} animate={{ x: [0, (i - 1.5) * 70], y: [0, -120 - i * 10], opacity: [0, 1, 0], rotate: [0, 30 * (i - 1.5)] }} transition={{ duration: 2, repeat: Infinity, delay: i * 0.5 }} />
+      ))}
+      <div className="fl-bubble" style={{ left: '8%', top: '14%' }}>
+        So winzig! 📮
+      </div>
+    </>
+  ),
+  gators: () => (
+    <>
+      <Sun top="6%" right="10%" size={44} />
+      <Waves bottom="0%" h={150} color="#3e7d5a" />
+      <div className="absolute inset-x-0 bottom-[38%] h-4 border-y-4 border-[#14213d] bg-[repeating-linear-gradient(90deg,#a0703f_0_16px,#8a5a34_16px_18px)]" />
+      {[0, 1, 2].map((i) => (
+        <E key={i} c="🐊" size={54 + i * 6} style={{ bottom: `${8 + i * 10}%`, left: 0 }} animate={{ x: i % 2 ? [380, -90] : [-90, 380] }} transition={{ duration: 9 + i * 2, repeat: Infinity, ease: 'linear', delay: i * 1.2 }} />
+      ))}
+      <E c="🙈" size={40} style={{ left: '20%', bottom: '44%' }} animate={{ y: [0, -6, 0] }} transition={{ duration: 1, repeat: Infinity }} />
+      <E c="📸" size={40} style={{ left: '60%', bottom: '44%' }} animate={{ rotate: [-8, 8, -8] }} transition={{ duration: 1, repeat: Infinity }} />
+      <div className="fl-bubble" style={{ left: '8%', top: '12%' }}>
+        Bitte nicht füttern! 😅
+      </div>
+    </>
+  ),
+  dinner: () => (
+    <>
+      <motion.div className="absolute left-1/2 h-24 w-24 -translate-x-1/2 rounded-full bg-[#ff9a5c] shadow-[0_0_60px_20px_rgba(255,140,90,.7)]" initial={{ top: '14%' }} animate={{ top: '44%' }} transition={{ duration: 6, ease: 'easeInOut' }} />
+      <Waves bottom="0%" h={150} color="#3a3f8f" />
+      <E c="🍽️" size={56} style={{ left: '12%', bottom: '28%' }} />
+      <E c="🦐" size={44} style={{ left: '40%', bottom: '30%' }} animate={{ rotate: [-10, 10, -10] }} transition={{ duration: 1.4, repeat: Infinity }} />
+      <E c="❤️" size={40} style={{ right: '14%', bottom: '32%' }} animate={{ scale: [1, 1.25, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
+    </>
+  ),
+  fact: ({ icon }) => (
+    <>
+      <motion.div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2" style={{ background: 'repeating-conic-gradient(rgba(255,255,255,.22) 0 8deg, transparent 8deg 20deg)' }} animate={{ rotate: 360 }} transition={{ duration: 25, repeat: Infinity, ease: 'linear' }} />
+      <E c={icon} size={110} style={{ left: '50%', top: '34%', marginLeft: -55, marginTop: -55 }} animate={{ scale: [1, 1.12, 1], rotate: [-6, 6, -6] }} transition={{ duration: 2, repeat: Infinity }} />
+    </>
+  ),
+}
+
+const DAY1 = '#ff8a6b'
+const DAY2 = '#2f8f8a'
+const STEPS = [
+  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Mittags', title: 'Landung in Florida ✈️', text: 'Raus aus dem Flieger, rein in die Wärme – Fort Myers, wir sind da! Mietwagen holen und los.', scene: 'landing', bg: 'linear-gradient(180deg,#8fd3f4,#ffe7a8)', color: DAY1 },
+  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Nachmittags', title: 'Küstenstraße & Lovers Key 🚗', text: 'Der schöne Weg zum Hotel: Fenster runter, Musik an, erster Stopp am Lovers Key State Park.', scene: 'coast', bg: 'linear-gradient(180deg,#7fd1e8,#c6f1ff)', color: DAY1 },
+  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Danach', title: 'Barefoot Beach 🏖️', text: 'Schuhe aus, Füße in den Sand – unser erster Strand in Florida.', scene: 'beach', bg: 'linear-gradient(180deg,#9ee3f7,#e6fbff)', color: DAY1 },
+  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Späterer Nachmittag', title: 'Check-in in Naples 🏨', text: 'Ankunft im La Quinta Inn & Suites Naples Downtown – kurz frisch machen und ankommen.', scene: 'hotel', bg: 'linear-gradient(180deg,#a7d8ff,#e8f6ff)', color: DAY1 },
+  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Abends', title: 'Sonnenuntergang & Dinner 🌅', text: 'Sunset in Naples, richtig gut essen gehen, auf unseren Trip anstoßen – und danach noch durch die Stadt bummeln.', scene: 'sunset', bg: 'linear-gradient(180deg,#ff8a6b,#ffcc5c 60%,#ffe7a8)', color: DAY1 },
+  { day: 1, label: 'Fun Fact', time: '💡 Wusstest du?', title: 'Warum „Sunshine State“?', text: 'Florida hat so viele Sonnentage, dass es seit 1970 ganz offiziell „The Sunshine State“ heißt – das steht sogar auf den Nummernschildern. ☀️', scene: 'fact', icon: '☀️', bg: 'linear-gradient(160deg,#ffcc5c,#ff8a6b)', color: '#ff8a6b', fact: true },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '08:00 Uhr', title: 'Frühstück 🥞', text: 'Pancakes, Kaffee, Sonne – erst mal gemütlich in Naples frühstücken.', scene: 'breakfast', bg: 'linear-gradient(180deg,#ffe7a8,#fff6dc)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '08:45 Uhr', title: 'Ab in die Everglades 🚙', text: 'Knapp eine Stunde Fahrt nach Everglades City – vorbei an Sumpfgras und Zypressen.', scene: 'glades', bg: 'linear-gradient(180deg,#9fd8e8,#e6f6d8)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '10:00 Uhr', title: 'Airboat & Mangroventunnel 🌿', text: 'Mit dem Propellerboot übers Wasser fliegen und durch die Mangroven gleiten. Jacke mitnehmen – morgens ist es windig!', scene: 'airboat', bg: 'linear-gradient(180deg,#8fd3f4,#c9f1e4)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '12:15 Uhr', title: 'Mittagessen in Everglades City 🦀', text: 'Camellia Street Grill – im Januar ist Stone-Crab-Saison.', scene: 'lunch', bg: 'linear-gradient(180deg,#ffe2b8,#fff3de)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '13:50 Uhr', title: 'Ochopee Post Office 📮', text: 'Foto-Stopp am kleinsten Postamt der USA – kaum größer als ein Gartenhäuschen.', scene: 'post', bg: 'linear-gradient(180deg,#a7d8ff,#eaf7ff)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '14:50 Uhr', title: 'Alligatoren gucken 🐊', text: 'Big Cypress Oasis Visitor Center: vom Steg aus die Alligatoren direkt unter uns beobachten.', scene: 'gators', bg: 'linear-gradient(180deg,#9fd8c8,#e6f6d8)', color: DAY2 },
+  { day: 2, label: 'Fun Fact', time: '💡 Wusstest du?', title: 'Alligator UND Krokodil', text: 'Südflorida ist der einzige Ort der Welt, an dem Alligatoren und Krokodile wild nebeneinander leben. 🐊🐊', scene: 'fact', icon: '🐊', bg: 'linear-gradient(160deg,#2f8f8a,#9fd8c8)', color: DAY2, fact: true },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '18:15 Uhr', title: 'Sunset am Naples Pier 🌅', text: 'Sonnenuntergang am Pier – und danach Abendessen, z. B. in Tin City.', scene: 'dinner', bg: 'linear-gradient(180deg,#ff8a6b,#c8609a 60%,#4366c6)', color: DAY2 },
+]
+
+function Story({ onClose, onDone }) {
+  const [i, setI] = useState(0)
+  const [dir, setDir] = useState(1)
+  const step = STEPS[i]
+  const Scene = SCENES[step.scene]
+  const showDay2 = i > 0 && STEPS[i - 1].day === 1 && step.day === 2
+
+  const next = useCallback(() => {
+    playSound('clicks', 0.4)
+    if (i >= STEPS.length - 1) return onDone()
+    setDir(1)
+    setI((n) => n + 1)
+  }, [i, onDone])
+  const prev = () => {
+    if (i === 0) return
+    setDir(-1)
+    setI((n) => n - 1)
+  }
+
+  return (
+    <motion.div className="fixed inset-0 z-[90] flex flex-col bg-[#14213d] text-[#14213d]" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
+      <motion.div className="absolute inset-0" animate={{ background: step.bg }} transition={{ duration: 0.8 }} />
+      <div className="fl-dots" />
+      {/* Fortschritt */}
+      <div className="relative z-10 flex gap-1 px-3 pt-[max(12px,env(safe-area-inset-top))]">
+        {STEPS.map((s, k) => (
+          <div key={k} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#14213d]/20">
+            <motion.div className="h-full rounded-full" style={{ background: s.color }} animate={{ width: k <= i ? '100%' : '0%' }} transition={{ duration: 0.4 }} />
+          </div>
+        ))}
+      </div>
+      <div className="relative z-10 flex items-center justify-between px-3 pt-2">
+        <span className="rounded-full border-2 border-[#14213d] bg-white px-3 py-1 text-[12px] font-black shadow-[2px_2px_0_#14213d]">{step.label}</span>
+        <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#14213d] bg-white shadow-[2px_2px_0_#14213d]" aria-label="Schließen">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
+        <AnimatePresence mode="wait" custom={dir}>
+          <motion.div key={i} custom={dir} className="flex min-h-0 flex-1 flex-col" initial={{ opacity: 0, x: dir * 120, rotate: dir * 3 }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -dir * 120, rotate: -dir * 3 }} transition={{ type: 'spring', stiffness: 220, damping: 24 }}>
+            {/* Comic-Panel */}
+            <div className="fl-panel min-h-0 flex-1" style={{ background: step.bg }}>
+              <Scene icon={step.icon} />
+              <div className="fl-dots" />
+              {showDay2 && (
+                <motion.div className="absolute inset-0 z-10 grid place-items-center bg-[#14213d]" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ delay: 1.4, duration: 0.6 }} style={{ pointerEvents: 'none' }}>
+                  <motion.div className="text-center text-white" initial={{ scale: 0.6 }} animate={{ scale: 1 }}>
+                    <div className="text-[54px]">🌙 → ☀️</div>
+                    <div className="mt-2 font-hand text-[40px] font-bold">Tag 2: Everglades!</div>
+                  </motion.div>
+                </motion.div>
+              )}
+            </div>
+            {/* Text-Karte */}
+            <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: showDay2 ? 1.6 : 0.25 }} className={`mt-4 rounded-[20px] border-4 border-[#14213d] p-4 shadow-[5px_6px_0_#14213d] ${step.fact ? 'bg-[#fff6c9]' : 'bg-white'}`}>
+              <span className="inline-block rounded-full px-2.5 py-0.5 text-[12px] font-black text-white" style={{ background: step.color }}>
+                {step.time}
+              </span>
+              <div className="mt-1.5 text-[21px] font-black leading-tight">{step.title}</div>
+              <div className="mt-1 text-[14.5px] font-semibold leading-snug text-[#14213d]/85">{step.text}</div>
+            </motion.div>
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={prev} disabled={i === 0} className="grid h-14 w-14 place-items-center rounded-2xl border-4 border-[#14213d] bg-white shadow-[3px_3px_0_#14213d] disabled:opacity-40" aria-label="Zurück">
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <motion.button type="button" onClick={next} whileTap={{ scale: 0.96, y: 2 }} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl border-4 border-[#14213d] text-[18px] font-black text-white shadow-[3px_3px_0_#14213d]" style={{ background: step.color }}>
+            {i >= STEPS.length - 1 ? 'Zum Finale 🎉' : 'Weiter'} <ChevronRight className="h-6 w-6" />
+          </motion.button>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
 
 export default function FloridaDay1Door({ door }) {
-  const [phase, setPhase] = useState('pass') // pass → flying → plan
+  const music = useMusic()
+  const [phase, setPhase] = useState('pass') // pass → flying → story → final
   const [temp, setTemp] = useState(-4)
   const [checked, setChecked] = useState([false, false, false])
+  const loopRef = useRef(null)
   const done = checked.every(Boolean)
+
+  // Musik: eigener Florida-Loop, beim Verlassen zurück zur Weihnachtsmusik
+  useEffect(
+    () => () => {
+      loopRef.current?.pause()
+      music.resumeFromMedia()
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
 
   const board = () => {
     if (phase !== 'pass') return
-    setPhase('flying')
+    unlockSounds()
+    music.play()
+    music.pauseForMedia()
+    if (!loopRef.current) {
+      const a = new Audio(LOOP)
+      a.loop = true
+      a.volume = 0.8
+      loopRef.current = a
+    }
+    loopRef.current.play().catch(() => {})
+    playSound('whoosh')
     navigator.vibrate?.(40)
-    setTimeout(() => setPhase('plan'), 1600)
+    setPhase('flying')
+    setTimeout(() => setPhase('story'), 2200)
   }
 
-  // Temperatur-Zähler: −4 °C → 26 °C
   useEffect(() => {
     if (phase !== 'flying') return undefined
     let t = -4
@@ -36,12 +373,13 @@ export default function FloridaDay1Door({ door }) {
       t += 1
       setTemp(t)
       if (t >= 26) clearInterval(id)
-    }, 1400 / 30)
+    }, 1500 / 30)
     return () => clearInterval(id)
   }, [phase])
 
   useEffect(() => {
     if (!done) return
+    playSound('sparkle')
     const colors = ['#1fb5b0', '#ff8a6b', '#ffcc5c', '#ffffff']
     confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 }, colors })
     setTimeout(() => confetti({ particleCount: 80, spread: 140, startVelocity: 25, origin: { y: 0.4 }, colors }), 400)
@@ -51,123 +389,111 @@ export default function FloridaDay1Door({ door }) {
 
   return (
     <DoorLayout door={door}>
+      <style>{CSS}</style>
       <div className="mx-auto w-full max-w-[420px]">
         <div className="relative overflow-hidden rounded-[26px] shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-          {/* Hintergrund: Winter → Florida */}
-          <div className="absolute inset-0" style={{ background: WINTER }} />
-          <motion.div className="absolute inset-0" style={{ background: FLORIDA }} initial={{ opacity: 0 }} animate={{ opacity: sunny ? 1 : 0 }} transition={{ duration: 1.6 }} />
-          {!sunny && [...Array(18)].map((_, i) => (
-            <motion.span key={i} className="absolute h-1.5 w-1.5 rounded-full bg-white/80" style={{ left: `${(i * 37) % 100}%` }} initial={{ y: -10 }} animate={{ y: 700 }} transition={{ duration: 5 + (i % 4), repeat: Infinity, delay: i * 0.3, ease: 'linear' }} />
-          ))}
-          {sunny && <motion.div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#fff3b0] blur-xl" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 0.8, scale: 1 }} transition={{ duration: 1.6 }} />}
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg,#141a33 0%,#2c3458 55%,#4366c6 100%)' }} />
+          <motion.div className="absolute inset-0" style={{ background: 'linear-gradient(160deg,#1fb5b0 0%,#ff8a6b 55%,#ffcc5c 100%)' }} initial={{ opacity: 0 }} animate={{ opacity: sunny ? 1 : 0 }} transition={{ duration: 1.6 }} />
+          {!sunny &&
+            [...Array(18)].map((_, i) => (
+              <motion.span key={i} className="absolute h-1.5 w-1.5 rounded-full bg-white/80" style={{ left: `${(i * 37) % 100}%` }} initial={{ y: -10 }} animate={{ y: 700 }} transition={{ duration: 5 + (i % 4), repeat: Infinity, delay: i * 0.3, ease: 'linear' }} />
+            ))}
 
           <div className="relative px-4 py-6">
-            {/* Temperatur */}
             <div className="mb-4 flex justify-center">
-              <motion.div key={sunny ? 's' : 'w'} className="rounded-full bg-white/20 px-4 py-1.5 text-[15px] font-extrabold text-white backdrop-blur" animate={{ scale: phase === 'flying' ? [1, 1.08, 1] : 1 }} transition={{ duration: 0.4, repeat: phase === 'flying' ? Infinity : 0 }}>
-                {temp >= 26 ? '26°C ☀️' : `${temp}°C ${temp < 5 ? '❄️' : '🌤️'}`}
-              </motion.div>
+              <div className="rounded-full bg-white/20 px-4 py-1.5 text-[15px] font-extrabold text-white backdrop-blur">{temp >= 26 ? '26°C ☀️' : `${temp}°C ${temp < 5 ? '❄️' : '🌤️'}`}</div>
             </div>
 
-            <AnimatePresence mode="wait">
-              {phase !== 'plan' ? (
-                <motion.div key="pass" exit={{ opacity: 0, y: -30, scale: 0.95 }} transition={{ duration: 0.4 }} className="relative">
-                  {/* Boarding-Pass */}
-                  <motion.div initial={{ y: 30, opacity: 0, rotate: -2 }} animate={{ y: 0, opacity: 1, rotate: 0 }} className="relative overflow-hidden rounded-[22px] bg-white/95 text-[#14213d] shadow-2xl">
-                    <div className="flex items-center justify-between bg-[#14213d] px-4 py-3 text-white">
-                      <span className="text-[12px] font-extrabold tracking-[.18em]">BOARDING PASS • FLORIDA TRIP</span>
-                      <Plane className="h-5 w-5" />
+            {phase !== 'final' ? (
+              <div className="relative">
+                <motion.div initial={{ y: 30, opacity: 0, rotate: -2 }} animate={{ y: 0, opacity: 1, rotate: 0 }} className="relative overflow-hidden rounded-[22px] bg-white/95 text-[#14213d] shadow-2xl">
+                  <div className="flex items-center justify-between bg-[#14213d] px-4 py-3 text-white">
+                    <span className="text-[12px] font-extrabold tracking-[.18em]">BOARDING PASS • FLORIDA TRIP</span>
+                    <Plane className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-3 px-4 py-4">
+                    <div>
+                      <div className="text-[10px] font-extrabold tracking-[.2em] text-[#14213d]/50">DATUM</div>
+                      <div className="text-[17px] font-black">SAMSTAG, 02. JANUAR</div>
                     </div>
-                    <div className="space-y-3 px-4 py-4">
-                      <div>
-                        <div className="text-[10px] font-extrabold tracking-[.2em] text-[#14213d]/50">DATUM</div>
-                        <div className="text-[17px] font-black">SAMSTAG, 02. JANUAR</div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] font-extrabold tracking-[.2em] text-[#14213d]/50">ROUTE</div>
-                        <div className="text-[19px] font-black">WINTER ❄ ✈ FLORIDA 🌴</div>
-                      </div>
+                    <div>
+                      <div className="text-[10px] font-extrabold tracking-[.2em] text-[#14213d]/50">ROUTE</div>
+                      <div className="text-[19px] font-black">WINTER ❄ ✈ FLORIDA 🌴</div>
+                    </div>
+                    <div className="flex justify-between">
                       <div>
                         <div className="text-[10px] font-extrabold tracking-[.2em] text-[#14213d]/50">PASSAGIERE</div>
                         <div className="text-[17px] font-black">Angelina &amp; Maxi</div>
                       </div>
+                      <div className="text-right">
+                        <div className="text-[10px] font-extrabold tracking-[.2em] text-[#14213d]/50">PROGRAMM</div>
+                        <div className="text-[17px] font-black">Tag 1 + 2</div>
+                      </div>
                     </div>
-                    {/* Abriss-Linie */}
-                    <div className="relative border-t-2 border-dashed border-[#14213d]/25">
-                      <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-[#2c3458]" />
-                      <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-[#2c3458]" />
-                    </div>
-                    <div className="flex items-center gap-3 px-4 py-4">
-                      <div className="h-10 flex-1 rounded bg-[repeating-linear-gradient(90deg,#14213d_0_2px,transparent_2px_4px,#14213d_4px_7px,transparent_7px_9px)] opacity-80" />
-                      <motion.button type="button" onClick={board} disabled={phase !== 'pass'} whileTap={{ scale: 0.95 }} animate={phase === 'pass' ? { scale: [1, 1.05, 1] } : {}} transition={{ duration: 1.3, repeat: Infinity }} className="rounded-2xl bg-[#ff8a6b] px-4 py-3 text-[16px] font-extrabold text-white shadow-lg disabled:opacity-60">
-                        ✈ Boarding starten
+                  </div>
+                  <div className="relative border-t-2 border-dashed border-[#14213d]/25">
+                    <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-[#2c3458]" />
+                    <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-[#2c3458]" />
+                  </div>
+                  <div className="flex items-center gap-3 px-4 py-4">
+                    <div className="h-10 flex-1 rounded bg-[repeating-linear-gradient(90deg,#14213d_0_2px,transparent_2px_4px,#14213d_4px_7px,transparent_7px_9px)] opacity-80" />
+                    <motion.button type="button" onClick={board} disabled={phase !== 'pass'} whileTap={{ scale: 0.95 }} animate={phase === 'pass' ? { scale: [1, 1.05, 1] } : {}} transition={{ duration: 1.3, repeat: Infinity }} className="rounded-2xl bg-[#ff8a6b] px-4 py-3 text-[16px] font-extrabold text-white shadow-lg disabled:opacity-60">
+                      ✈ Boarding starten
+                    </motion.button>
+                  </div>
+                </motion.div>
+                {phase === 'flying' && (
+                  <div className="pointer-events-none absolute inset-0">
+                    <svg viewBox="0 0 300 200" className="absolute inset-0 h-full w-full">
+                      <motion.path d="M 10 180 Q 150 -20 290 60" fill="none" stroke="white" strokeWidth="3" strokeDasharray="6 8" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5, ease: 'easeInOut' }} />
+                    </svg>
+                    <motion.div className="absolute text-[36px]" style={{ offsetPath: 'path("M 10 180 Q 150 -20 290 60")', offsetRotate: 'auto' }} initial={{ offsetDistance: '0%' }} animate={{ offsetDistance: '100%' }} transition={{ duration: 1.5, ease: 'easeInOut' }}>
+                      ✈️
+                    </motion.div>
+                    <motion.div className="absolute right-0 top-4 text-[40px]" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.8 }}>
+                      🌴
+                    </motion.div>
+                  </div>
+                )}
+                {phase === 'story' && (
+                  <button type="button" onClick={() => setPhase('story')} className="mt-4 w-full rounded-2xl bg-white/90 py-3 text-[16px] font-black text-[#14213d]">
+                    ▶ Programm nochmal öffnen
+                  </button>
+                )}
+              </div>
+            ) : (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <h2 className="text-center font-hand text-[34px] font-bold leading-none text-white drop-shadow">Ready for Takeoff? 🛫</h2>
+                <div className="mt-4 rounded-2xl bg-white/90 p-4 text-[#14213d] shadow-xl">
+                  <div className="space-y-2">
+                    {CHECKS.map((c, k) => (
+                      <motion.button key={c} type="button" whileTap={{ scale: 0.97 }} onClick={() => {
+                        playSound('clicks', 0.5)
+                        setChecked((arr) => arr.map((v, j) => (j === k ? !v : v)))
+                      }} className={`flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left text-[14px] font-bold transition-colors ${checked[k] ? 'border-[#1fb5b0] bg-[#1fb5b0]/15' : 'border-[#14213d]/15'}`}>
+                        <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 ${checked[k] ? 'border-[#1fb5b0] bg-[#1fb5b0] text-white' : 'border-[#14213d]/30'}`}>{checked[k] && <Check className="h-4 w-4" strokeWidth={3} />}</span>
+                        {c}
                       </motion.button>
-                    </div>
-                  </motion.div>
-
-                  {/* Flug-Animation */}
-                  {phase === 'flying' && (
-                    <div className="pointer-events-none absolute inset-0">
-                      <svg viewBox="0 0 300 200" className="absolute inset-0 h-full w-full">
-                        <motion.path d="M 10 180 Q 150 -20 290 60" fill="none" stroke="white" strokeWidth="3" strokeDasharray="6 8" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: 'easeInOut' }} />
-                      </svg>
-                      <motion.div className="absolute text-[36px]" style={{ offsetPath: 'path("M 10 180 Q 150 -20 290 60")', offsetRotate: 'auto' }} initial={{ offsetDistance: '0%' }} animate={{ offsetDistance: '100%' }} transition={{ duration: 1.4, ease: 'easeInOut' }}>
-                        ✈️
-                      </motion.div>
-                      <motion.div className="absolute right-0 top-4 text-[40px]" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.8 }}>
-                        🌴
-                      </motion.div>
-                    </div>
-                  )}
-                </motion.div>
-              ) : (
-                <motion.div key="plan" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <h2 className="text-center font-hand text-[36px] font-bold leading-none text-white drop-shadow">Tag 1: Ab nach Florida! 🌴</h2>
-                  <p className="mt-1 text-center text-[13px] font-bold text-white/90">Samstag, 02. Januar</p>
-
-                  {/* Timeline */}
-                  <motion.div className="mt-4 space-y-3" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.22, delayChildren: 0.2 } } }}>
-                    {PLAN.map(({ time, Icon, title, text }) => (
-                      <motion.div key={title} variants={{ hidden: { opacity: 0, x: 60 }, show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 160, damping: 18 } } }} className="flex gap-3 rounded-2xl border border-white/40 bg-white/25 p-3 text-white shadow-lg backdrop-blur-md">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/90 text-[#ff8a6b]">
-                          <Icon className="h-6 w-6" />
-                        </span>
-                        <div className="min-w-0">
-                          <span className="inline-block rounded-full bg-[#14213d]/70 px-2 py-0.5 text-[11px] font-extrabold">{time}</span>
-                          <div className="mt-1 text-[15px] font-extrabold leading-tight">{title}</div>
-                          <div className="text-[12.5px] font-semibold leading-snug text-white/90">{text}</div>
-                        </div>
-                      </motion.div>
                     ))}
-                  </motion.div>
-
-                  {/* Checkliste */}
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 }} className="mt-5 rounded-2xl bg-white/90 p-4 text-[#14213d] shadow-xl">
-                    <div className="text-[16px] font-black">Ready for Takeoff? 🛫</div>
-                    <div className="mt-2 space-y-2">
-                      {CHECKS.map((c, i) => (
-                        <motion.button key={c} type="button" whileTap={{ scale: 0.97 }} onClick={() => setChecked((arr) => arr.map((v, j) => (j === i ? !v : v)))} className={`flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left text-[14px] font-bold transition-colors ${checked[i] ? 'border-[#1fb5b0] bg-[#1fb5b0]/15' : 'border-[#14213d]/15'}`}>
-                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 ${checked[i] ? 'border-[#1fb5b0] bg-[#1fb5b0] text-white' : 'border-[#14213d]/30'}`}>{checked[i] && <Check className="h-4 w-4" strokeWidth={3} />}</span>
-                          {c}
-                        </motion.button>
-                      ))}
-                    </div>
-                  </motion.div>
-
-                  <AnimatePresence>
-                    {done && (
-                      <motion.div key="go" initial={{ opacity: 0, scale: 0.85, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 14 }} className="mt-4 rounded-2xl bg-gradient-to-br from-[#ffcc5c] to-[#ff8a6b] p-4 text-center text-white shadow-[0_0_35px_rgba(255,204,92,.8)]">
-                        <div className="font-hand text-[30px] font-bold leading-tight">Let’s go! Am 2. Januar geht’s richtig rund 🌴✨</div>
-                        <div className="mt-1 text-[13px] font-semibold text-white/95">(Und mach dich schon mal bereit für Tag 2 in den Everglades!)</div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  </div>
+                </div>
+                <AnimatePresence>
+                  {done && (
+                    <motion.div key="go" initial={{ opacity: 0, scale: 0.85, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 14 }} className="mt-4 rounded-2xl bg-gradient-to-br from-[#ffcc5c] to-[#ff8a6b] p-4 text-center text-white shadow-[0_0_35px_rgba(255,204,92,.8)]">
+                      <div className="font-hand text-[30px] font-bold leading-tight">Let’s go! Am 2. Januar geht’s richtig rund 🌴✨</div>
+                      <div className="mt-1 text-[13px] font-semibold text-white/95">(Und die Everglades warten schon auf uns!)</div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <button type="button" onClick={() => setPhase('story')} className="mt-4 w-full text-center text-[13px] font-bold text-white underline underline-offset-2">
+                  Programm nochmal ansehen
+                </button>
+              </motion.div>
+            )}
           </div>
         </div>
       </div>
+      <AnimatePresence>{phase === 'story' && <Story key="story" onClose={() => setPhase('final')} onDone={() => setPhase('final')} />}</AnimatePresence>
     </DoorLayout>
   )
 }
