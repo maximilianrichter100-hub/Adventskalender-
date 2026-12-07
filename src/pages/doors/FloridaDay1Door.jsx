@@ -34,6 +34,78 @@ const Waves = ({ bottom = 0, color = '#1fb5b0', h = 70 }) => (
 )
 const Palm = ({ left, bottom = 40, size = 64, delay = 0 }) => <E c="🌴" size={size} style={{ left, bottom, transformOrigin: '50% 100%' }} animate={{ rotate: [-4, 4, -4] }} transition={{ duration: 3, repeat: Infinity, delay }} />
 
+function Gator({ w = 150, flip = false, delay = 0 }) {
+  return (
+    <svg width={w} height={w * 0.42} viewBox="0 0 150 63" style={{ transform: flip ? 'scaleX(-1)' : undefined, overflow: 'visible' }}>
+      <path d="M0 40 Q30 28 70 30 L120 30 Q140 31 148 38 L120 44 L70 46 Q30 50 0 40Z" fill="#3e6b3a" stroke="#14213d" strokeWidth="3" />
+      {[20, 34, 48, 62].map((x) => (
+        <path key={x} d={`M${x} 32 l5 -7 l5 7`} fill="#2f5530" stroke="#14213d" strokeWidth="2" />
+      ))}
+      <motion.g style={{ originX: '78px', originY: '42px' }} animate={{ rotate: [0, 16, 0, 0] }} transition={{ duration: 1.6, repeat: Infinity, delay, times: [0, 0.15, 0.3, 1] }}>
+        <path d="M76 42 L146 40 Q140 50 120 50 L76 48Z" fill="#4f8048" stroke="#14213d" strokeWidth="3" />
+        {[90, 102, 114, 126].map((x) => (
+          <path key={x} d={`M${x} 42 l3 -5 l3 5`} fill="#fff" />
+        ))}
+      </motion.g>
+      <circle cx="96" cy="28" r="7" fill="#ffd95c" stroke="#14213d" strokeWidth="3" />
+      <circle cx="98" cy="28" r="2.5" fill="#14213d" />
+    </svg>
+  )
+}
+
+const ANIMALS = [
+  { c: '🦩', n: 'Rosa Löffler' },
+  { c: '🐢', n: 'Schildkröte' },
+  { c: '🦅', n: 'Fischadler' },
+  { c: '🐬', n: 'Delfin' },
+  { c: '🦝', n: 'Waschbär' },
+  { c: '🐍', n: 'Schlange' },
+]
+function Discover() {
+  const [open, setOpen] = useState([])
+  return (
+    <>
+      <Sun top="5%" right="8%" size={40} />
+      <Waves bottom="0%" h={120} color="#2f8f8a" />
+      <div className="absolute left-3 top-3 rounded-full border-[3px] border-[#14213d] bg-white px-3 py-1 text-[13px] font-black shadow-[2px_2px_0_#14213d]">
+        {open.length}/6 entdeckt
+      </div>
+      <div className="absolute inset-x-3 bottom-4 top-14 grid grid-cols-3 gap-2">
+        {ANIMALS.map((a, k) => {
+          const shown = open.includes(k)
+          return (
+            <motion.button key={a.n} type="button" whileTap={{ scale: 0.9 }} onClick={() => {
+              if (shown) return
+              playSound('clicks', 0.6)
+              setOpen((o) => [...o, k])
+            }} className="relative grid place-items-center" aria-label="Busch antippen">
+              <AnimatePresence mode="wait">
+                {shown ? (
+                  <motion.div key="a" initial={{ scale: 0, y: 30, rotate: -30 }} animate={{ scale: 1, y: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }} className="flex flex-col items-center">
+                    <motion.span className="text-[48px]" animate={{ y: [0, -6, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>
+                      {a.c}
+                    </motion.span>
+                    <span className="mt-0.5 rounded-md border-2 border-[#14213d] bg-white px-1.5 text-[11px] font-black">{a.n}</span>
+                  </motion.div>
+                ) : (
+                  <motion.span key="b" className="text-[58px]" exit={{ scale: 1.6, opacity: 0, rotate: 30, transition: { duration: 0.2 } }} animate={{ rotate: [-4, 4, -4] }} transition={{ duration: 1.6 + k * 0.2, repeat: Infinity }}>
+                    🌿
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          )
+        })}
+      </div>
+      {open.length === 6 && (
+        <motion.div className="fl-pow" style={{ right: '6%', top: '3%', fontSize: 24 }} initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }}>
+          ALLE GEFUNDEN!
+        </motion.div>
+      )}
+    </>
+  )
+}
+
 /* ---------- Szenen ---------- */
 const SCENES = {
   landing: () => (
@@ -63,7 +135,9 @@ const SCENES = {
           </span>
         ))}
       </motion.div>
-      <E c="🚗" size={64} style={{ left: '38%', bottom: '12%', transform: 'scaleX(-1)' }} animate={{ y: [0, -4, 0] }} transition={{ duration: 0.35, repeat: Infinity }} />
+      <motion.div className="absolute" style={{ left: '38%', bottom: '12%' }} animate={{ y: [0, -4, 0] }} transition={{ duration: 0.35, repeat: Infinity }}>
+        <span className="fl-e" style={{ position: 'static', display: 'inline-block', fontSize: 64, transform: 'scaleX(-1)' }}>🚗</span>
+      </motion.div>
       <div className="fl-bubble" style={{ left: '8%', top: '30%' }}>
         Roadtrip! 🎶
       </div>
@@ -136,38 +210,69 @@ const SCENES = {
           </span>
         ))}
       </motion.div>
-      <E c="🚙" size={62} style={{ left: '36%', bottom: '12%', transform: 'scaleX(-1)' }} animate={{ y: [0, -4, 0] }} transition={{ duration: 0.3, repeat: Infinity }} />
+      <motion.div className="absolute" style={{ left: '36%', bottom: '12%' }} animate={{ y: [0, -4, 0] }} transition={{ duration: 0.3, repeat: Infinity }}>
+        <span className="fl-e" style={{ position: 'static', display: 'inline-block', fontSize: 62, transform: 'scaleX(-1)' }}>🚙</span>
+      </motion.div>
       <div className="absolute right-[8%] top-[26%] rotate-3 rounded-md border-[3px] border-[#14213d] bg-[#2f6e4a] px-2 py-1 text-[12px] font-black text-white shadow-[3px_3px_0_#14213d]">EVERGLADES CITY →</div>
     </>
   ),
   airboat: () => (
     <>
-      <Sun top="6%" right="70%" size={46} />
-      <div className="absolute inset-x-0 top-[34%] flex justify-around text-[44px]">
+      <Sun top="6%" right="72%" size={44} />
+      <div className="absolute inset-x-0 top-[30%] flex justify-around text-[42px]">
         {['🌿', '🌳', '🌿', '🌳', '🌿'].map((c, i) => (
-          <span key={i}>{c}</span>
+          <motion.span key={i} animate={{ rotate: [-3, 3, -3] }} transition={{ duration: 2 + i * 0.3, repeat: Infinity }}>
+            {c}
+          </motion.span>
         ))}
       </div>
-      <Waves bottom="0%" h={190} color="#2f8f8a" />
-      <motion.div className="absolute bottom-[18%]" initial={{ x: -200 }} animate={{ x: [-200, 60, 40, 60] }} transition={{ duration: 3, times: [0, 0.6, 0.8, 1] }}>
-        <motion.div animate={{ y: [0, -5, 0], rotate: [-1, 1, -1] }} transition={{ duration: 0.6, repeat: Infinity }}>
-          <svg width="220" height="110" viewBox="0 0 220 110">
-            <path d="M10 70 L200 70 L180 95 L30 95 Z" fill="#e8e8f2" stroke="#14213d" strokeWidth="4" />
-            <rect x="70" y="45" width="40" height="25" fill="#ff8a6b" stroke="#14213d" strokeWidth="4" />
-            <rect x="150" y="14" width="8" height="58" fill="#14213d" />
-            <circle cx="154" cy="36" r="30" fill="none" stroke="#14213d" strokeWidth="4" />
-            <motion.g style={{ originX: '154px', originY: '36px' }} animate={{ rotate: 360 }} transition={{ duration: 0.25, repeat: Infinity, ease: 'linear' }}>
-              <rect x="151" y="8" width="6" height="56" rx="3" fill="#6b7280" />
+      <Waves bottom="0%" h={200} color="#2f8f8a" />
+      {/* Alligator taucht auf */}
+      <motion.div className="absolute bottom-[8%]" style={{ right: '-10%' }} animate={{ x: [0, -120, -120, 0], y: [30, 0, 0, 30] }} transition={{ duration: 6, repeat: Infinity, times: [0, 0.3, 0.7, 1] }}>
+        <Gator w={130} />
+      </motion.div>
+      <motion.div className="absolute bottom-[22%]" initial={{ x: -260 }} animate={{ x: [-260, 40, 20, 40] }} transition={{ duration: 2.6, times: [0, 0.6, 0.8, 1] }}>
+        <motion.div animate={{ y: [0, -6, 0], rotate: [-2, 2, -2] }} transition={{ duration: 0.5, repeat: Infinity }}>
+          <svg width="230" height="115" viewBox="0 0 230 115" style={{ overflow: 'visible' }}>
+            <path d="M10 72 L210 72 L188 98 L32 98 Z" fill="#f4f4fb" stroke="#14213d" strokeWidth="4" />
+            <rect x="60" y="48" width="50" height="24" rx="4" fill="#ff8a6b" stroke="#14213d" strokeWidth="4" />
+            <text x="64" y="44" fontSize="28">🧑‍🤝‍🧑</text>
+            <rect x="158" y="14" width="8" height="60" fill="#14213d" />
+            <circle cx="162" cy="38" r="32" fill="rgba(255,255,255,.35)" stroke="#14213d" strokeWidth="4" />
+            <motion.g style={{ originX: '162px', originY: '38px' }} animate={{ rotate: 360 }} transition={{ duration: 0.18, repeat: Infinity, ease: 'linear' }}>
+              <rect x="159" y="8" width="6" height="60" rx="3" fill="#6b7280" />
             </motion.g>
-            <text x="80" y="40" fontSize="26">🧑‍🤝‍🧑</text>
           </svg>
+          {/* Gischt hinter dem Boot */}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <motion.span key={i} className="absolute h-3 w-3 rounded-full bg-white" style={{ left: 0, top: 80 }} animate={{ x: [0, -50 - i * 14], y: [0, -20 - i * 6, 10], opacity: [1, 0.8, 0], scale: [1, 1.6, 0.6] }} transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.12 }} />
+          ))}
         </motion.div>
       </motion.div>
-      <motion.div className="absolute bottom-[16%] left-0 h-2 w-40 rounded-full bg-white/70" animate={{ opacity: [0.2, 0.8, 0.2], x: [-40, 30] }} transition={{ duration: 0.8, repeat: Infinity }} />
-      <E c="🦩" size={36} style={{ top: '14%', left: 0 }} animate={{ x: [400, -60] }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
-      <motion.div className="fl-pow" style={{ right: '6%', top: '16%' }} animate={{ scale: [1, 1.15, 1], rotate: [-4, 4, -4] }} transition={{ duration: 0.5, repeat: Infinity }}>
+      <E c="🦩" size={34} style={{ top: '12%', left: 0 }} animate={{ x: [420, -60] }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
+      <motion.div className="fl-pow" style={{ right: '5%', top: '14%' }} animate={{ scale: [1, 1.15, 1], rotate: [-4, 4, -4] }} transition={{ duration: 0.5, repeat: Infinity }}>
         BRRRMMM!
       </motion.div>
+    </>
+  ),
+  discover: () => <Discover />,
+  hold: () => (
+    <>
+      <Sun top="6%" right="8%" size={44} />
+      <div className="absolute inset-x-0 bottom-0 h-[34%] bg-[#d9c48f]" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <motion.span key={i} className="absolute text-[24px]" style={{ left: `${20 + i * 14}%`, bottom: '62%' }} animate={{ y: [0, -40], opacity: [0, 1, 0], scale: [0.6, 1.2] }} transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}>
+          💚
+        </motion.span>
+      ))}
+      <motion.div className="absolute" style={{ left: '50%', top: '38%', marginLeft: -100 }} animate={{ rotate: [-3, 3, -3], y: [0, -4, 0] }} transition={{ duration: 2, repeat: Infinity }}>
+        <Gator w={200} />
+      </motion.div>
+      <E c="🫴" size={56} style={{ left: '22%', top: '47%' }} />
+      <E c="🫴" size={56} style={{ right: '22%', top: '47%' }} />
+      <div className="fl-bubble" style={{ left: '8%', top: '10%' }}>
+        Darf ich mal halten? 🥹
+      </div>
     </>
   ),
   lunch: () => (
@@ -204,16 +309,18 @@ const SCENES = {
   gators: () => (
     <>
       <Sun top="6%" right="10%" size={44} />
-      <Waves bottom="0%" h={150} color="#3e7d5a" />
-      <div className="absolute inset-x-0 bottom-[38%] h-4 border-y-4 border-[#14213d] bg-[repeating-linear-gradient(90deg,#a0703f_0_16px,#8a5a34_16px_18px)]" />
+      <Waves bottom="0%" h={170} color="#3e7d5a" />
+      <div className="absolute inset-x-0 bottom-[42%] h-4 border-y-4 border-[#14213d] bg-[repeating-linear-gradient(90deg,#a0703f_0_16px,#8a5a34_16px_18px)]" />
       {[0, 1, 2].map((i) => (
-        <E key={i} c="🐊" size={54 + i * 6} style={{ bottom: `${8 + i * 10}%`, left: 0 }} animate={{ x: i % 2 ? [380, -90] : [-90, 380] }} transition={{ duration: 9 + i * 2, repeat: Infinity, ease: 'linear', delay: i * 1.2 }} />
+        <motion.div key={i} className="absolute" style={{ bottom: `${6 + i * 11}%`, left: 0 }} animate={{ x: i % 2 ? [400, -170] : [-170, 400] }} transition={{ duration: 10 + i * 2, repeat: Infinity, ease: 'linear', delay: i * 1.5 }}>
+          <Gator w={110 + i * 20} flip={i % 2 === 1} delay={i * 0.5} />
+        </motion.div>
       ))}
-      <E c="🙈" size={40} style={{ left: '20%', bottom: '44%' }} animate={{ y: [0, -6, 0] }} transition={{ duration: 1, repeat: Infinity }} />
-      <E c="📸" size={40} style={{ left: '60%', bottom: '44%' }} animate={{ rotate: [-8, 8, -8] }} transition={{ duration: 1, repeat: Infinity }} />
-      <div className="fl-bubble" style={{ left: '8%', top: '12%' }}>
-        Bitte nicht füttern! 😅
-      </div>
+      <E c="🙈" size={38} style={{ left: '18%', bottom: '47%' }} animate={{ y: [0, -6, 0] }} transition={{ duration: 1, repeat: Infinity }} />
+      <E c="📸" size={38} style={{ left: '62%', bottom: '47%' }} animate={{ rotate: [-8, 8, -8] }} transition={{ duration: 1, repeat: Infinity }} />
+      <motion.div className="fl-pow" style={{ left: '8%', top: '10%', fontSize: 26 }} animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
+        SCHNAPP!
+      </motion.div>
     </>
   ),
   dinner: () => (
@@ -244,10 +351,11 @@ const STEPS = [
   { day: 1, label: 'Fun Fact', time: '💡 Wusstest du?', title: 'Warum „Sunshine State“?', text: 'Florida hat so viele Sonnentage, dass es seit 1970 ganz offiziell „The Sunshine State“ heißt – das steht sogar auf den Nummernschildern. ☀️', scene: 'fact', icon: '☀️', bg: 'linear-gradient(160deg,#ffcc5c,#ff8a6b)', color: '#ff8a6b', fact: true },
   { day: 2, label: 'Tag 2 · So, 3. Januar', time: '08:00 Uhr', title: 'Frühstück 🥞', text: 'Pancakes, Kaffee, Sonne – erst mal gemütlich in Naples frühstücken.', scene: 'breakfast', bg: 'linear-gradient(180deg,#ffe7a8,#fff6dc)', color: DAY2 },
   { day: 2, label: 'Tag 2 · So, 3. Januar', time: '08:45 Uhr', title: 'Ab in die Everglades 🚙', text: 'Knapp eine Stunde Fahrt nach Everglades City – vorbei an Sumpfgras und Zypressen.', scene: 'glades', bg: 'linear-gradient(180deg,#9fd8e8,#e6f6d8)', color: DAY2 },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '10:00 Uhr', title: 'Airboat & Mangroventunnel 🌿', text: 'Mit dem Propellerboot übers Wasser fliegen und durch die Mangroven gleiten. Jacke mitnehmen – morgens ist es windig!', scene: 'airboat', bg: 'linear-gradient(180deg,#8fd3f4,#c9f1e4)', color: DAY2 },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '12:15 Uhr', title: 'Mittagessen in Everglades City 🦀', text: 'Camellia Street Grill – im Januar ist Stone-Crab-Saison.', scene: 'lunch', bg: 'linear-gradient(180deg,#ffe2b8,#fff3de)', color: DAY2 },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '13:50 Uhr', title: 'Ochopee Post Office 📮', text: 'Foto-Stopp am kleinsten Postamt der USA – kaum größer als ein Gartenhäuschen.', scene: 'post', bg: 'linear-gradient(180deg,#a7d8ff,#eaf7ff)', color: DAY2 },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '14:50 Uhr', title: 'Alligatoren gucken 🐊', text: 'Big Cypress Oasis Visitor Center: vom Steg aus die Alligatoren direkt unter uns beobachten.', scene: 'gators', bg: 'linear-gradient(180deg,#9fd8c8,#e6f6d8)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '10:00 Uhr', title: 'Airboat-Tour! 🌿', text: 'Mit dem Propellerboot übers Wasser rasen und durch die Mangroven gleiten – und links und rechts tauchen die ersten Alligatoren auf. Jacke mitnehmen, morgens ist es windig!', scene: 'airboat', bg: 'linear-gradient(180deg,#8fd3f4,#c9f1e4)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Unterwegs', title: 'Wer begegnet uns? 👀', text: 'In den Everglades wohnen nicht nur Alligatoren. Tipp auf die Büsche und finde alle 6 wilden Tiere!', scene: 'discover', bg: 'linear-gradient(180deg,#a7e0d0,#e6f6d8)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '12:15 Uhr', title: 'Essen in den Everglades 🦀', text: 'Mittagessen direkt in Everglades City – im Januar ist Stone-Crab-Saison.', scene: 'lunch', bg: 'linear-gradient(180deg,#ffe2b8,#fff3de)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Nachmittags', title: 'Alligatoren gucken 🐊', text: 'Vom Steg aus schauen wir den Alligatoren beim Sonnen und Schwimmen zu – ganz nah, aber sicher.', scene: 'gators', bg: 'linear-gradient(180deg,#9fd8c8,#e6f6d8)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Highlight', title: 'Einen kleinen halten? 🥹', text: 'Bei vielen Airboat-Touren gibt es eine Alligator-Show – mit etwas Glück dürfen wir sogar einen Baby-Alligator auf den Arm nehmen!', scene: 'hold', bg: 'linear-gradient(180deg,#ffe7a8,#e6f6d8)', color: DAY2 },
   { day: 2, label: 'Fun Fact', time: '💡 Wusstest du?', title: 'Alligator UND Krokodil', text: 'Südflorida ist der einzige Ort der Welt, an dem Alligatoren und Krokodile wild nebeneinander leben. 🐊🐊', scene: 'fact', icon: '🐊', bg: 'linear-gradient(160deg,#2f8f8a,#9fd8c8)', color: DAY2, fact: true },
   { day: 2, label: 'Tag 2 · So, 3. Januar', time: '18:15 Uhr', title: 'Sunset am Naples Pier 🌅', text: 'Sonnenuntergang am Pier – und danach Abendessen, z. B. in Tin City.', scene: 'dinner', bg: 'linear-gradient(180deg,#ff8a6b,#c8609a 60%,#4366c6)', color: DAY2 },
 ]
