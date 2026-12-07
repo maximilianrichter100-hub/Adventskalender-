@@ -46,7 +46,7 @@
   {"day": 6, "locationId": "newyork", "slot": 2, "type": "nikolaus", "title": "Der Nikolaus war da!"},
   {"day": 7, "locationId": "newyork", "slot": 3, "type": "card", "title": "Limited Edition", "thumb": "./media/photos/card-maxi.jpg"},
   {"day": 8, "locationId": "home", "slot": 3, "type": "comingsoon", "title": "Türchen 8", "text": "Hier wartet bald etwas für dich."},
-  {"day": 9, "locationId": "home", "slot": 4, "type": "comingsoon", "title": "Filmabend", "text": "Hier wartet bald etwas für dich."},
+  {"day": 9, "locationId": "home", "slot": 4, "type": "florida1", "title": "Ab nach Florida!"},
   {"day": 10, "locationId": "newyork", "slot": 4, "type": "comingsoon", "title": "Türchen 10", "text": "Hier wartet bald etwas für dich."},
   {"day": 11, "locationId": "newyork", "slot": 5, "type": "comingsoon", "title": "Ein Brief für dich", "text": "Hier wartet bald etwas für dich."},
   {"day": 12, "locationId": "home", "slot": 5, "type": "comingsoon", "title": "Halbzeit!", "text": "Hier wartet bald etwas für dich."},
