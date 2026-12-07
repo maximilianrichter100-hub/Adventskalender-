@@ -106,8 +106,68 @@ function Discover() {
   )
 }
 
+/* ---------- Foto-Szenen (eure Bilder) ---------- */
+function PhotoScene({ img, video, pow, bubble, powPos = { right: '6%', top: '8%' }, spray }) {
+  return (
+    <>
+      {video ? (
+        <video src={video} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <motion.img src={img} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" initial={{ scale: 1.15, x: -8 }} animate={{ scale: 1.02, x: 8 }} transition={{ duration: 7, ease: 'easeOut' }} />
+      )}
+      <motion.div className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.8 }} animate={{ opacity: 0 }} transition={{ duration: 0.5 }} />
+      {spray &&
+        [...Array(8)].map((_, k) => (
+          <motion.span key={k} className="absolute h-2.5 w-2.5 rounded-full bg-white/90" style={{ left: `${10 + k * 4}%`, bottom: '30%' }} animate={{ x: [0, -30 - k * 6], y: [0, -30 - (k % 3) * 14, 10], opacity: [0, 1, 0] }} transition={{ duration: 0.9, repeat: Infinity, delay: k * 0.11 }} />
+        ))}
+      {pow && (
+        <motion.div className="fl-pow" style={powPos} initial={{ scale: 0, rotate: -15 }} animate={{ scale: [0, 1.3, 1], rotate: [-15, 5, -3] }} transition={{ delay: 0.6, duration: 0.5 }}>
+          {pow}
+        </motion.div>
+      )}
+      {bubble && (
+        <motion.div className="fl-bubble" style={{ left: '6%', top: '6%' }} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.9, type: 'spring', stiffness: 300, damping: 14 }}>
+          {bubble}
+        </motion.div>
+      )}
+    </>
+  )
+}
+
+function GatorPhoto() {
+  const [snap, setSnap] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSnap(true)
+      playSound('boom')
+      navigator.vibrate?.([80, 40, 120])
+    }, 2600)
+    return () => clearTimeout(t)
+  }, [])
+  return (
+    <motion.div className="absolute inset-0" animate={snap ? { x: [0, -12, 12, -8, 8, 0], y: [0, 6, -6, 4, 0] } : {}} transition={{ duration: 0.5 }}>
+      <motion.img src="./media/florida/gator-calm.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" initial={{ scale: 1.12 }} animate={{ scale: 1.02 }} transition={{ duration: 3 }} />
+      <AnimatePresence>
+        {snap && <motion.img key="snap" src="./media/florida/gator-snap.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" initial={{ opacity: 0, scale: 1.1 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.15 }} />}
+      </AnimatePresence>
+      {!snap && (
+        <motion.div className="fl-bubble" style={{ left: '6%', top: '6%' }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.6 }}>
+          Ohh, wie süß … 🥰
+        </motion.div>
+      )}
+      {snap && (
+        <motion.div className="fl-pow" style={{ left: '8%', top: '8%', fontSize: 40 }} initial={{ scale: 0, rotate: -20 }} animate={{ scale: [0, 1.5, 1.1], rotate: [-20, 8, -4] }} transition={{ duration: 0.4 }}>
+          SCHNAPP!!
+        </motion.div>
+      )}
+    </motion.div>
+  )
+}
+
 /* ---------- Szenen ---------- */
 const SCENES = {
+  photo: (p) => <PhotoScene {...p} />,
+  gatorPhoto: () => <GatorPhoto />,
   landing: () => (
     <>
       <Sun />
@@ -343,19 +403,20 @@ const SCENES = {
 const DAY1 = '#ff8a6b'
 const DAY2 = '#2f8f8a'
 const STEPS = [
-  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Mittags', title: 'Landung in Florida ✈️', text: 'Raus aus dem Flieger, rein in die Wärme – Fort Myers, wir sind da! Mietwagen holen und los.', scene: 'landing', bg: 'linear-gradient(180deg,#8fd3f4,#ffe7a8)', color: DAY1 },
+  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Morgens', title: 'Ab zum Flughafen ✈️', text: 'Koffer gepackt, Pässe in der Hand – und los Richtung Sonne! Mittags landen wir in Fort Myers und holen unseren Mietwagen.', scene: 'photo', img: './media/florida/airport.jpg', pow: 'LET’S GO!', powPos: { right: '6%', top: '8%' }, bg: 'linear-gradient(180deg,#8fd3f4,#ffe7a8)', color: DAY1 },
   { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Nachmittags', title: 'Küstenstraße & Lovers Key 🚗', text: 'Der schöne Weg zum Hotel: Fenster runter, Musik an, erster Stopp am Lovers Key State Park.', scene: 'coast', bg: 'linear-gradient(180deg,#7fd1e8,#c6f1ff)', color: DAY1 },
   { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Danach', title: 'Barefoot Beach 🏖️', text: 'Schuhe aus, Füße in den Sand – unser erster Strand in Florida.', scene: 'beach', bg: 'linear-gradient(180deg,#9ee3f7,#e6fbff)', color: DAY1 },
   { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Späterer Nachmittag', title: 'Check-in in Naples 🏨', text: 'Ankunft im La Quinta Inn & Suites Naples Downtown – kurz frisch machen und ankommen.', scene: 'hotel', bg: 'linear-gradient(180deg,#a7d8ff,#e8f6ff)', color: DAY1 },
-  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Abends', title: 'Sonnenuntergang & Dinner 🌅', text: 'Sunset in Naples, richtig gut essen gehen, auf unseren Trip anstoßen – und danach noch durch die Stadt bummeln.', scene: 'sunset', bg: 'linear-gradient(180deg,#ff8a6b,#ffcc5c 60%,#ffe7a8)', color: DAY1 },
+  { day: 1, label: 'Tag 1 · Sa, 2. Januar', time: 'Abends', title: 'Sonnenuntergang & Cocktails 🌅', text: 'Sunset in Naples, richtig gut essen gehen, auf unseren Trip anstoßen – und danach noch durch die Stadt bummeln.', scene: 'photo', img: './media/florida/sunset.jpg', pow: 'CHEERS!', powPos: { left: '8%', top: '8%' }, bg: 'linear-gradient(180deg,#ff8a6b,#ffcc5c 60%,#ffe7a8)', color: DAY1 },
   { day: 1, label: 'Fun Fact', time: '💡 Wusstest du?', title: 'Warum „Sunshine State“?', text: 'Florida hat so viele Sonnentage, dass es seit 1970 ganz offiziell „The Sunshine State“ heißt – das steht sogar auf den Nummernschildern. ☀️', scene: 'fact', icon: '☀️', bg: 'linear-gradient(160deg,#ffcc5c,#ff8a6b)', color: '#ff8a6b', fact: true },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '08:00 Uhr', title: 'Frühstück 🥞', text: 'Pancakes, Kaffee, Sonne – erst mal gemütlich in Naples frühstücken.', scene: 'breakfast', bg: 'linear-gradient(180deg,#ffe7a8,#fff6dc)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '08:00 Uhr', title: 'Frühstück 🥞', text: 'Pancakes, Eiskaffee, Sonne – erst mal gemütlich in Naples frühstücken.', scene: 'photo', img: './media/florida/breakfast.jpg', bubble: 'Guten Morgen! 🥰', bg: 'linear-gradient(180deg,#ffe7a8,#fff6dc)', color: DAY2 },
   { day: 2, label: 'Tag 2 · So, 3. Januar', time: '08:45 Uhr', title: 'Ab in die Everglades 🚙', text: 'Knapp eine Stunde Fahrt nach Everglades City – vorbei an Sumpfgras und Zypressen.', scene: 'glades', bg: 'linear-gradient(180deg,#9fd8e8,#e6f6d8)', color: DAY2 },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '10:00 Uhr', title: 'Airboat-Tour! 🌿', text: 'Mit dem Propellerboot übers Wasser rasen und durch die Mangroven gleiten – und links und rechts tauchen die ersten Alligatoren auf. Jacke mitnehmen, morgens ist es windig!', scene: 'airboat', bg: 'linear-gradient(180deg,#8fd3f4,#c9f1e4)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '10:00 Uhr', title: 'Airboat-Tour! 🌿', text: 'Mit dem Propellerboot übers Wasser rasen und durch die Mangroven-Tunnel gleiten – Kopfhörer auf, festhalten! Jacke mitnehmen, morgens ist es windig.', scene: 'photo', img: './media/florida/airboat.jpg', pow: 'BRRRMMM!', powPos: { right: '5%', top: '6%' }, spray: true, bg: 'linear-gradient(180deg,#8fd3f4,#c9f1e4)', color: DAY2 },
   { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Unterwegs', title: 'Wer begegnet uns? 👀', text: 'In den Everglades wohnen nicht nur Alligatoren. Tipp auf die Büsche und finde alle 6 wilden Tiere!', scene: 'discover', bg: 'linear-gradient(180deg,#a7e0d0,#e6f6d8)', color: DAY2 },
   { day: 2, label: 'Tag 2 · So, 3. Januar', time: '12:15 Uhr', title: 'Essen in den Everglades 🦀', text: 'Mittagessen direkt in Everglades City – im Januar ist Stone-Crab-Saison.', scene: 'lunch', bg: 'linear-gradient(180deg,#ffe2b8,#fff3de)', color: DAY2 },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Nachmittags', title: 'Alligatoren gucken 🐊', text: 'Vom Steg aus schauen wir den Alligatoren beim Sonnen und Schwimmen zu – ganz nah, aber sicher.', scene: 'gators', bg: 'linear-gradient(180deg,#9fd8c8,#e6f6d8)', color: DAY2 },
-  { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Highlight', title: 'Einen kleinen halten? 🥹', text: 'Bei vielen Airboat-Touren gibt es eine Alligator-Show – mit etwas Glück dürfen wir sogar einen Baby-Alligator auf den Arm nehmen!', scene: 'hold', bg: 'linear-gradient(180deg,#ffe7a8,#e6f6d8)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: '13:50 Uhr', title: 'Ochopee Post Office 📮', text: 'Foto-Stopp am kleinsten Postamt der USA – kaum größer als ein Gartenhäuschen.', scene: 'photo', img: './media/florida/post.jpg', bubble: 'So winzig! 📮', bg: 'linear-gradient(180deg,#a7d8ff,#eaf7ff)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Nachmittags', title: 'Alligatoren gucken 🐊', text: 'Vom Steg aus schauen wir den Alligatoren ganz nah zu … und hoffentlich bleibt er da unten. 😅', scene: 'gatorPhoto', bg: 'linear-gradient(180deg,#9fd8c8,#e6f6d8)', color: DAY2 },
+  { day: 2, label: 'Tag 2 · So, 3. Januar', time: 'Highlight', title: 'Einen kleinen halten? 🥹', text: 'Bei vielen Airboat-Touren gibt es eine Alligator-Show – mit etwas Glück dürfen wir sogar einen Baby-Alligator auf den Arm nehmen!', scene: 'photo', video: './media/florida/hold.mp4', bubble: 'Darf ich mal halten? 🥹', bg: 'linear-gradient(180deg,#ffe7a8,#e6f6d8)', color: DAY2 },
   { day: 2, label: 'Fun Fact', time: '💡 Wusstest du?', title: 'Alligator UND Krokodil', text: 'Südflorida ist der einzige Ort der Welt, an dem Alligatoren und Krokodile wild nebeneinander leben. 🐊🐊', scene: 'fact', icon: '🐊', bg: 'linear-gradient(160deg,#2f8f8a,#9fd8c8)', color: DAY2, fact: true },
   { day: 2, label: 'Tag 2 · So, 3. Januar', time: '18:15 Uhr', title: 'Sunset am Naples Pier 🌅', text: 'Sonnenuntergang am Pier – und danach Abendessen, z. B. in Tin City.', scene: 'dinner', bg: 'linear-gradient(180deg,#ff8a6b,#c8609a 60%,#4366c6)', color: DAY2 },
 ]
@@ -403,8 +464,8 @@ function Story({ onClose, onDone }) {
           <motion.div key={i} custom={dir} className="flex min-h-0 flex-1 flex-col" initial={{ opacity: 0, x: dir * 120, rotate: dir * 3 }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -dir * 120, rotate: -dir * 3 }} transition={{ type: 'spring', stiffness: 220, damping: 24 }}>
             {/* Comic-Panel */}
             <div className="fl-panel min-h-0 flex-1" style={{ background: step.bg }}>
-              <Scene icon={step.icon} />
-              <div className="fl-dots" />
+              <Scene icon={step.icon} img={step.img} video={step.video} pow={step.pow} bubble={step.bubble} powPos={step.powPos} spray={step.spray} />
+              {!step.img && !step.video && step.scene !== 'gatorPhoto' && <div className="fl-dots" />}
               {showDay2 && (
                 <motion.div className="absolute inset-0 z-10 grid place-items-center bg-[#14213d]" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ delay: 1.4, duration: 0.6 }} style={{ pointerEvents: 'none' }}>
                   <motion.div className="text-center text-white" initial={{ scale: 0.6 }} animate={{ scale: 1 }}>
