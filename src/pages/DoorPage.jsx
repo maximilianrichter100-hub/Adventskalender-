@@ -15,6 +15,7 @@ import NikolausDoor from './doors/NikolausDoor'
 import CardDoor from './doors/CardDoor'
 import FloridaDay1Door from './doors/FloridaDay1Door'
 import LaterDoor from './doors/LaterDoor'
+import PrankRankingDoor from './doors/PrankRankingDoor'
 import { ComingSoonPage, MemoryPage, TicketPage } from './doors/TemplatePages'
 
 // Seiten nach Typ (aus doors.json)
@@ -28,6 +29,7 @@ const BY_TYPE = {
   card: CardDoor,
   florida1: FloridaDay1Door,
   later: LaterDoor,
+  prankranking: PrankRankingDoor,
   ticket: TicketPage,
   memory: MemoryPage,
   comingsoon: ComingSoonPage,
