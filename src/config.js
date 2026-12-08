@@ -25,9 +25,9 @@ export const config = {
 
   // Lege die MP3s unter public/media/music/ ab und passe die Titel an.
   musicTracks: [
-    { src: './media/music/song1.mp3', title: 'All I Want for Christmas Is You' },
-    { src: './media/music/song2.mp3', title: 'Last Christmas' },
-    { src: './media/music/song3.mp3', title: 'Merry Christmas Everyone' },
+    { src: './media/music/song1.mp3?v=2', title: 'All I Want for Christmas Is You' },
+    { src: './media/music/song2.mp3?v=2', title: 'Last Christmas' },
+    { src: './media/music/song3.mp3?v=2', title: 'Merry Christmas Everyone' },
   ],
 
   // Ein Spruch pro Tag (Index 0 = 1. Dezember)
