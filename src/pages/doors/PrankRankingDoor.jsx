@@ -121,7 +121,7 @@ export default function PrankRankingDoor({ door }) {
           {phase === 'reveal' && (
             <motion.div key="reveal" initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 180, damping: 14 }}>
               <motion.div className="text-center" initial={{ scale: 0, rotate: -10 }} animate={{ scale: [0, 1.3, 1], rotate: [-10, 5, 0] }} transition={{ duration: 0.6 }}>
-                <div className="font-hand text-[54px] font-bold leading-none text-ink">SPASS! 😜</div>
+                <div className="font-hand text-[54px] font-bold leading-none text-ink">SPASS!</div>
                 <div className="mt-1 text-[16px] font-extrabold text-ink/80">Hier ist dein neues Türchen ♥</div>
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="mt-4">
