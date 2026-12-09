@@ -9,9 +9,11 @@ import { playSound, unlockSounds } from './sounds'
 import { isTestMode } from '../../lib/time'
 
 /**
- * Türchen 10: Sticker-Glücksrad – 10 Drehs, 10 WhatsApp-Sticker (garantiert der Reihe nach).
+ * Türchen 10: Sticker-Glücksrad – 7 Drehs, 7 WhatsApp-Sticker (garantiert der Reihe nach).
  */
-const STICKERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `./media/stickers/s${n}.png?v=2`)
+// Fest ausgewählt für Türchen 10 (in dieser Reihenfolge gewonnen).
+// Noch NICHT verwendet (für später): s3 (große Augen), s5 (Profil), s8 (Katze)
+const STICKERS = [1, 2, 4, 6, 7, 9, 10].map((n) => `./media/stickers/s${n}.png?v=2`)
 const TOTAL = STICKERS.length
 const N = 20
 const STEP = 360 / N
