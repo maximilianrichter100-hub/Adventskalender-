@@ -9,9 +9,9 @@ import { playSound, unlockSounds } from './sounds'
 import { isTestMode } from '../../lib/time'
 
 /**
- * Türchen 10: Sticker-Glücksrad – 7 Drehs, 7 WhatsApp-Sticker (garantiert der Reihe nach).
+ * Türchen 10: Sticker-Glücksrad – 10 Drehs, 10 WhatsApp-Sticker (garantiert der Reihe nach).
  */
-const STICKERS = [1, 2, 3, 4, 5, 6, 7].map((n) => `./media/stickers/s${n}.png`)
+const STICKERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `./media/stickers/s${n}.png?v=2`)
 const TOTAL = STICKERS.length
 const N = 20
 const STEP = 360 / N
@@ -444,12 +444,12 @@ export default function StickerWheelDoor({ door }) {
       {/* Gewinn-Fenster */}
       <AnimatePresence>
         {popup !== null && (
-          <motion.div key="pop" className="fixed inset-0 z-[80] flex justify-center overflow-y-auto bg-[rgba(23,15,51,0.72)] p-4 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPopup(null)}>
+          <motion.div key="pop" className="fixed inset-0 z-[80] flex justify-center overflow-y-auto bg-[rgba(23,15,51,0.72)] p-4 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: 0.2 } }} onClick={() => setPopup(null)}>
             <motion.div
               className="relative my-auto w-full max-w-[370px] overflow-hidden rounded-[28px] border-[2.4px] border-ink bg-[linear-gradient(180deg,#2a1d55,#5b3fb8)] p-5 text-center text-white shadow-[4px_5px_0_rgb(var(--ink-rgb))]"
               initial={{ scale: 0.4, y: 80 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.8, opacity: 0 }}
+              exit={{ scale: 0.85, opacity: 0, transition: { duration: 0.2 } }}
               transition={{ type: 'spring', stiffness: 230, damping: 17 }}
               onClick={(e) => e.stopPropagation()}
             >
