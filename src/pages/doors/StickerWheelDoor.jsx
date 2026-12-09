@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
+import { Copy, ImageDown, Ticket, X, ChevronDown, Lock } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
 import { sfx, unlockAudio } from './sfx'
@@ -8,235 +9,317 @@ import { playSound, unlockSounds } from './sounds'
 import { isTestMode } from '../../lib/time'
 
 /**
- * Türchen: Sticker-Riesenrad – 7 Lose, 7 WhatsApp-Sticker (garantiert der Reihe nach).
+ * Türchen 10: Sticker-Glücksrad – 7 Drehs, 7 WhatsApp-Sticker (garantiert der Reihe nach).
  */
 const STICKERS = [1, 2, 3, 4, 5, 6, 7].map((n) => `./media/stickers/s${n}.png`)
 const TOTAL = STICKERS.length
 const N = 20
 const STEP = 360 / N
-const COLORS = ['#ff8fab', '#ffc46b', '#8fd3ff', '#b69cff', '#7fe0b0', '#ff9f7a', '#f7e36b', '#9bb8ff', '#ffa6d8', '#6fd6d0']
+const C = 200
+const R = 172
+const SEG = [
+  ['#ff4d79', '#c81e5b'],
+  ['#ffb627', '#e07a00'],
+  ['#2ec4b6', '#13877d'],
+  ['#7b5cff', '#4b2fd1'],
+]
 const KEY = isTestMode ? 'sticker-wheel-test' : 'sticker-wheel-v1'
-
-function loadWon() {
+const store = () => (isTestMode ? sessionStorage : localStorage)
+const loadWon = () => {
   try {
-    const st = isTestMode ? sessionStorage : localStorage
-    return Math.min(TOTAL, Math.max(0, parseInt(st.getItem(KEY) || '0', 10) || 0))
+    return Math.min(TOTAL, Math.max(0, parseInt(store().getItem(KEY) || '0', 10) || 0))
   } catch {
     return 0
   }
 }
-function saveWon(n) {
+const saveWon = (n) => {
   try {
-    const st = isTestMode ? sessionStorage : localStorage
-    st.setItem(KEY, String(n))
+    store().setItem(KEY, String(n))
   } catch {
     /* egal */
   }
 }
+const blobOf = (src) => fetch(src).then((r) => r.blob())
+const rad = (d) => (d * Math.PI) / 180
+const pt = (r, a) => [C + r * Math.cos(rad(a)), C + r * Math.sin(rad(a))]
 
-async function getBlob(src) {
-  const r = await fetch(src)
-  return r.blob()
-}
+// Vektor-Icons für die Felder
+const HEART = 'M0 6 C-9 -1 -7 -9 0 -5 C7 -9 9 -1 0 6 Z'
+const STAR = 'M0 -9 L2.6 -2.8 L9 -2.8 L3.8 1.2 L5.8 7.6 L0 3.8 L-5.8 7.6 L-3.8 1.2 L-9 -2.8 L-2.6 -2.8 Z'
+const SPARK = 'M0 -10 Q1.2 -1.2 10 0 Q1.2 1.2 0 10 Q-1.2 1.2 -10 0 Q-1.2 -1.2 0 -10 Z'
+const ICONS = [STAR, HEART, SPARK, HEART]
 
-// ───────────────────────── Riesenrad (SVG) ─────────────────────────
-const CX = 200
-const CY = 196
-const R = 150
-
-function FerrisWheel({ angleRef, gondolaRefs, wheelRef, highlight }) {
+function Wheel({ wheelRef, flapRef, state, winSeg }) {
   return (
-    <svg viewBox="0 0 400 420" className="block w-full select-none" aria-hidden="true">
+    <svg viewBox="0 0 400 420" className={`sw-wheel block w-full touch-none select-none ${state}`}>
       <defs>
-        <radialGradient id="fw-hub" cx="50%" cy="40%" r="60%">
-          <stop offset="0" stopColor="#fff6d8" />
-          <stop offset="1" stopColor="#f2a541" />
+        <radialGradient id="sw-gold" cx="50%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#fff3c4" />
+          <stop offset="0.5" stopColor="#f6c445" />
+          <stop offset="1" stopColor="#a8700f" />
         </radialGradient>
-        <linearGradient id="fw-leg" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#7b8de0" />
-          <stop offset="1" stopColor="#4a5bb0" />
+        <linearGradient id="sw-rim" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffe9a6" />
+          <stop offset="0.45" stopColor="#d89a1c" />
+          <stop offset="0.55" stopColor="#f7d26a" />
+          <stop offset="1" stopColor="#8a5a08" />
         </linearGradient>
+        <radialGradient id="sw-hubm" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#d9dbe6" />
+          <stop offset="1" stopColor="#7d8199" />
+        </radialGradient>
+        <radialGradient id="sw-shade" cx="50%" cy="50%" r="50%">
+          <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.28" />
+        </radialGradient>
+        {SEG.map(([a, b], k) => (
+          <radialGradient key={k} id={`sw-s${k}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0.15" stopColor={b} />
+            <stop offset="1" stopColor={a} />
+          </radialGradient>
+        ))}
+        <filter id="sw-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
-      {/* Stützen */}
-      <path d={`M${CX} ${CY} L95 400 M${CX} ${CY} L305 400`} stroke="url(#fw-leg)" strokeWidth="14" strokeLinecap="round" />
-      <path d="M128 330 L272 330 M150 268 L250 268" stroke="#5a6bc0" strokeWidth="6" strokeLinecap="round" />
-      {/* Einstiegsplattform */}
-      <rect x="150" y="372" width="100" height="16" rx="6" fill="#ffd27a" stroke="#2b2d42" strokeWidth="2.4" />
-      <rect x="60" y="398" width="280" height="14" rx="7" fill="#e3b3c1" stroke="#2b2d42" strokeWidth="2.4" />
+
+      {/* Ständer */}
+      <path d="M200 250 L150 410 L250 410 Z" fill="#3a2a6b" stroke="#1b1236" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="110" y="400" width="180" height="16" rx="8" fill="url(#sw-rim)" stroke="#5c3b05" strokeWidth="2" />
+
+      {/* Rahmen mit Lauflichtern */}
+      <circle cx={C} cy={C} r={R + 22} fill="#2a1d55" stroke="#1b1236" strokeWidth="3" />
+      <circle cx={C} cy={C} r={R + 15} fill="none" stroke="url(#sw-rim)" strokeWidth="9" />
+      {Array.from({ length: 30 }).map((_, i) => {
+        const [x, y] = pt(R + 15, i * 12 - 90)
+        return <circle key={i} cx={x} cy={y} r="4.6" className={`sw-bulb ${i % 2 ? 'b2' : 'b1'}`} />
+      })}
+
       {/* Drehendes Rad */}
       <g ref={wheelRef}>
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#2b2d42" strokeWidth="9" />
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#ff8fab" strokeWidth="5" />
-        <circle cx={CX} cy={CY} r={R - 26} fill="none" stroke="#8fd3ff" strokeWidth="3" />
         {Array.from({ length: N }).map((_, i) => {
-          const a = (i * STEP * Math.PI) / 180
+          const a0 = i * STEP
+          const a1 = a0 + STEP
+          const [x0, y0] = pt(R, a0)
+          const [x1, y1] = pt(R, a1)
+          const mid = a0 + STEP / 2
+          const [ix, iy] = pt(R - 38, mid)
+          const [nx, ny] = pt(R - 78, mid)
+          const [px, py] = pt(R - 6, a0)
+          const seg = `M${C} ${C} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z`
           return (
             <g key={i}>
-              <line x1={CX} y1={CY} x2={CX + R * Math.cos(a)} y2={CY + R * Math.sin(a)} stroke="#c9b6ff" strokeWidth="2.4" />
-              <circle cx={CX + (R + 1) * Math.cos(a + (STEP / 2) * (Math.PI / 180))} cy={CY + (R + 1) * Math.sin(a + (STEP / 2) * (Math.PI / 180))} r="3.4" className="fw-bulb" style={{ animationDelay: `${(i % 4) * 0.25}s` }} />
+              <path d={seg} fill={`url(#sw-s${i % 4})`} stroke="#fff5d6" strokeWidth="1.6" />
+              {winSeg === i && <path className="sw-winseg" d={seg} fill="#fff" />}
+              <path d={ICONS[i % 4]} transform={`translate(${ix} ${iy}) rotate(${mid + 90}) scale(1.25)`} fill="#fff" opacity="0.95" />
+              <text x={nx} y={ny} transform={`rotate(${mid + 90} ${nx} ${ny})`} textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="900" fill="#fff" fontFamily="system-ui, sans-serif" opacity="0.9">
+                {i + 1}
+              </text>
+              <circle cx={px} cy={py} r="4" fill="url(#sw-gold)" stroke="#6b4508" strokeWidth="1" />
             </g>
           )
         })}
+        <circle cx={C} cy={C} r={R} fill="url(#sw-shade)" pointerEvents="none" />
+        <circle cx={C} cy={C} r="58" fill="none" stroke="#fff5d6" strokeWidth="2" opacity="0.6" />
       </g>
-      {/* Gondeln – hängen immer nach unten */}
-      {Array.from({ length: N }).map((_, i) => (
-        <g key={i} ref={(el) => (gondolaRefs.current[i] = el)}>
-          <line x1="0" y1="0" x2="0" y2="9" stroke="#2b2d42" strokeWidth="2" />
-          <g className={highlight === i ? 'fw-win' : undefined}>
-            <rect x="-13" y="8" width="26" height="22" rx="7" fill={COLORS[i % COLORS.length]} stroke="#2b2d42" strokeWidth="2.2" />
-            <rect x="-13" y="8" width="26" height="7" rx="3.5" fill="#fff" opacity="0.55" />
-            <text x="0" y="26.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#2b2d42" fontFamily="system-ui, sans-serif">
-              {i + 1}
-            </text>
-          </g>
-          <circle cx="0" cy="0" r="3" fill="#2b2d42" />
-        </g>
-      ))}
+
       {/* Nabe */}
-      <circle cx={CX} cy={CY} r="22" fill="url(#fw-hub)" stroke="#2b2d42" strokeWidth="3" />
-      <text x={CX} y={CY + 6} textAnchor="middle" fontSize="18">⭐</text>
-      {/* Pfeil an der Einstiegsplattform */}
-      <path d={`M${CX} 366 l-9 -12 h18 z`} fill="#ff5d73" stroke="#2b2d42" strokeWidth="2" />
+      <circle cx={C} cy={C} r="44" fill="url(#sw-rim)" stroke="#5c3b05" strokeWidth="2.5" />
+      <circle cx={C} cy={C} r="35" fill="url(#sw-hubm)" stroke="#6b6f88" strokeWidth="1.5" />
+      <path d={HEART} transform={`translate(${C} ${C + 1}) scale(2.3)`} fill="#ff4d79" stroke="#a3123f" strokeWidth="0.8" filter="url(#sw-glow)" />
+
+      {/* Zeiger (schwingt an den Stiften) */}
+      <g ref={flapRef}>
+        <path d={`M${C} ${C - R + 18} L${C - 17} ${C - R - 22} Q${C} ${C - R - 34} ${C + 17} ${C - R - 22} Z`} fill="#ff2e63" stroke="#1b1236" strokeWidth="3" strokeLinejoin="round" />
+        <circle cx={C} cy={C - R - 18} r="7" fill="url(#sw-gold)" stroke="#1b1236" strokeWidth="2" />
+      </g>
     </svg>
   )
 }
 
-// ───────────────────────── Haupt-Komponente ─────────────────────────
 export default function StickerWheelDoor({ door }) {
   const music = useMusic()
-  const [phase, setPhase] = useState(() => (loadWon() > 0 ? 'wheel' : 'door'))
   const [won, setWon] = useState(loadWon)
-  const [spinning, setSpinning] = useState(false)
-  const [highlight, setHighlight] = useState(null)
-  const [popup, setPopup] = useState(null) // Index des gezeigten Stickers
+  const [state, setState] = useState('idle') // idle | spinning | win
+  const [winSeg, setWinSeg] = useState(null)
+  const [popup, setPopup] = useState(null)
   const [isNew, setIsNew] = useState(false)
+  const [guide, setGuide] = useState(false)
   const [toast, setToast] = useState('')
-  const angleRef = useRef(-90)
   const wheelRef = useRef(null)
-  const gondolaRefs = useRef([])
-  const rafRef = useRef(0)
-  const idleRef = useRef(0)
-  const spinningRef = useRef(false)
+  const flapRef = useRef(null)
+  const angle = useRef(0)
+  const flap = useRef({ a: 0, v: 0 })
+  const raf = useRef(0)
+  const busy = useRef(false)
+  const drag = useRef(null)
+  const wonRef = useRef(won)
+  const stage = useAnimationControls()
+  wonRef.current = won
 
-  const place = useCallback((theta) => {
-    if (wheelRef.current) wheelRef.current.setAttribute('transform', `rotate(${theta + 90} ${CX} ${CY})`)
-    for (let i = 0; i < N; i++) {
-      const el = gondolaRefs.current[i]
-      if (!el) continue
-      const a = ((theta + i * STEP) * Math.PI) / 180
-      el.setAttribute('transform', `translate(${CX + R * Math.cos(a)} ${CY + R * Math.sin(a)})`)
-    }
+  const draw = useCallback(() => {
+    wheelRef.current?.setAttribute('transform', `rotate(${angle.current} ${C} ${C})`)
+    flapRef.current?.setAttribute('transform', `rotate(${flap.current.a} ${C} ${C - R - 18})`)
   }, [])
 
-  // Startposition + sanftes Leerlauf-Drehen
+  // Zeiger-Physik + langsames Leerlauf-Drehen
   useEffect(() => {
-    if (phase !== 'wheel') return undefined
-    place(angleRef.current)
     let last = performance.now()
-    const idle = (t) => {
-      const dt = t - last
+    const loop = (t) => {
+      const dt = Math.min(0.05, (t - last) / 1000)
       last = t
-      if (!spinningRef.current) {
-        angleRef.current += dt * 0.006
-        place(angleRef.current)
-      }
-      idleRef.current = requestAnimationFrame(idle)
+      const f = flap.current
+      f.v += (-f.a * 260 - f.v * 14) * dt
+      f.a += f.v * dt
+      if (!busy.current && !drag.current) angle.current += dt * 4
+      draw()
+      raf.current = requestAnimationFrame(loop)
     }
-    idleRef.current = requestAnimationFrame(idle)
-    return () => cancelAnimationFrame(idleRef.current)
-  }, [phase, place])
-  useEffect(() => () => cancelAnimationFrame(rafRef.current), [])
+    raf.current = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf.current)
+  }, [draw])
 
-  const openDoor = () => {
-    unlockAudio()
-    unlockSounds()
-    music.play()
-    playSound('creak')
-    sfx.magic()
-    navigator.vibrate?.(40)
-    setPhase('opening')
-    setTimeout(() => {
-      confetti({ particleCount: 140, spread: 100, origin: { y: 0.4 }, colors: COLORS })
-      sfx.sparkle()
-    }, 450)
-    setTimeout(() => setPhase('wheel'), 1300)
+  const slotOf = (th) => Math.floor((th + 90) / STEP)
+  const kick = (dir) => {
+    flap.current.a = -26 * dir
+    flap.current.v = 0
   }
 
-  const spin = () => {
-    if (spinning || won >= TOTAL) return
-    unlockAudio()
-    unlockSounds()
-    setSpinning(true)
-    spinningRef.current = true
-    setHighlight(null)
-    playSound('whoosh')
-    navigator.vibrate?.(30)
-
-    const target = Math.floor(Math.random() * N)
-    const start = angleRef.current
-    // Ziel: Gondel `target` unten (90°)
-    let end = 90 - target * STEP
-    end += Math.ceil((start + 360 * 5 - end) / 360) * 360
-    const dur = 5200 + Math.random() * 900
-    const t0 = performance.now()
-    let lastSlot = Math.floor(start / STEP)
-    const ease = (x) => 1 - Math.pow(1 - x, 4)
-
-    const frame = (t) => {
-      const x = Math.min(1, (t - t0) / dur)
-      const th = start + (end - start) * ease(x)
-      angleRef.current = th
-      place(th)
-      const slot = Math.floor(th / STEP)
-      if (slot !== lastSlot) {
-        lastSlot = slot
-        sfx.click()
-        if (x > 0.6) navigator.vibrate?.(8)
-      }
-      if (x < 1) {
-        rafRef.current = requestAnimationFrame(frame)
-      } else {
-        finish(target)
-      }
-    }
-    rafRef.current = requestAnimationFrame(frame)
-  }
-
-  const finish = (target) => {
-    setHighlight(target)
+  const land = (target) => {
+    setWinSeg(target)
+    setState('win')
     sfx.success()
-    navigator.vibrate?.([60, 40, 120])
+    playSound('boom')
+    navigator.vibrate?.([50, 40, 140])
+    stage.start({ scale: [1, 1.06, 1], transition: { duration: 0.5 } })
     setTimeout(() => {
-      const idx = won
-      const next = won + 1
+      const idx = wonRef.current
+      const next = idx + 1
       setWon(next)
       saveWon(next)
       setIsNew(true)
+      setGuide(idx === 0)
       setPopup(idx)
       playSound('sparkle')
-      playSound('star')
-      const burst = (o) => confetti({ particleCount: 120, spread: 120, startVelocity: 38, origin: o, colors: COLORS, zIndex: 9999 })
-      burst({ x: 0.5, y: 0.35 })
-      setTimeout(() => burst({ x: 0.2, y: 0.5 }), 250)
-      setTimeout(() => burst({ x: 0.8, y: 0.5 }), 450)
-      setSpinning(false)
-      spinningRef.current = false
-    }, 900)
+      const colors = ['#ff4d79', '#ffb627', '#2ec4b6', '#7b5cff', '#ffffff']
+      const burst = (o, a) => confetti({ particleCount: 110, spread: 75, angle: a, startVelocity: 50, origin: o, colors, zIndex: 9999 })
+      burst({ x: 0, y: 0.7 }, 60)
+      burst({ x: 1, y: 0.7 }, 120)
+      setTimeout(() => confetti({ particleCount: 140, spread: 160, origin: { x: 0.5, y: 0.3 }, colors, zIndex: 9999 }), 300)
+      busy.current = false
+      setState('idle')
+    }, 1100)
   }
 
-  const showToast = (msg) => {
-    setToast(msg)
-    setTimeout(() => setToast(''), 2600)
+  const spin = (dir = 1, power = 1) => {
+    if (busy.current || wonRef.current >= TOTAL) return
+    unlockAudio()
+    unlockSounds()
+    music.play()
+    busy.current = true
+    setState('spinning')
+    setWinSeg(null)
+    playSound('whoosh')
+    navigator.vibrate?.(25)
+
+    const target = Math.floor(Math.random() * N)
+    const off = (Math.random() - 0.5) * STEP * 0.55
+    const f = (((-90 - target * STEP - STEP / 2 + off) % 360) + 360) % 360
+    const start = angle.current
+    const s = ((start % 360) + 360) % 360
+    const turns = 5 + Math.round(power * 2)
+    const end = dir > 0 ? start + ((((f - s) % 360) + 360) % 360) + 360 * turns : start - ((((s - f) % 360) + 360) % 360) - 360 * turns
+    const dur = 5600 + power * 700
+    const t0 = performance.now()
+    let lastSlot = slotOf(start)
+    const ease = (x) => 1 - Math.pow(1 - x, 3.6)
+
+    const step = (t) => {
+      const x = Math.min(1, (t - t0) / dur)
+      angle.current = start + (end - start) * ease(x)
+      const sl = slotOf(angle.current)
+      if (sl !== lastSlot) {
+        lastSlot = sl
+        kick(dir)
+        sfx.click()
+        if (x > 0.55) navigator.vibrate?.(6)
+      }
+      if (x < 1) requestAnimationFrame(step)
+      else land(target)
+    }
+    requestAnimationFrame(step)
+  }
+
+  // Wischen zum Andrehen
+  const angAt = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const cx = r.left + (r.width * C) / 400
+    const cy = r.top + (r.height * C) / 420
+    return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI
+  }
+  const onDown = (e) => {
+    if (busy.current || wonRef.current >= TOTAL) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    drag.current = { last: angAt(e), hist: [{ a: 0, t: performance.now() }], total: 0, slot: slotOf(angle.current) }
+  }
+  const onMove = (e) => {
+    const d = drag.current
+    if (!d) return
+    const a = angAt(e)
+    let delta = a - d.last
+    if (delta > 180) delta -= 360
+    if (delta < -180) delta += 360
+    d.last = a
+    d.total += delta
+    angle.current += delta
+    const sl = slotOf(angle.current)
+    if (sl !== d.slot) {
+      d.slot = sl
+      kick(delta >= 0 ? 1 : -1)
+      sfx.click()
+    }
+    const now = performance.now()
+    d.hist.push({ a: d.total, t: now })
+    while (d.hist.length > 2 && now - d.hist[0].t > 120) d.hist.shift()
+  }
+  const onUp = () => {
+    const d = drag.current
+    drag.current = null
+    if (!d) return
+    const h = d.hist
+    const dt = (h[h.length - 1].t - h[0].t) / 1000 || 1
+    const v = (h[h.length - 1].a - h[0].a) / dt // Grad pro Sekunde
+    if (Math.abs(v) > 160) spin(v > 0 ? 1 : -1, Math.min(1.6, Math.abs(v) / 700))
+  }
+
+  const showToast = (m) => {
+    setToast(m)
+    setTimeout(() => setToast(''), 3200)
+  }
+
+  const copy = async (i) => {
+    sfx.pop()
+    try {
+      if (!navigator.clipboard || !window.ClipboardItem) throw new Error('x')
+      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blobOf(STICKERS[i]) })])
+      showToast('Kopiert! Jetzt in WhatsApp ins Textfeld tippen und „Einfügen“.')
+    } catch {
+      showToast('Halte den Sticker kurz gedrückt und tippe auf „Kopieren“.')
+    }
   }
 
   const save = async (i) => {
     sfx.pop()
-    const src = STICKERS[i]
     const name = `Sticker-${i + 1}.png`
     try {
-      const blob = await getBlob(src)
+      const blob = await blobOf(STICKERS[i])
       const file = new File([blob], name, { type: 'image/png' })
-      if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+      if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] })
         return
       }
@@ -248,29 +331,10 @@ export default function StickerWheelDoor({ door }) {
       a.click()
       a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 4000)
-      showToast('Sticker gespeichert ✅')
+      showToast('Sticker gespeichert.')
     } catch (e) {
-      if (e && e.name === 'AbortError') return
-      showToast('Halte den Sticker gedrückt → „In Fotos sichern“')
+      if (e?.name !== 'AbortError') showToast('Halte den Sticker gedrückt und tippe auf „In Fotos sichern“.')
     }
-  }
-
-  const copy = async (i) => {
-    sfx.pop()
-    try {
-      if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no clipboard')
-      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': getBlob(STICKERS[i]) })])
-      showToast('Kopiert! In WhatsApp einfach einfügen 📋')
-    } catch {
-      showToast('Kopieren klappt hier nicht – halte den Sticker gedrückt → „Kopieren“')
-    }
-  }
-
-  const resetTest = () => {
-    saveWon(0)
-    setWon(0)
-    setHighlight(null)
-    setPopup(null)
   }
 
   const left = TOTAL - won
@@ -278,167 +342,174 @@ export default function StickerWheelDoor({ door }) {
   return (
     <DoorLayout door={door}>
       <style>{`
-        .fw-bulb { fill: #fff3b0; animation: fwBulb 1s ease-in-out infinite; }
-        @keyframes fwBulb { 0%,100% { fill: #fff3b0; opacity: 1 } 50% { fill: #ff8fab; opacity: .55 } }
-        .fw-win { animation: fwWin .5s ease-in-out infinite alternate; transform-origin: 0 19px; }
-        @keyframes fwWin { from { transform: scale(1.15); filter: drop-shadow(0 0 0 #ffd27a) } to { transform: scale(1.45); filter: drop-shadow(0 0 6px #ffd27a) } }
-        .sw-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 45%, transparent 60%); background-size: 250% 100%; animation: swShine 2.2s ease-in-out infinite; mix-blend-mode: overlay; pointer-events: none; }
-        @keyframes swShine { from { background-position: 150% 0 } to { background-position: -100% 0 } }
-        .sw-stripes { background: repeating-linear-gradient(90deg, #ff8fab 0 22px, #fff 22px 44px); }
+        .sw-bulb { fill: #fff6c9; }
+        .sw-bulb.b1 { animation: swB 1.2s steps(1) infinite; }
+        .sw-bulb.b2 { animation: swB 1.2s steps(1) infinite .6s; }
+        .sw-wheel.spinning .sw-bulb.b1 { animation-duration: .25s; }
+        .sw-wheel.spinning .sw-bulb.b2 { animation-duration: .25s; animation-delay: .125s; }
+        .sw-wheel.win .sw-bulb { animation: swFlash .18s steps(1) infinite; }
+        @keyframes swB { 0% { fill: #fff6c9 } 50% { fill: #8a6a22 } }
+        @keyframes swFlash { 0% { fill: #fff } 50% { fill: #ff4d79 } }
+        .sw-winseg { animation: swSeg .3s ease-in-out infinite alternate; }
+        @keyframes swSeg { from { opacity: .05 } to { opacity: .55 } }
+        .sw-rays { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0 10deg, transparent 10deg 20deg); animation: swRot 18s linear infinite; }
+        .sw-rays.fast { animation-duration: 3s; }
+        @keyframes swRot { to { transform: rotate(360deg) } }
+        .sw-sticker { -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
       `}</style>
 
       <div className="mx-auto w-full max-w-[440px]">
-        <AnimatePresence mode="wait">
-          {(phase === 'door' || phase === 'opening') && (
-            <motion.div key="door" exit={{ opacity: 0, scale: 1.08 }} transition={{ duration: 0.35 }} className="relative mx-auto mt-2 w-[300px]">
-              {/* Zelt-Dach */}
-              <div className="sw-stripes relative h-[54px] rounded-t-[40px] border-[2.4px] border-ink shadow-[3px_4px_0_rgb(var(--ink-rgb))]" />
-              <div className="relative h-[360px] overflow-hidden rounded-b-[22px] border-[2.4px] border-t-0 border-ink bg-[radial-gradient(circle_at_50%_40%,#fff6d8,#ffd27a)] shadow-[3px_4px_0_rgb(var(--ink-rgb))]" style={{ perspective: 900 }}>
-                {/* Dahinter: Riesenrad-Silhouette */}
-                <div className="absolute inset-0 flex items-center justify-center text-[120px]">🎡</div>
-                {['left', 'right'].map((side) => (
-                  <motion.div
-                    key={side}
-                    className="absolute top-0 flex h-full w-1/2 flex-col items-center justify-center border-ink bg-[linear-gradient(160deg,#b69cff,#7b8de0)]"
-                    style={{ [side]: 0, transformOrigin: side === 'left' ? 'left center' : 'right center', borderRightWidth: side === 'left' ? 1.2 : 0, borderLeftWidth: side === 'right' ? 1.2 : 0 }}
-                    animate={phase === 'opening' ? { rotateY: side === 'left' ? -112 : 112 } : { rotateY: 0 }}
-                    transition={{ type: 'spring', stiffness: 60, damping: 11 }}
-                  >
-                    <div className="absolute inset-3 rounded-[14px] border-2 border-white/40" />
-                    <div className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-2 border-ink bg-[#ffd27a] ${side === 'left' ? 'right-3' : 'left-3'}`} />
-                  </motion.div>
-                ))}
-                {phase === 'door' && (
-                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <motion.div className="rounded-full border-[2.4px] border-ink bg-white px-5 py-1 font-hand text-[44px] font-bold leading-none text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]" animate={{ rotate: [-4, 4, -4] }} transition={{ duration: 2.2, repeat: Infinity }}>
-                      {door.day}
-                    </motion.div>
-                    {[...Array(9)].map((_, k) => (
-                      <motion.span key={k} className="absolute text-[18px]" style={{ left: `${10 + ((k * 37) % 80)}%`, top: `${12 + ((k * 23) % 76)}%` }} animate={{ opacity: [0, 1, 0], scale: [0.4, 1.2, 0.4] }} transition={{ duration: 1.6, repeat: Infinity, delay: k * 0.22 }}>
-                        ✨
-                      </motion.span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {phase === 'door' && (
-                <motion.button type="button" onClick={openDoor} whileTap={{ scale: 0.94 }} animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.3, repeat: Infinity }} className="btn-accent mt-5 w-full">
-                  Türchen öffnen! 🚪✨
-                </motion.button>
-              )}
-            </motion.div>
-          )}
+        <div className="text-center">
+          <div className="font-hand text-[40px] font-bold leading-none text-ink">Sticker-Glücksrad</div>
+          <div className="mt-1 text-[14px] font-bold text-ink/70">Jeder Dreh bringt dir einen neuen WhatsApp-Sticker</div>
+        </div>
 
-          {phase === 'wheel' && (
-            <motion.div key="wheel" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 16 }}>
-              <div className="text-center">
-                <div className="font-hand text-[36px] font-bold leading-none text-ink">Sticker-Riesenrad</div>
-                <div className="mt-1 text-[14px] font-bold text-ink/70">Jedes Los = ein neuer WhatsApp-Sticker 💌</div>
-              </div>
+        <motion.div animate={stage} className="relative mt-3 overflow-hidden rounded-[28px] border-[2.4px] border-ink bg-[radial-gradient(circle_at_50%_40%,#5b3fb8_0%,#2a1d55_60%,#170f33_100%)] px-3 pb-2 pt-4 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
+          <div className="pointer-events-none absolute left-1/2 top-[46%] h-[200%] w-[200%] -translate-x-1/2 -translate-y-1/2">
+            <div className={`sw-rays h-full w-full rounded-full ${state !== 'idle' ? 'fast' : ''}`} />
+          </div>
+          <div className="relative" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+            <Wheel wheelRef={wheelRef} flapRef={flapRef} state={state} winSeg={winSeg} />
+          </div>
+          <div className="relative -mt-1 pb-1 text-center text-[12px] font-bold uppercase tracking-[0.18em] text-white/60">{left > 0 ? 'Am Rad wischen oder Knopf drücken' : 'Alle Sticker gewonnen'}</div>
+        </motion.div>
 
-              <div className="relative mt-2 overflow-hidden rounded-[26px] border-[2.4px] border-ink bg-[linear-gradient(180deg,#cfe6ff_0%,#ffe3ef_70%,#fff3d6_100%)] shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-                <div className="sw-stripes h-3 w-full opacity-80" />
-                <FerrisWheel angleRef={angleRef} gondolaRefs={gondolaRefs} wheelRef={wheelRef} highlight={highlight} />
-              </div>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 rounded-[16px] border-2 border-ink bg-white px-3 py-2 shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
+            <Ticket className="h-6 w-6 text-[#ff4d79]" strokeWidth={2.4} />
+            <div className="flex gap-1">
+              {Array.from({ length: TOTAL }).map((_, i) => (
+                <motion.span key={i} className="block h-3.5 w-2.5 rounded-[3px] border-[1.5px] border-ink" animate={{ backgroundColor: i < left ? '#ffb627' : '#e9e4f5' }} />
+              ))}
+            </div>
+            <span className="text-[14px] font-extrabold text-ink">{left}</span>
+          </div>
+          <motion.button
+            type="button"
+            onClick={() => spin(1, 1)}
+            disabled={state !== 'idle' || left === 0}
+            whileTap={{ scale: 0.93 }}
+            className="btn-accent flex-1 whitespace-nowrap !bg-[linear-gradient(180deg,#ff6b93,#e8336a)] !text-[24px] disabled:opacity-50"
+          >
+            {left === 0 ? 'Fertig!' : state === 'idle' ? 'Drehen!' : 'Läuft …'}
+          </motion.button>
+        </div>
 
-              <div className="mt-3 flex items-center justify-center gap-2">
-                <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white px-4 py-1.5 text-[16px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
-                  <span>🎟️</span>
-                  <motion.span key={left} initial={{ scale: 1.8, color: '#ff5d73' }} animate={{ scale: 1, color: '#2b2d42' }}>
-                    {left}
-                  </motion.span>
-                  <span>{left === 1 ? 'Los übrig' : 'Lose übrig'}</span>
-                </div>
-              </div>
-
-              {left > 0 ? (
-                <motion.button
+        {/* Sammlung */}
+        <div className="mt-6 rounded-[22px] border-[2.4px] border-ink bg-white/90 p-4 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
+          <div className="flex items-baseline justify-between">
+            <div className="font-hand text-[28px] font-bold leading-none text-ink">Deine Sticker</div>
+            <div className="text-[13px] font-extrabold text-ink/60">
+              {won} / {TOTAL}
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-4 gap-2.5">
+            {STICKERS.map((src, i) => {
+              const has = i < won
+              return (
+                <button
+                  key={src}
                   type="button"
-                  onClick={spin}
-                  disabled={spinning}
-                  whileTap={{ scale: 0.94 }}
-                  animate={spinning ? { scale: 1 } : { scale: [1, 1.05, 1] }}
-                  transition={{ duration: 1.1, repeat: spinning ? 0 : Infinity }}
-                  className="btn-accent mt-3 w-full whitespace-nowrap !text-[22px] disabled:opacity-60"
+                  disabled={!has}
+                  onClick={() => {
+                    sfx.pop()
+                    setIsNew(false)
+                    setGuide(false)
+                    setPopup(i)
+                  }}
+                  className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-[14px] border-2 ${has ? 'border-ink bg-[#f3eefc]' : 'border-dashed border-ink/25 bg-ink/5'}`}
                 >
-                  {spinning ? 'Es dreht sich … 🎡' : 'RIESENRAD DREHEN 🎡✨'}
-                </motion.button>
-              ) : (
-                <div className="mt-3 rounded-[18px] border-2 border-ink bg-white p-3 text-center font-hand text-[26px] font-bold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
-                  Alle 7 Sticker gewonnen! 🏆
-                </div>
-              )}
-
-              {/* Album */}
-              <div className="mt-6 rounded-[22px] border-[2.4px] border-ink bg-white/85 p-4 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-                <div className="font-hand text-[28px] font-bold leading-none text-ink">Deine Sticker-Sammlung</div>
-                <div className="mt-1 text-[12px] font-semibold text-ink/60">{won} von {TOTAL} · antippen zum Speichern</div>
-                <div className="mt-3 grid grid-cols-4 gap-2.5">
-                  {STICKERS.map((src, i) => {
-                    const has = i < won
-                    return (
-                      <button
-                        key={src}
-                        type="button"
-                        disabled={!has}
-                        onClick={() => {
-                          sfx.pop()
-                          setIsNew(false)
-                          setPopup(i)
-                        }}
-                        className={`relative aspect-square overflow-hidden rounded-[14px] border-2 ${has ? 'border-ink bg-[#fff6d8]' : 'border-dashed border-ink/30 bg-ink/5'}`}
-                      >
-                        {has ? (
-                          <motion.img src={src} alt={`Sticker ${i + 1}`} className="h-full w-full object-contain p-1" initial={{ scale: 0.3, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} />
-                        ) : (
-                          <span className="font-hand text-[30px] font-bold text-ink/30">?</span>
-                        )}
-                        <span className="absolute bottom-0.5 right-1 text-[10px] font-extrabold text-ink/50">{i + 1}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {isTestMode && (
-                <button type="button" onClick={resetTest} className="mx-auto mt-4 block text-[12px] font-bold text-ink/50 underline">
-                  (Test) Lose zurücksetzen
+                  {has ? <motion.img src={src} alt={`Sticker ${i + 1}`} className="h-full w-full object-contain p-1" initial={{ scale: 0.2, rotate: -25 }} animate={{ scale: 1, rotate: 0 }} /> : <Lock className="h-5 w-5 text-ink/25" />}
                 </button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+              )
+            })}
+          </div>
+        </div>
+
+        {isTestMode && (
+          <button
+            type="button"
+            onClick={() => {
+              saveWon(0)
+              setWon(0)
+              setWinSeg(null)
+            }}
+            className="mx-auto mt-4 block text-[12px] font-bold text-ink/50 underline"
+          >
+            (Test) Drehs zurücksetzen
+          </button>
+        )}
       </div>
 
-      {/* Gewinn-Popup */}
+      {/* Gewinn-Fenster */}
       <AnimatePresence>
         {popup !== null && (
-          <motion.div key="pop" className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(30,25,60,0.6)] p-4 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPopup(null)}>
+          <motion.div key="pop" className="fixed inset-0 z-[80] flex justify-center overflow-y-auto bg-[rgba(23,15,51,0.72)] p-4 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPopup(null)}>
             <motion.div
-              className="relative w-full max-w-[360px] rounded-[26px] border-[2.4px] border-ink bg-[linear-gradient(180deg,#fff6d8,#ffe3ef)] p-5 text-center shadow-[4px_5px_0_rgb(var(--ink-rgb))]"
-              initial={{ scale: 0.5, y: 60, rotate: -6 }}
-              animate={{ scale: 1, y: 0, rotate: 0 }}
-              exit={{ scale: 0.7, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 15 }}
+              className="relative my-auto w-full max-w-[370px] overflow-hidden rounded-[28px] border-[2.4px] border-ink bg-[linear-gradient(180deg,#2a1d55,#5b3fb8)] p-5 text-center text-white shadow-[4px_5px_0_rgb(var(--ink-rgb))]"
+              initial={{ scale: 0.4, y: 80 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 230, damping: 17 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button type="button" onClick={() => setPopup(null)} className="absolute right-3 top-2 text-[26px] font-bold text-ink/50" aria-label="Schließen">
-                ×
+              <button type="button" onClick={() => setPopup(null)} className="absolute right-3 top-3 rounded-full bg-white/15 p-1.5" aria-label="Schließen">
+                <X className="h-5 w-5" />
               </button>
-              <div className="font-hand text-[32px] font-bold leading-tight text-ink">{isNew ? `Du hast Sticker #${popup + 1} gewonnen! 🎉` : `Sticker #${popup + 1}`}</div>
-              <motion.div className="relative mx-auto mt-3 w-[230px]" animate={{ rotate: [-3, 3, -3], y: [0, -6, 0] }} transition={{ duration: 2.6, repeat: Infinity }}>
-                <img src={STICKERS[popup]} alt={`Sticker ${popup + 1}`} className="block w-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]" />
-                <div className="sw-shine" style={{ WebkitMaskImage: `url(${STICKERS[popup]})`, maskImage: `url(${STICKERS[popup]})`, WebkitMaskSize: 'contain', maskSize: 'contain' }} />
-              </motion.div>
-              <button type="button" onClick={() => save(popup)} className="btn-accent mt-4 w-full !text-[21px]">
-                Für WhatsApp speichern 📥
+              <div className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-[#ffd27a]">{isNew ? 'Gewonnen' : 'Deine Sammlung'}</div>
+              <div className="font-hand text-[38px] font-bold leading-none">Sticker #{popup + 1}</div>
+
+              <div className="relative mx-auto mt-3 flex h-[230px] w-[230px] items-center justify-center">
+                <div className="pointer-events-none absolute inset-[-50px]">
+                  <div className="sw-rays h-full w-full rounded-full" />
+                </div>
+                <motion.img
+                  key={popup}
+                  src={STICKERS[popup]}
+                  alt={`Sticker ${popup + 1}`}
+                  className="sw-sticker relative block h-full w-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]"
+                  initial={{ scale: 0, rotate: -30 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 13, delay: 0.1 }}
+                />
+              </div>
+
+              <button type="button" onClick={() => copy(popup)} className="btn-accent mt-4 w-full gap-2 !bg-[linear-gradient(180deg,#ff6b93,#e8336a)] !text-[22px]">
+                <Copy className="h-5 w-5" strokeWidth={2.6} /> Als Sticker kopieren
               </button>
-              <button type="button" onClick={() => copy(popup)} className="mt-2.5 w-full rounded-[16px] border-2 border-ink bg-white py-2 text-[16px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                In Zwischenablage kopieren 📋
+              <button type="button" onClick={() => save(popup)} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-[16px] border-2 border-ink bg-white py-2.5 text-[15px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+                <ImageDown className="h-5 w-5" /> In Fotos sichern
               </button>
-              <p className="mt-3 text-[12.5px] font-semibold leading-snug text-ink/70">
-                Tipp: In WhatsApp auf das Sticker-Symbol → ➕ „Sticker erstellen“ → Bild auswählen – fertig ist dein Sticker! 💬
-              </p>
+
+              <button type="button" onClick={() => setGuide((g) => !g)} className="mx-auto mt-3 flex items-center gap-1 text-[13px] font-extrabold text-[#ffd27a]">
+                So wird er zum WhatsApp-Sticker <ChevronDown className={`h-4 w-4 transition-transform ${guide ? 'rotate-180' : ''}`} />
+              </button>
+              <AnimatePresence initial={false}>
+                {guide && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                    <div className="mt-2 space-y-2 text-left text-[13px] font-semibold leading-snug text-white/90">
+                      <div className="rounded-[14px] bg-white/10 p-3">
+                        <div className="mb-1 text-[11px] font-extrabold uppercase tracking-widest text-[#ffd27a]">Schnell</div>
+                        <ol className="list-decimal space-y-0.5 pl-4">
+                          <li>„Als Sticker kopieren“ tippen</li>
+                          <li>WhatsApp-Chat öffnen, ins Textfeld tippen, „Einfügen“</li>
+                          <li>Senden – er kommt als Sticker an</li>
+                          <li>Sticker im Chat antippen → „Zu Favoriten hinzufügen“, dann hast du ihn immer</li>
+                        </ol>
+                      </div>
+                      <div className="rounded-[14px] bg-white/10 p-3">
+                        <div className="mb-1 text-[11px] font-extrabold uppercase tracking-widest text-[#ffd27a]">Fest speichern</div>
+                        <ol className="list-decimal space-y-0.5 pl-4">
+                          <li>„In Fotos sichern“ tippen</li>
+                          <li>In WhatsApp: Sticker-Symbol → „+“ (Sticker erstellen)</li>
+                          <li>Das Bild aus Fotos wählen – fertig</li>
+                        </ol>
+                      </div>
+                      <div className="text-center text-[12px] text-white/60">Oder einfach den Sticker oben gedrückt halten.</div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           </motion.div>
         )}
