@@ -17,14 +17,18 @@ const MAIN = {
   sign: 'Von Maxi • Noch ein paar Tage bis zum 25. Dezember in den USA & danach Sonne in Florida.',
 }
 const MORE = [
-  { quote: 'Ein Leben ohne Mops ist möglich, aber sinnlos.', sign: 'Loriot – und ein Leben ohne dich übrigens auch. Maxi' },
-  { quote: 'Glück ist, wenn das Flugzeug landet und du schon am Gate wartest.', sign: 'Maxi' },
-  { quote: 'Konfuzius sagt: Wer zu viele Glückskekse isst, bekommt trotzdem nicht genug Küsse. Das ändern wir am 25.', sign: 'Maxi' },
-  { quote: 'Ein Krokodil in Florida lässt ausrichten: Er kommt bald. Glaub ihm.', sign: 'Maxi' },
-  { quote: 'Die schönste Aussicht hat man nicht von oben, sondern neben dem richtigen Menschen.', sign: 'Maxi' },
-  { quote: 'Bald zählen wir keine Tage mehr, sondern Sonnenuntergänge.', sign: 'Maxi' },
-  { quote: 'Dein Lächeln ist das einzige, was ich ohne Übergepäck mitnehmen will.', sign: 'Maxi' },
-  { quote: 'Heute ist ein guter Tag, um jemanden in Deutschland ein bisschen zu vermissen. Er vermisst dich mehr.', sign: 'Maxi' },
+  { quote: 'Auch der längste Weg beginnt mit dem ersten Schritt.', sign: 'Laozi' },
+  { quote: 'Es ist besser, ein Licht anzuzünden, als über die Dunkelheit zu klagen.', sign: 'Konfuzius' },
+  { quote: 'Glück ist das Einzige, das sich verdoppelt, wenn man es teilt.', sign: 'Albert Schweitzer' },
+  { quote: 'Ein Lächeln ist die kürzeste Verbindung zwischen zwei Menschen.', sign: 'Victor Borge' },
+  { quote: 'Die schönsten Dinge im Leben sind keine Dinge.', sign: 'Sprichwort' },
+  { quote: 'Wer Freude schenkt, bekommt sie doppelt zurück.', sign: 'Sprichwort' },
+  { quote: 'Glück ist kein Ziel, sondern eine Art zu reisen.', sign: 'Sprichwort' },
+  { quote: 'Wer lächelt, statt zu toben, ist immer der Stärkere.', sign: 'Japanisches Sprichwort' },
+  { quote: 'Nicht die Dinge, sondern die Momente machen das Leben schön.', sign: 'Sprichwort' },
+  { quote: 'Ein kleines Licht in der Dunkelheit leuchtet weiter als jede Sonne am Tag.', sign: 'Adventsweisheit' },
+  { quote: 'Heute ist ein guter Tag, um glücklich zu sein.', sign: 'Glückskeks-Weisheit' },
+  { quote: 'Das Glück wohnt nicht im Besitz, sondern in der Seele.', sign: 'Demokrit' },
 ]
 
 // ───────────── prozedurale Sounds (Web Audio) ─────────────
@@ -91,6 +95,25 @@ const snd = {
   paper() {
     noiseHit({ at: 0.35, dur: 0.6, type: 'bandpass', freq: 5200, q: 0.6, gain: 0.07, decay: 0.6 })
   },
+  gong() {
+    const c = ac()
+    if (!c) return
+    const t = c.currentTime
+    ;[[92, 0.5], [92 * 2.02, 0.28], [92 * 2.76, 0.2], [92 * 4.07, 0.12], [92 * 5.4, 0.06]].forEach(([f, gn]) => {
+      const o = c.createOscillator()
+      const g = c.createGain()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(f * 1.02, t)
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.4)
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(gn, t + 0.03)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5)
+      o.connect(g).connect(c.destination)
+      o.start(t)
+      o.stop(t + 4.6)
+    })
+    noiseHit({ dur: 0.08, type: 'lowpass', freq: 900, q: 0.7, gain: 0.35, decay: 0.08 })
+  },
   chime() {
     const c = ac()
     if (!c) return
@@ -110,10 +133,164 @@ const snd = {
   },
 }
 
+// ───────────── Intro: chinesische Glücks-Szene ─────────────
+function Lantern({ x, size, delay, swing }) {
+  return (
+    <motion.g
+      initial={{ y: -260 }}
+      animate={{ y: 0 }}
+      transition={{ type: 'spring', stiffness: 60, damping: 9, delay }}
+    >
+      <motion.g style={{ originX: `${x}px`, originY: '0px' }} animate={{ rotate: [-swing, swing, -swing] }} transition={{ duration: 3.2 + delay, repeat: Infinity, ease: 'easeInOut' }}>
+        <line x1={x} y1={0} x2={x} y2={size * 0.9} stroke="#7a4a12" strokeWidth="2" />
+        <g transform={`translate(${x} ${size * 0.9})`}>
+          <rect x={-size * 0.28} y={0} width={size * 0.56} height={size * 0.14} rx="3" fill="url(#ck-gold)" />
+          <ellipse cx="0" cy={size * 0.62} rx={size * 0.55} ry={size * 0.5} fill="url(#ck-lantern)" />
+          {[-0.36, -0.12, 0.12, 0.36].map((k) => (
+            <path key={k} d={`M ${k * size} ${size * 0.15} Q ${k * size * 1.75} ${size * 0.62} ${k * size} ${size * 1.09}`} stroke="#8e0f0f" strokeWidth="1.6" fill="none" opacity="0.7" />
+          ))}
+          <ellipse cx="0" cy={size * 0.62} rx={size * 0.3} ry={size * 0.36} fill="#ffcf6a" opacity="0.22" />
+          <text x="0" y={size * 0.74} textAnchor="middle" fontSize={size * 0.36} fill="#ffd56a" fontFamily="'PingFang SC','Hiragino Sans GB','Noto Serif SC',serif" fontWeight="700">福</text>
+          <rect x={-size * 0.28} y={size * 1.06} width={size * 0.56} height={size * 0.12} rx="3" fill="url(#ck-gold)" />
+          {[-0.1, 0, 0.1].map((k) => (
+            <line key={k} x1={k * size} y1={size * 1.18} x2={k * size * 1.3} y2={size * 1.6} stroke="#d81e1e" strokeWidth="3" strokeLinecap="round" />
+          ))}
+        </g>
+      </motion.g>
+    </motion.g>
+  )
+}
+
+function Blossom({ x, delay, dur, size }) {
+  return (
+    <motion.g initial={{ y: -30, x: 0, rotate: 0, opacity: 0 }} animate={{ y: 560, x: [0, 22, -14, 18], rotate: 360, opacity: [0, 1, 1, 0] }} transition={{ duration: dur, delay, repeat: Infinity, ease: 'linear' }}>
+      <g transform={`translate(${x} 0) scale(${size})`}>
+        {[0, 72, 144, 216, 288].map((r) => (
+          <ellipse key={r} cx="0" cy="-6" rx="4.2" ry="6.4" fill="#ffc2d1" transform={`rotate(${r})`} />
+        ))}
+        <circle r="2.6" fill="#ffd56a" />
+      </g>
+    </motion.g>
+  )
+}
+
+function Fret({ y, flip }) {
+  // Mäander-Band (chinesisches Zierband)
+  const cells = Array.from({ length: 14 })
+  return (
+    <g transform={`translate(0 ${y}) ${flip ? 'scale(1 -1)' : ''}`}>
+      <rect x="0" y="0" width="400" height="26" fill="#8e0f0f" />
+      {cells.map((_, i) => (
+        <path key={i} d={`M ${i * 29 + 4} 21 v-15 h20 v11 h-13 v-6 h6`} stroke="url(#ck-gold)" strokeWidth="2.6" fill="none" strokeLinejoin="miter" />
+      ))}
+      <rect x="0" y="24" width="400" height="3" fill="url(#ck-gold)" />
+    </g>
+  )
+}
+
+function Intro({ onStart }) {
+  const [go, setGo] = useState(false)
+  const start = () => {
+    if (go) return
+    setGo(true)
+    onStart()
+  }
+  return (
+    <motion.div className="relative mt-3 overflow-hidden rounded-[28px] border-[2.4px] border-ink shadow-[3px_4px_0_rgb(var(--ink-rgb))]" animate={go ? { scale: [1, 1.03, 1] } : {}} transition={{ duration: 0.5 }}>
+      <svg viewBox="0 0 400 520" className="block w-full" aria-hidden="true">
+        <defs>
+          <radialGradient id="ck-bg" cx="50%" cy="42%" r="75%">
+            <stop offset="0" stopColor="#c4161c" />
+            <stop offset="0.55" stopColor="#7d0b10" />
+            <stop offset="1" stopColor="#3a0507" />
+          </radialGradient>
+          <linearGradient id="ck-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff0b3" />
+            <stop offset="0.45" stopColor="#f2c14e" />
+            <stop offset="1" stopColor="#a8700f" />
+          </linearGradient>
+          <radialGradient id="ck-lantern" cx="40%" cy="35%" r="70%">
+            <stop offset="0" stopColor="#ff6b4a" />
+            <stop offset="0.6" stopColor="#d81e1e" />
+            <stop offset="1" stopColor="#7d0b10" />
+          </radialGradient>
+          <radialGradient id="ck-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#ffd56a" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#ffd56a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="400" height="520" fill="url(#ck-bg)" />
+        {/* Wolken-Ornamente */}
+        {[
+          [70, 300, 1],
+          [330, 250, -1],
+          [300, 420, 1],
+          [90, 440, -1],
+        ].map(([x, y, f], i) => (
+          <motion.path
+            key={i}
+            d="M0 0 c10 -16 30 -16 36 0 c6 -12 24 -12 28 2 c14 -2 18 16 4 20 h-66 c-14 -4 -12 -22 -2 -22 z"
+            transform={`translate(${x} ${y}) scale(${f} 1)`}
+            fill="none"
+            stroke="url(#ck-gold)"
+            strokeWidth="2"
+            opacity="0.45"
+            animate={{ x: [0, 8 * f, 0] }}
+            transition={{ duration: 6 + i, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        ))}
+        <Fret y={0} />
+        <Fret y={520} flip />
+        {/* Lichtschein */}
+        <motion.circle cx="200" cy="208" r="170" fill="url(#ck-glow)" animate={{ opacity: [0.6, 1, 0.6] }} transition={{ duration: 3, repeat: Infinity }} />
+        {/* Medaillon */}
+        <g transform="translate(0 -42)">
+        <motion.g initial={{ scale: 0, rotate: -90 }} animate={go ? { scale: [1, 1.25, 0], rotate: [0, 0, 180], opacity: [1, 1, 0] } : { scale: 1, rotate: 0 }} transition={go ? { duration: 1.4, times: [0, 0.3, 1] } : { type: 'spring', stiffness: 70, damping: 11, delay: 0.6 }} style={{ originX: '200px', originY: '250px' }}>
+          <circle cx="200" cy="250" r="92" fill="#8e0f0f" stroke="url(#ck-gold)" strokeWidth="8" />
+          <circle cx="200" cy="250" r="78" fill="none" stroke="url(#ck-gold)" strokeWidth="2" strokeDasharray="4 6" />
+          <motion.g animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} style={{ originX: '200px', originY: '250px' }}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <circle key={i} cx={200 + 85 * Math.cos((i * Math.PI) / 4)} cy={250 + 85 * Math.sin((i * Math.PI) / 4)} r="4" fill="#ffd56a" />
+            ))}
+          </motion.g>
+          <text x="200" y="282" textAnchor="middle" fontSize="96" fill="url(#ck-gold)" fontFamily="'PingFang SC','Hiragino Sans GB','Noto Serif SC',serif" fontWeight="700">
+            福
+          </text>
+        </motion.g>
+        </g>
+        <Lantern x={70} size={62} delay={0.1} swing={5} />
+        <Lantern x={330} size={62} delay={0.25} swing={6} />
+        <Lantern x={200} size={40} delay={0.4} swing={4} />
+        {[30, 110, 180, 260, 340, 380].map((x, i) => (
+          <Blossom key={i} x={x} delay={i * 0.9} dur={7 + (i % 3)} size={0.8 + (i % 2) * 0.4} />
+        ))}
+      </svg>
+      <div className="absolute inset-x-0 bottom-[7%] flex flex-col items-center px-6 text-center">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={go ? { opacity: 0 } : { opacity: 1, y: 0 }} transition={{ delay: go ? 0 : 1.1 }} className="font-serif text-[30px] font-bold leading-none text-[#ffe08a] [text-shadow:0_2px_0_#5a0507]">
+          Dein Glückskeks
+        </motion.div>
+        <motion.div initial={{ opacity: 0 }} animate={go ? { opacity: 0 } : { opacity: 1 }} transition={{ delay: go ? 0 : 1.4 }} className="mt-1 text-[13px] font-bold uppercase tracking-[0.22em] text-[#ffd9a0]/80">
+          Was das Glück heute für dich bereithält
+        </motion.div>
+        <motion.button
+          type="button"
+          onClick={start}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={go ? { opacity: 0, scale: 0.9 } : { opacity: 1, scale: [1, 1.05, 1] }}
+          transition={go ? { duration: 0.2 } : { opacity: { delay: 1.7 }, scale: { delay: 1.7, duration: 1.4, repeat: Infinity } }}
+          className="mt-4 rounded-full border-[2.4px] border-[#ffe08a] bg-[linear-gradient(180deg,#e8342f,#a3121a)] px-8 py-2.5 font-serif text-[22px] font-bold text-[#ffe08a] shadow-[0_6px_0_#5a0507]"
+        >
+          Glück öffnen
+        </motion.button>
+      </div>
+    </motion.div>
+  )
+}
+
 export default function FortuneCookieDoor({ door }) {
   const music = useMusic()
   const api = useRef(null)
-  const [phase, setPhase] = useState('bag') // bag | cookie | cracking | note
+  const [phase, setPhase] = useState('intro') // intro | bag | cookie | cracking | note
   const [pressure, setPressure] = useState(0)
   const [idx, setIdx] = useState(0) // 0 = Hauptspruch, danach MORE
   const hold = useRef({ on: false, p: 0, raf: 0, last: 0, x0: 0, t0: 0, w: 1, tick: 0 })
@@ -227,6 +404,20 @@ export default function FortuneCookieDoor({ door }) {
     if (phaseRef.current === 'cookie' && wasTap) crack()
   }
 
+  const startIntro = () => {
+    wake()
+    snd.gong()
+    navigator.vibrate?.(60)
+    setTimeout(() => {
+      phaseRef.current = 'bag'
+      setPhase('bag')
+    }, 1500)
+  }
+
+  useEffect(() => {
+    import('./FortuneCookie3D') // vorladen, während das Intro läuft
+  }, [])
+
   const another = () => {
     wake()
     setIdx((i) => i + 1)
@@ -251,11 +442,16 @@ export default function FortuneCookieDoor({ door }) {
   return (
     <DoorLayout door={door}>
       <div className="mx-auto w-full max-w-[460px]">
-        <div className="text-center">
-          <div className="font-hand text-[40px] font-bold leading-none text-ink">Dein Glückskeks</div>
-          <div className="mt-1 text-[14px] font-bold text-ink/70">Was steht heute für dich drin?</div>
-        </div>
+        {phase !== 'intro' && (
+          <div className="text-center">
+            <div className="font-hand text-[40px] font-bold leading-none text-ink">Dein Glückskeks</div>
+            <div className="mt-1 text-[14px] font-bold text-ink/70">Was steht heute für dich drin?</div>
+          </div>
+        )}
 
+        {phase === 'intro' ? (
+          <Intro onStart={startIntro} />
+        ) : (
         <div className="relative mt-3 overflow-hidden rounded-[28px] border-[2.4px] border-ink bg-[radial-gradient(ellipse_at_50%_30%,#4a2412_0%,#1e0f0a_55%,#0b0605_100%)] shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
           {/* warmer Spot */}
           <div className="pointer-events-none absolute left-1/2 top-[-30%] h-[90%] w-[80%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,200,120,0.28),transparent)]" />
@@ -271,6 +467,7 @@ export default function FortuneCookieDoor({ door }) {
           </div>
           <div className="relative min-h-[40px] px-5 pb-4 text-center text-[13px] font-bold uppercase leading-snug tracking-[0.12em] text-[#ffd9a0]/85">{hint}</div>
         </div>
+        )}
 
         <AnimatePresence>
           {phase === 'note' && (
