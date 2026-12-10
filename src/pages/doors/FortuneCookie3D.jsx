@@ -225,23 +225,55 @@ function noiseTexture() {
   return t
 }
 
+function drawPaper(c, text) {
+  const W = c.width
+  const H = c.height
+  const g = c.getContext('2d')
+  g.clearRect(0, 0, W, H)
+  g.fillStyle = '#fffdf6'
+  g.fillRect(0, 0, W, H)
+  g.fillStyle = 'rgba(120,90,40,0.05)'
+  for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2)
+  g.fillStyle = '#c4161c'
+  g.fillRect(0, 10, W, 7)
+  g.fillStyle = '#2c4aa8'
+  g.fillRect(0, H - 17, W, 7)
+  g.fillStyle = '#24100a'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  // Text in max. 2 Zeilen einpassen
+  const words = String(text || '').split(' ')
+  let size = 52
+  let lines = []
+  while (size > 18) {
+    g.font = `italic 700 ${size}px Georgia, serif`
+    lines = []
+    let line = ''
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w
+      if (g.measureText(test).width > W - 70 && line) {
+        lines.push(line)
+        line = w
+      } else line = test
+    }
+    if (line) lines.push(line)
+    if (lines.length <= 2 && lines.every((l) => g.measureText(l).width <= W - 70)) break
+    size -= 2
+  }
+  const lh = size * 1.18
+  const y0 = H / 2 - ((lines.length - 1) * lh) / 2
+  lines.forEach((l, i) => g.fillText(l, W / 2, y0 + i * lh))
+}
+
 function paperTexture() {
   const c = document.createElement('canvas')
-  c.width = 512
-  c.height = 96
-  const g = c.getContext('2d')
-  g.fillStyle = '#fffdf6'
-  g.fillRect(0, 0, 512, 96)
-  g.fillStyle = '#c4161c'
-  g.fillRect(0, 6, 512, 5)
-  g.fillStyle = '#2c4aa8'
-  g.fillRect(0, 85, 512, 5)
-  g.fillStyle = '#7a2a12'
-  g.font = 'italic 30px Georgia, serif'
-  g.textAlign = 'center'
-  g.fillText('Dein Glücksspruch …', 256, 59)
+  c.width = 1024
+  c.height = 200
+  drawPaper(c, '')
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  t.userData = { canvas: c }
   return t
 }
 
@@ -434,7 +466,7 @@ export default function FortuneCookie3D({ apiRef, height = 380 }) {
     pivB.add(cB)
     cookie.add(pivA, pivB)
     // Zettel
-    const paper = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.32), new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: 0.85, side: THREE.DoubleSide }))
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.49), new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: 0.85, side: THREE.DoubleSide }))
     paper.visible = false
     root.add(paper)
     root.add(cookie)
@@ -531,6 +563,11 @@ export default function FortuneCookie3D({ apiRef, height = 380 }) {
         burst(new THREE.Vector3(0, 0, 0.3), 2)
       },
       reset,
+      setPaper: (text) => {
+        const tex = paper.material.map
+        drawPaper(tex.userData.canvas, text)
+        tex.needsUpdate = true
+      },
     }
 
     const resize = () => {

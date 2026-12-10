@@ -12,24 +12,21 @@ const FortuneCookie3D = lazy(() => import('./FortuneCookie3D'))
  * Türchen: 3D-Glückskeks – Beutel aufblähen/platzen lassen, Keks knacken, Zettel lesen.
  */
 
-const MAIN = {
-  quote: 'Glaub an deine Träume – manchmal sind sie schon auf dem Weg zu dir.',
-  sign: 'Von Maxi • Noch ein paar Tage bis zum 25. Dezember in den USA & danach Sonne in Florida.',
-}
-const MORE = [
-  { quote: 'Auch der längste Weg beginnt mit dem ersten Schritt.', sign: 'Laozi' },
+const QUOTES = [
+  { quote: 'Gib jedem Tag die Chance, der schönste deines Lebens zu werden.', sign: 'Mark Twain' },
+  { quote: 'Auch eine Reise von tausend Meilen beginnt mit dem ersten Schritt.', sign: 'Laozi' },
   { quote: 'Es ist besser, ein Licht anzuzünden, als über die Dunkelheit zu klagen.', sign: 'Konfuzius' },
   { quote: 'Glück ist das Einzige, das sich verdoppelt, wenn man es teilt.', sign: 'Albert Schweitzer' },
   { quote: 'Ein Lächeln ist die kürzeste Verbindung zwischen zwei Menschen.', sign: 'Victor Borge' },
-  { quote: 'Die schönsten Dinge im Leben sind keine Dinge.', sign: 'Sprichwort' },
-  { quote: 'Wer Freude schenkt, bekommt sie doppelt zurück.', sign: 'Sprichwort' },
-  { quote: 'Glück ist kein Ziel, sondern eine Art zu reisen.', sign: 'Sprichwort' },
-  { quote: 'Wer lächelt, statt zu toben, ist immer der Stärkere.', sign: 'Japanisches Sprichwort' },
-  { quote: 'Nicht die Dinge, sondern die Momente machen das Leben schön.', sign: 'Sprichwort' },
-  { quote: 'Ein kleines Licht in der Dunkelheit leuchtet weiter als jede Sonne am Tag.', sign: 'Adventsweisheit' },
-  { quote: 'Heute ist ein guter Tag, um glücklich zu sein.', sign: 'Glückskeks-Weisheit' },
-  { quote: 'Das Glück wohnt nicht im Besitz, sondern in der Seele.', sign: 'Demokrit' },
+  { quote: 'Fällst du siebenmal, steh achtmal auf.', sign: 'Japanisches Sprichwort' },
+  { quote: 'Wohin du auch gehst, geh mit deinem ganzen Herzen.', sign: 'Konfuzius' },
+  { quote: 'Und jedem Anfang wohnt ein Zauber inne.', sign: 'Hermann Hesse' },
+  { quote: 'Die beste Zeit, einen Baum zu pflanzen, war vor zwanzig Jahren. Die nächstbeste ist jetzt.', sign: 'Chinesisches Sprichwort' },
+  { quote: 'Wenn der Wind der Veränderung weht, bauen die einen Mauern und die anderen Windmühlen.', sign: 'Chinesisches Sprichwort' },
+  { quote: 'Glück entsteht oft durch Aufmerksamkeit in kleinen Dingen.', sign: 'Wilhelm Busch' },
+  { quote: 'Das Glück wohnt nicht im Besitz und nicht im Gold, das Glück wohnt in der Seele.', sign: 'Demokrit' },
 ]
+const LOOP = './media/music/cookie-loop.mp3'
 
 // ───────────── prozedurale Sounds (Web Audio) ─────────────
 let actx = null
@@ -292,7 +289,7 @@ export default function FortuneCookieDoor({ door }) {
   const api = useRef(null)
   const [phase, setPhase] = useState('intro') // intro | bag | cookie | cracking | note
   const [pressure, setPressure] = useState(0)
-  const [idx, setIdx] = useState(0) // 0 = Hauptspruch, danach MORE
+  const [idx, setIdx] = useState(0) // Index in QUOTES
   const hold = useRef({ on: false, p: 0, raf: 0, last: 0, x0: 0, t0: 0, w: 1, tick: 0 })
   const phaseRef = useRef(phase)
   const noteRef = useRef(null)
@@ -304,7 +301,9 @@ export default function FortuneCookieDoor({ door }) {
     return () => clearTimeout(id)
   }, [phase, idx])
 
-  const note = idx === 0 ? MAIN : MORE[(idx - 1) % MORE.length]
+  const note = QUOTES[idx % QUOTES.length]
+  const noteTextRef = useRef(note.quote)
+  noteTextRef.current = note.quote
 
   // Druck-Schleife
   useEffect(() => {
@@ -340,11 +339,20 @@ export default function FortuneCookieDoor({ door }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const loopRef = useRef(null)
   const wake = () => {
     unlockAudio()
     ac()
-    music.play()
   }
+  // eigene Musik für dieses Türchen, beim Verlassen zurück zur Weihnachtsmusik
+  useEffect(
+    () => () => {
+      loopRef.current?.pause()
+      music.resumeFromMedia()
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
 
   const doPop = (dir) => {
     if (phaseRef.current !== 'bag') return
@@ -365,6 +373,7 @@ export default function FortuneCookieDoor({ door }) {
     snd.crunch()
     snd.paper()
     navigator.vibrate?.([30, 20, 50])
+    api.current?.setPaper(noteTextRef.current)
     api.current?.crack()
     setTimeout(() => {
       setPhase('note')
@@ -406,6 +415,14 @@ export default function FortuneCookieDoor({ door }) {
 
   const startIntro = () => {
     wake()
+    music.play()
+    music.pauseForMedia()
+    if (!loopRef.current) {
+      const a = new Audio(LOOP)
+      a.loop = true
+      loopRef.current = a
+    }
+    loopRef.current.play().catch(() => {})
     snd.gong()
     navigator.vibrate?.(60)
     setTimeout(() => {
