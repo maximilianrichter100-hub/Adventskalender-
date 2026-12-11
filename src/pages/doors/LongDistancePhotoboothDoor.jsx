@@ -21,10 +21,10 @@ const SIZE = 720 // gespeicherte Fotogröße (quadratisch)
 
 // Jede Pose = zwei Hälften: links Maxis Foto (vorab fertig), rechts ihres. Zusammen ein Bild.
 const POSES = [
-  { title: 'Herz', hint: 'Forme mit deiner Hand die rechte Herzhälfte – ganz am linken Bildrand.', maxi: './media/photobooth/maxi1.jpg' },
-  { title: 'Faust-Check', hint: 'Streck deine Faust zum linken Bildrand – dort wartet schon eine andere.', maxi: './media/photobooth/maxi2.jpg' },
-  { title: 'Händchen halten', hint: 'Greif mit offener Hand zum linken Bildrand.', maxi: './media/photobooth/maxi3.jpg' },
-  { title: 'Kuss', hint: 'Lehn dich nach links und spitz die Lippen zum Bildrand.', maxi: './media/photobooth/maxi4.jpg' },
+  { title: 'Herz', hint: 'Forme mit deiner Hand die rechte Herzhälfte – ganz am linken Bildrand.', maxi: './media/photobooth/maxi1.jpg?v=2' },
+  { title: 'Faust-Check', hint: 'Streck deine Faust zum linken Bildrand – dort wartet schon eine andere.', maxi: './media/photobooth/maxi2.jpg?v=2' },
+  { title: 'Händchen halten', hint: 'Greif mit offener Hand zum linken Bildrand.', maxi: './media/photobooth/maxi3.jpg?v=2' },
+  { title: 'Kuss', hint: 'Lehn dich nach links und spitz die Lippen zum Bildrand.', maxi: './media/photobooth/maxi4.jpg?v=2' },
 ]
 
 // ───────────── Pose-Illustrationen (Ghost-Overlay) ─────────────
