@@ -16,49 +16,50 @@ const KEY = isTestMode ? 'photobooth-test' : 'photobooth-v1'
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const SIZE = 720 // gespeicherte Fotogröße (quadratisch)
 
-// ref: optionales Referenzfoto von Maxi (z. B. './media/photobooth/pose1.jpg'), sonst Illustration
+// Jede Pose = zwei Hälften: links Maxis Foto (vorab fertig), rechts ihres. Zusammen ein Bild.
 const POSES = [
-  { title: 'Linke Herz-Hälfte', hint: 'Forme mit einer Hand eine halbe Herzhälfte – Maxi macht die andere.', ref: null },
-  { title: 'Grimasse / Lachen', hint: 'Deine beste Grimasse oder dein lautestes Lachen.', ref: null },
-  { title: 'Hand ans Kinn', hint: 'Ganz nachdenklich, Hand ans Kinn, Blick in die Ferne.', ref: null },
-  { title: 'Finale Pose', hint: 'Luftkuss in die Kamera – zum Abschluss.', ref: null },
+  { title: 'Herz', hint: 'Forme mit deiner Hand die rechte Herzhälfte – ganz am linken Bildrand.', maxi: './media/photobooth/maxi1.jpg' },
+  { title: 'Faust-Check', hint: 'Streck deine Faust zum linken Bildrand – dort wartet schon eine andere.', maxi: './media/photobooth/maxi2.jpg' },
+  { title: 'Händchen halten', hint: 'Greif mit offener Hand zum linken Bildrand.', maxi: './media/photobooth/maxi3.jpg' },
+  { title: 'Kuss', hint: 'Lehn dich nach links und spitz die Lippen zum Bildrand.', maxi: './media/photobooth/maxi4.jpg' },
 ]
 
 // ───────────── Pose-Illustrationen (Ghost-Overlay) ─────────────
 function PoseArt({ i, stroke = '#fff', opacity = 1, dashed = true }) {
   const s = { fill: 'none', stroke, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', strokeDasharray: dashed ? '4 3' : undefined }
+  const hx = i === 3 ? 46 : 64
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" style={{ opacity }} aria-hidden="true">
-      {/* Kopf & Schultern */}
-      <ellipse cx="50" cy="40" rx="15" ry="18" {...s} />
-      <path d="M18 100 C20 76 34 68 50 68 C66 68 80 76 82 100" {...s} />
+      {/* Kopf & Schultern (rechts im Bild) */}
+      <ellipse cx={hx} cy={i === 3 ? 42 : 38} rx="14" ry="17" {...s} />
+      <path d={`M${hx - 32} 100 C${hx - 30} 76 ${hx - 16} 68 ${hx} 68 C${hx + 16} 68 ${hx + 30} 76 ${hx + 32} 100`} {...s} />
+      {/* Markierung linker Bildrand */}
+      <line x1="1.2" y1="6" x2="1.2" y2="94" stroke="#ff8fab" strokeWidth="1.6" strokeDasharray="2 3" />
       {i === 0 && (
         <>
-          <path d="M70 40 C70 30 84 26 86 36 C88 44 80 52 72 60" {...s} />
-          <path d="M72 60 L70 74" {...s} />
-          <text x="78" y="22" fontSize="7" fill={stroke} fontFamily="system-ui" fontWeight="700">½</text>
+          <path d="M1.5 30 C1.5 20 16 16 20 28 C23 38 12 50 1.5 60" {...s} strokeWidth="3" />
+          <path d="M20 36 L40 78" {...s} />
         </>
       )}
       {i === 1 && (
         <>
-          <ellipse cx="50" cy="49" rx="6" ry="5" {...s} />
-          <path d="M42 36 l4 2 M58 36 l-4 2" {...s} />
-          <path d="M28 28 l-6 -5 M72 28 l6 -5 M26 40 h-7 M74 40 h7" {...s} />
+          <rect x="3" y="44" width="16" height="14" rx="5" {...s} strokeWidth="3" />
+          <path d="M8 44 v3 M12 44 v3 M16 44 v3" {...s} />
+          <path d="M19 52 L42 78" {...s} />
         </>
       )}
       {i === 2 && (
         <>
-          <path d="M40 60 C40 54 46 52 52 54 C58 56 60 60 58 64 C56 68 46 68 42 66" {...s} />
-          <path d="M42 66 L34 86" {...s} />
-          <path d="M60 30 C66 26 74 26 80 30" {...s} />
+          <path d="M18 62 C12 62 4 60 2 57 M18 58 C12 56 4 54 2 51 M18 54 C12 52 6 49 4 46 M18 64 C12 66 8 68 6 70" {...s} strokeWidth="2.6" />
+          <path d="M18 54 C22 54 24 62 20 66 L18 64" {...s} />
+          <path d="M22 62 L42 80" {...s} />
         </>
       )}
       {i === 3 && (
         <>
-          <path d="M60 50 C64 46 70 48 70 52 C70 56 64 58 60 56 Z" {...s} />
-          <path d="M66 56 L72 80" {...s} />
-          <path d="M80 34 c0 -3 4 -4 5 -1 c1 -3 5 -2 5 1 c0 3 -5 6 -5 6 c0 0 -5 -3 -5 -6z" {...s} />
-          <path d="M86 18 c0 -2 3 -3 4 -1 c1 -2 4 -1 4 1 c0 2 -4 4 -4 4 c0 0 -4 -2 -4 -4z" {...s} />
+          <path d="M28 46 C30 42 34 43 34 46 C34 49 30 50 28 46 Z" {...s} strokeWidth="2.6" />
+          <path d="M6 36 c0 -3 4 -4 5 -1 c1 -3 5 -2 5 1 c0 3 -5 6 -5 6 c0 0 -5 -3 -5 -6z" {...s} />
+          <path d="M8 56 c0 -2 3 -3 4 -1 c1 -2 4 -1 4 1 c0 2 -4 4 -4 4 c0 0 -4 -2 -4 -4z" {...s} />
         </>
       )}
     </svg>
@@ -137,10 +138,10 @@ const loadImg = (src) =>
   })
 
 // Streifen-Geometrie (Export-Pixel)
-const SW = 600
-const PAD = 30
-const PH = 540
-const GAP = 20
+const PAD = 26
+const PH = 380
+const SW = PAD * 2 + PH * 2
+const GAP = 18
 const FOOT = 120
 const SH = PAD + 4 * PH + 3 * GAP + FOOT
 
@@ -154,26 +155,27 @@ async function renderStrip({ photos, filter, frame, stickers, drawing }) {
   g.fillStyle = frame
   g.fillRect(0, 0, SW, SH)
   const dark = frame === '#1d1b2e' || frame === '#4366c6'
+  const drawPhoto = async (src, adj, x, y) => {
+    g.fillStyle = '#ddd'
+    g.fillRect(x, y, PH, PH)
+    if (!src) return
+    const im = await loadImg(src)
+    const z = adj?.z || 1
+    const sc = (PH / Math.min(im.width, im.height)) * z
+    const w = im.width * sc
+    const h = im.height * sc
+    g.save()
+    g.beginPath()
+    g.rect(x, y, PH, PH)
+    g.clip()
+    g.drawImage(im, x + (PH - w) / 2 + (adj?.x || 0) * PH, y + (PH - h) / 2 + (adj?.y || 0) * PH, w, h)
+    g.restore()
+  }
   for (let i = 0; i < 4; i++) {
     const y = PAD + i * (PH + GAP)
-    const p = photos[i]
-    g.fillStyle = '#ddd'
-    g.fillRect(PAD, y, PH, PH)
-    if (p) {
-      const im = await loadImg(p.img)
-      const z = p.adj?.z || 1
-      const s = (PH / Math.min(im.width, im.height)) * z
-      const w = im.width * s
-      const h = im.height * s
-      g.save()
-      g.beginPath()
-      g.rect(PAD, y, PH, PH)
-      g.clip()
-      g.drawImage(im, PAD + (PH - w) / 2 + (p.adj?.x || 0) * PH, y + (PH - h) / 2 + (p.adj?.y || 0) * PH, w, h)
-      g.restore()
-      applyFilter(g, PAD, y, PH, PH, filter)
-    }
-    // Label
+    await drawPhoto(POSES[i].maxi, null, PAD, y)
+    await drawPhoto(photos[i]?.img, photos[i]?.adj, PAD + PH, y)
+    applyFilter(g, PAD, y, PH * 2, PH, filter)
     g.font = '700 20px system-ui, sans-serif'
     const label = `${i + 1} · ${POSES[i].title}`
     const tw = g.measureText(label).width
@@ -368,6 +370,18 @@ function Photo({ t, filter = 'orig', className = '' }) {
   )
 }
 
+function Pair({ i, t, filter = 'orig', className = '' }) {
+  const css = FILTERS.find((f) => f.id === filter)?.css
+  return (
+    <div className={`grid grid-cols-2 ${className}`}>
+      <div className="relative overflow-hidden bg-[#ddd]">
+        <img src={POSES[i].maxi} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ filter: css }} />
+      </div>
+      {t ? <Photo t={t} filter={filter} className="h-full w-full bg-[#ddd]" /> : <div className="bg-[#ddd]" />}
+    </div>
+  )
+}
+
 // ───────────── Haupt-Komponente ─────────────
 export default function LongDistancePhotoboothDoor({ door }) {
   const [st, setSt] = useState(loadState)
@@ -379,6 +393,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
   })
   const [mode, setMode] = useState('normal') // normal | revise
   const [review, setReview] = useState(null) // try-id in Prüfung
+  const [reveal, setReveal] = useState(null) // Slot, dessen gemeinsames Bild gezeigt wird
   const [cam, setCam] = useState('off') // off | on | error
   const [ghost, setGhost] = useState(true)
   const [count, setCount] = useState(0)
@@ -436,7 +451,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
       videoRef.current.srcObject = streamRef.current
       videoRef.current.play().catch(() => {})
     }
-  }, [cam, phase, review])
+  }, [cam, phase, review, reveal])
 
   const addTry = (img) => {
     const id = `t${Date.now()}`
@@ -503,13 +518,21 @@ export default function LongDistancePhotoboothDoor({ door }) {
 
   const accept = () => {
     setReview(null)
+    setReveal(slot)
+    beep(784, 0.1, 0.1)
+    setTimeout(() => beep(1175, 0.18, 0.1), 120)
+    setTimeout(() => {
+      confetti({ particleCount: 90, spread: 90, origin: { y: 0.45 }, colors: ['#ff3b6b', '#ff8fab', '#ffd56a', '#ffffff'], zIndex: 9999 })
+      navigator.vibrate?.([40, 30, 80])
+    }, 900)
+  }
+
+  const nextAfterReveal = () => {
+    setReveal(null)
     const a = st.active
-    if (mode === 'normal') {
-      const next = [0, 1, 2, 3].find((i) => i > slot && !a[i]) ?? [0, 1, 2, 3].find((i) => !a[i])
-      if (next === undefined) {
-        finishShoot()
-      } else setSlot(next)
-    }
+    const next = [0, 1, 2, 3].find((i) => i > slot && !a[i]) ?? [0, 1, 2, 3].find((i) => !a[i])
+    if (next === undefined) finishShoot()
+    else if (mode === 'normal') setSlot(next)
   }
 
   const finishShoot = () => {
@@ -522,6 +545,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
 
   const goSlot = (i) => {
     setSlot(i)
+    setReveal(null)
     const m = phase === 'strip' ? 'revise' : mode
     if (phase === 'strip') setMode('revise')
     setReview(st.active[i] && m === 'revise' ? st.active[i] : null)
@@ -672,7 +696,6 @@ export default function LongDistancePhotoboothDoor({ door }) {
 
   // ───────────── Ansichten ─────────────
   const reviewTry = review ? tryById(review) : null
-  const poseRef = POSES[slot].ref
 
   const slotBar = (
     <div className="grid grid-cols-4 gap-2">
@@ -695,7 +718,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
       <div className="mx-auto w-full max-w-[460px]">
         <div className="text-center">
           <div className="font-hand text-[40px] font-bold leading-none text-ink">Long-Distance Photobooth</div>
-          <div className="mt-1 text-[14px] font-bold text-ink/70">4 Posen · Maxi macht sie vor, du machst sie nach</div>
+          <div className="mt-1 text-[14px] font-bold text-ink/70">Maxi hat seine Hälfte schon fotografiert – du machst die andere</div>
         </div>
 
         <div className="mt-3">
@@ -726,18 +749,47 @@ export default function LongDistancePhotoboothDoor({ door }) {
 
               {/* Pose-Ansage */}
               <div className="mt-3 flex items-stretch gap-3 rounded-[18px] border-2 border-ink bg-white p-3 shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
-                <div className="h-[74px] w-[74px] shrink-0 overflow-hidden rounded-[12px] bg-[#2a1d55]">
-                  {poseRef ? <img src={poseRef} alt="" className="h-full w-full object-cover" /> : <PoseArt i={slot} stroke="#ffd56a" dashed={false} />}
+                <div className="flex h-[74px] w-[120px] shrink-0 overflow-hidden rounded-[12px] bg-[#2a1d55]">
+                  <div className="flex w-1/2 items-center justify-center border-r border-dashed border-[#ff8fab] bg-[#1a1236] text-[22px] font-black text-white/25">?</div>
+                  <div className="w-1/2">
+                    <PoseArt i={slot} stroke="#ffd56a" dashed={false} />
+                  </div>
                 </div>
                 <div className="min-w-0">
                   <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#ff3b6b]">
-                    Shot {slot + 1} von 4 · Maxis Pose
+                    Shot {slot + 1} von 4 · deine Hälfte
                   </div>
                   <div className="font-hand text-[26px] font-bold leading-none text-ink">{POSES[slot].title}</div>
                   <div className="mt-1 text-[13px] font-semibold leading-snug text-ink/70">{POSES[slot].hint}</div>
                 </div>
               </div>
 
+              {reveal !== null ? (
+                <div className="mt-3">
+                  <div className="relative overflow-hidden rounded-[22px] border-[2.4px] border-ink bg-white p-2 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
+                    <div className="relative grid aspect-[2/1] grid-cols-2 overflow-hidden rounded-[14px]">
+                      <motion.div className="relative overflow-hidden" initial={{ x: '-110%' }} animate={{ x: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1], delay: 0.2 }}>
+                        <img src={POSES[reveal].maxi} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                      </motion.div>
+                      <Photo t={activeOf(reveal)} className="h-full w-full" />
+                      <motion.div className="pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(255,255,255,0.9),transparent)]" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0] }} transition={{ delay: 1, duration: 0.8 }} />
+                    </div>
+                  </div>
+                  <motion.div className="mt-3 text-center" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }}>
+                    <div className="font-hand text-[34px] font-bold leading-none text-ink">Zusammen: {POSES[reveal].title}</div>
+                    <div className="mt-1 text-[13px] font-bold text-ink/60">Links Maxi, rechts du</div>
+                  </motion.div>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => { setReveal(null); setReview(null) }} className="flex items-center justify-center gap-2 rounded-[16px] border-2 border-ink bg-white py-3 text-[15px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
+                      <RotateCcw className="h-4 w-4" /> Nochmal
+                    </button>
+                    <button type="button" onClick={nextAfterReveal} className="btn-accent flex items-center justify-center gap-2 !text-[17px]">
+                      {[0, 1, 2, 3].every((i) => st.active[i]) ? 'Zum Fotostreifen' : 'Nächste Pose'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              <>
               {/* Kamera / Prüfung */}
               <div className="relative mt-3 aspect-square overflow-hidden rounded-[22px] border-[2.4px] border-ink bg-[#120d24] shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
                 {reviewTry ? (
@@ -765,7 +817,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
                     )}
                     {ghost && (
                       <div className="pointer-events-none absolute inset-0">
-                        {poseRef ? <img src={poseRef} alt="" className="h-full w-full object-cover opacity-30" /> : <PoseArt i={slot} opacity={0.75} />}
+                        <PoseArt i={slot} opacity={0.75} />
                       </div>
                     )}
                     <AnimatePresence>
@@ -797,7 +849,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
                       <RotateCcw className="h-4 w-4" /> Neuer Take
                     </button>
                     <button type="button" onClick={accept} className="btn-accent flex items-center justify-center gap-2 !text-[17px]">
-                      <Check className="h-5 w-5" /> {mode === 'normal' ? (doneCount === 4 && ![0, 1, 2, 3].some((i) => i !== slot && !st.active[i]) ? 'Fertig!' : 'Passt – weiter') : 'Übernehmen'}
+                      <Check className="h-5 w-5" /> Passt – weiter
                     </button>
                   </div>
                 </div>
@@ -814,9 +866,11 @@ export default function LongDistancePhotoboothDoor({ door }) {
                   </button>
                 </div>
               )}
+              </>
+              )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
 
-              {doneCount === 4 && !reviewTry && (
+              {doneCount === 4 && !reviewTry && reveal === null && (
                 <button type="button" onClick={finishShoot} className="btn-accent mt-4 w-full">
                   Zum Fotostreifen
                 </button>
@@ -828,18 +882,18 @@ export default function LongDistancePhotoboothDoor({ door }) {
             <div>
               {/* Automat mit Schlitz */}
               <div className="relative mx-auto w-[86%]">
-                <div className="relative z-10 h-[46px] rounded-t-[18px] border-[2.4px] border-ink bg-[linear-gradient(180deg,#ff5464,#c42634)]">
+                <div className="relative z-[1] h-[46px] rounded-t-[18px] border-[2.4px] border-ink bg-[linear-gradient(180deg,#ff5464,#c42634)]">
                   <div className="absolute bottom-2 left-1/2 h-[8px] w-[66%] -translate-x-1/2 rounded-full bg-[#1a1236]" />
                   <div className="absolute left-4 top-2 text-[10px] font-extrabold tracking-[0.2em] text-[#ffd56a]">PHOTOBOOTH</div>
                 </div>
                 <div className="relative overflow-hidden">
-                  <motion.div ref={stripRef} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ duration: 1.6, ease: [0.3, 0.6, 0.3, 1] }} className="relative mx-auto w-[60%] shadow-[0_10px_24px_rgba(0,0,0,0.25)]" style={{ aspectRatio: `${SW} / ${SH}`, background: st.frame }} onPointerMove={onStMove} onPointerUp={onStUp} onClick={() => setSelSticker(null)}>
+                  <motion.div ref={stripRef} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ duration: 1.6, ease: [0.3, 0.6, 0.3, 1] }} className="relative mx-auto w-[78%] shadow-[0_10px_24px_rgba(0,0,0,0.25)]" style={{ aspectRatio: `${SW} / ${SH}`, background: st.frame }} onPointerMove={onStMove} onPointerUp={onStUp} onClick={() => setSelSticker(null)}>
                     {[0, 1, 2, 3].map((i) => {
                       const t = activeOf(i)
                       return (
-                        <div key={i} className="absolute" style={{ left: `${(PAD / SW) * 100}%`, top: `${((PAD + i * (PH + GAP)) / SH) * 100}%`, width: `${(PH / SW) * 100}%`, height: `${(PH / SH) * 100}%` }}>
-                          <button type="button" onClick={() => tool === 'none' && goSlot(i)} className="block h-full w-full bg-[#ddd]">
-                            {t && <Photo t={t} filter={st.filter} className="h-full w-full" />}
+                        <div key={i} className="absolute" style={{ left: `${(PAD / SW) * 100}%`, top: `${((PAD + i * (PH + GAP)) / SH) * 100}%`, width: `${((PH * 2) / SW) * 100}%`, height: `${(PH / SH) * 100}%` }}>
+                          <button type="button" onClick={() => tool === 'none' && goSlot(i)} className="block h-full w-full">
+                            <Pair i={i} t={t} filter={st.filter} className="h-full w-full" />
                           </button>
                           <div className="pointer-events-none absolute bottom-[6%] left-[3%] rounded-full bg-black/45 px-1.5 text-[7px] font-bold text-white">
                             {i + 1} · {POSES[i].title}
