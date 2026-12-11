@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { Camera, Upload, RotateCcw, Check, Eye, EyeOff, Download, Send, History, X, Pencil, Sticker as StickerIcon, Trash2, ChevronLeft, Images } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import DoorLayout from '../DoorLayout'
 import { unlockAudio } from './sfx'
 import { useMusic } from '../../context/MusicContext'
@@ -305,53 +306,149 @@ function persist(state) {
   return s
 }
 
-// ───────────── Kabine (Intro) ─────────────
-function Booth({ onEnter }) {
+// ───────────── Skizzen-Stil ─────────────
+const INK = '#161616'
+const PAPER = '#f4f2ec'
+const HAND = "'Caveat', 'Bradley Hand', cursive"
+const SKETCH_CSS = `
+  .sk { border: 2.5px solid ${INK}; border-radius: 16px 5px 18px 6px / 6px 18px 5px 16px; background: #fbfaf6; }
+  .sk2 { border: 2.5px solid ${INK}; border-radius: 10px 4px 12px 5px / 5px 12px 4px 10px; box-shadow: inset 0 0 0 7px #fbfaf6, inset 0 0 0 9.5px ${INK}; background: #fbfaf6; }
+  .skbtn { border: 2.5px solid ${INK}; border-radius: 14px 5px 15px 6px / 6px 15px 5px 14px; background: #fff; font-weight: 700; color: ${INK}; transition: transform .1s; }
+  .skbtn:active { transform: translate(1px, 2px) rotate(-0.5deg); }
+  .hand { font-family: ${HAND}; }
+  .pb-paper { background-color: ${PAPER}; background-image: radial-gradient(rgba(0,0,0,0.035) 1px, transparent 1px); background-size: 7px 7px; }
+`
+
+// gezeichnete Linie, die sich selbst „malt“
+function D({ d, w = 2.6, delay = 0, fill = 'none', dur = 0.9, ...rest }) {
+  return <motion.path d={d} fill={fill} stroke={INK} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: dur, delay, ease: 'easeInOut' }} {...rest} />
+}
+// leicht wackeliges Rechteck
+const wr = (x, y, w, h, j = 1.6) => `M${x} ${y + j * 0.3} L${x + w * 0.5} ${y - j * 0.4} L${x + w} ${y + j * 0.2} L${x + w + j * 0.3} ${y + h * 0.5} L${x + w - j * 0.2} ${y + h} L${x + w * 0.5} ${y + h + j * 0.5} L${x} ${y + h - j * 0.2} L${x - j * 0.3} ${y + h * 0.5} Z`
+
+// ───────────── Kabine von außen ─────────────
+function BoothOutside({ onEnter, leaving }) {
   return (
-    <div className="relative overflow-hidden rounded-[28px] border-[2.4px] border-ink bg-[radial-gradient(ellipse_at_50%_20%,#3b2a7a,#1a1236_70%)] shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-      <svg viewBox="0 0 400 460" className="block w-full" aria-hidden="true">
+    <motion.div className="relative" animate={leaving ? { scale: 2.4, x: '-8%', opacity: 0 } : { scale: 1, opacity: 1 }} transition={{ duration: 0.85, ease: [0.5, 0, 0.7, 0.4] }} style={{ transformOrigin: '62% 60%' }}>
+      <svg viewBox="0 0 400 430" className="block w-full overflow-visible" aria-hidden="true">
         <defs>
-          <linearGradient id="pb-body" x1="0" x2="1">
-            <stop offset="0" stopColor="#d8323f" />
-            <stop offset="0.5" stopColor="#ff5464" />
-            <stop offset="1" stopColor="#b3202c" />
-          </linearGradient>
-          <linearGradient id="pb-curtain" x1="0" x2="1">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <stop key={i} offset={i / 8} stopColor={i % 2 ? '#4a2a8a' : '#6b46c1'} />
-            ))}
-          </linearGradient>
+          <filter id="pb-rough">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" />
+            <feDisplacementMap in="SourceGraphic" scale="2.2" />
+          </filter>
+          <pattern id="pb-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke={INK} strokeWidth="1.4" />
+          </pattern>
         </defs>
-        <rect x="80" y="70" width="240" height="370" rx="14" fill="url(#pb-body)" stroke="#1a1236" strokeWidth="4" />
-        <rect x="92" y="30" width="216" height="52" rx="10" fill="#1a1236" stroke="#ffd56a" strokeWidth="3" />
-        <text x="200" y="65" textAnchor="middle" fontSize="27" fontWeight="900" fill="#ffd56a" fontFamily="Georgia, serif" letterSpacing="3">
-          PHOTOBOOTH
-        </text>
-        {Array.from({ length: 12 }).map((_, i) => (
-          <motion.circle key={i} cx={102 + i * 17.8} cy="38" r="3" fill="#fff3b0" animate={{ opacity: [1, 0.25, 1] }} transition={{ duration: 0.9, repeat: Infinity, delay: (i % 3) * 0.3 }} />
-        ))}
-        <rect x="110" y="100" width="130" height="300" rx="6" fill="url(#pb-curtain)" stroke="#1a1236" strokeWidth="3" />
-        <motion.path d="M110 100 Q150 250 120 400" stroke="#2a1660" strokeWidth="3" fill="none" animate={{ x: [0, 5, 0] }} transition={{ duration: 3, repeat: Infinity }} />
-        <rect x="252" y="110" width="56" height="70" rx="6" fill="#1a1236" />
-        <circle cx="280" cy="145" r="20" fill="#2c4aa8" stroke="#ffd56a" strokeWidth="3" />
-        <circle cx="280" cy="145" r="9" fill="#0d0a1f" />
-        <circle cx="285" cy="140" r="3" fill="#fff" opacity="0.7" />
-        <rect x="256" y="300" width="48" height="10" rx="3" fill="#1a1236" />
-        <motion.g animate={{ y: [0, 8, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>
-          <rect x="262" y="306" width="36" height="74" rx="2" fill="#fffdf6" stroke="#1a1236" strokeWidth="2" />
-          {[0, 1, 2].map((k) => (
-            <rect key={k} x="266" y={312 + k * 22} width="28" height="18" fill={['#ff8fab', '#8fd3ff', '#ffd56a'][k]} />
+        <g filter="url(#pb-rough)">
+          {/* Schild */}
+          <D d={wr(28, 18, 250, 58)} delay={0} />
+          <D d={wr(36, 25, 234, 44)} delay={0.15} w={2} />
+          <motion.text x="153" y="58" textAnchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs" fontSize="30" fontFamily="Inter, system-ui, sans-serif" fontWeight="500" fill={INK} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
+            PHOTOBOOTH
+          </motion.text>
+          <D d="M70 76 V96 M78 76 V96 M226 76 V96 M234 76 V96" delay={0.3} w={2} />
+          {/* Kabine */}
+          <D d={wr(20, 96, 362, 300)} delay={0.2} dur={1.2} />
+          <D d="M20 112 L382 112" delay={0.4} />
+          <D d="M200 112 L202 396" delay={0.5} />
+          <D d="M300 112 L301 396" delay={0.55} />
+          {/* Schaufenster mit Maxis Streifen */}
+          <D d={wr(38, 128, 144, 104)} delay={0.6} />
+          <D d={wr(46, 136, 128, 88)} delay={0.7} w={2} />
+          <motion.g initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}>
+            <g transform="rotate(-4 110 180)">
+              <rect x="94" y="142" width="34" height="76" fill="#fff" stroke={INK} strokeWidth="1.6" />
+              {[0, 1, 2, 3].map((k) => (
+                <g key={k}>
+                  <rect x="97" y={145 + k * 18} width="14" height="15" fill="url(#pb-hatch)" stroke={INK} strokeWidth="1" />
+                  <rect x="111" y={145 + k * 18} width="14" height="15" fill="none" stroke={INK} strokeWidth="1" strokeDasharray="2 2" />
+                </g>
+              ))}
+            </g>
+          </motion.g>
+          {/* Münzschlitz */}
+          <D d={wr(64, 262, 30, 30)} delay={0.8} w={2.2} />
+          <D d="M79 270 V284 M74 279 L79 284 L84 279" delay={0.9} w={1.8} />
+          <D d={wr(64, 298, 30, 62)} delay={0.85} w={2.2} />
+          <D d="M73 306 V352 M85 306 V352 M73 330 H85" delay={0.95} w={1.6} />
+          {/* Vorhang */}
+          {[214, 232, 250, 268, 286].map((x, k) => (
+            <D key={x} d={`M${x} 114 C${x - 8} 160 ${x + 10} 200 ${x - 4} 250 C${x - 10} 290 ${x + 6} 320 ${x + 2} 352`} delay={0.7 + k * 0.08} w={2} />
           ))}
+          <D d="M206 352 C230 360 260 344 296 356" delay={1.1} w={2} />
+          {/* Hocker */}
+          <D d="M226 356 C226 346 286 346 286 356 C286 366 226 366 226 356 Z" delay={1.15} w={2.2} />
+          <D d="M252 366 V388 M266 366 V388 M238 392 C240 384 280 384 282 392 C280 398 240 398 238 392Z" delay={1.25} w={2} />
+          {/* Spiegel */}
+          <D d={wr(314, 130, 54, 120)} delay={0.75} />
+          <D d="M326 146 l12 -8 M328 154 l14 -10 M344 238 l14 -10 M350 244 l10 -7" delay={1.2} w={1.6} />
+        </g>
+        {/* Handschrift-Notizen */}
+        <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}>
+          <D d="M172 236 C180 244 178 252 170 256" delay={1.5} w={1.8} />
+          <D d="M166 238 L172 234 L176 241" delay={1.6} w={1.8} />
+          <text x="146" y="270" textAnchor="middle" fontSize="16" fontFamily={HAND} fontWeight="700" fill={INK}>
+            Maxis Reihe
+          </text>
+          <text x="146" y="286" textAnchor="middle" fontSize="16" fontFamily={HAND} fontWeight="700" fill={INK}>
+            ist schon fertig
+          </text>
         </motion.g>
-        <text x="280" y="232" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff" fontFamily="system-ui">4 POSEN</text>
-        <text x="280" y="250" textAnchor="middle" fontSize="11" fontWeight="800" fill="#ffd56a" fontFamily="system-ui">1 STREIFEN</text>
+        {/* Zettel am Münzschlitz */}
+        <motion.g initial={{ opacity: 0, rotate: -20, x: -10 }} animate={{ opacity: 1, rotate: 0, x: 0 }} transition={{ delay: 1.8, type: 'spring', stiffness: 120 }} style={{ originX: '120px', originY: '330px' }}>
+          <g transform="translate(4 22) rotate(-7 128 330)">
+            <rect x="100" y="310" width="78" height="46" fill="#fff6b8" stroke={INK} strokeWidth="1.4" />
+            <rect x="126" y="304" width="26" height="10" fill="rgba(200,200,200,0.7)" transform="rotate(4 139 309)" />
+            <text x="139" y="330" textAnchor="middle" fontSize="15" fontFamily={HAND} fontWeight="700" fill={INK}>
+              schon bezahlt!
+            </text>
+            <text x="139" y="348" textAnchor="middle" fontSize="14" fontFamily={HAND} fill={INK}>
+              – M.
+            </text>
+          </g>
+        </motion.g>
+        {/* Preis-Plakette */}
+        <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2, type: 'spring', stiffness: 160, damping: 10 }} style={{ originX: '342px', originY: '312px' }}>
+          <path d="M342 282 C366 282 374 298 372 314 C370 332 356 342 340 340 C322 338 310 326 312 310 C314 292 326 282 342 282Z" fill="#fbfaf6" stroke={INK} strokeWidth="2.2" />
+          <text x="342" y="308" textAnchor="middle" fontSize="19" fontFamily={HAND} fontWeight="700" fill={INK}>
+            0 €
+          </text>
+          <text x="342" y="327" textAnchor="middle" fontSize="15" fontFamily={HAND} fontWeight="700" fill={INK}>
+            = 4 Bilder
+          </text>
+        </motion.g>
       </svg>
-      <div className="absolute inset-x-0 bottom-5 flex flex-col items-center px-6 text-center">
-        <motion.button type="button" onClick={onEnter} whileTap={{ scale: 0.95 }} animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 1.4, repeat: Infinity }} className="btn-accent !text-[22px]">
-          Kabine betreten
-        </motion.button>
-      </div>
-    </div>
+      {/* Eintreten-Schild am Vorhang */}
+      <motion.button
+        type="button"
+        onClick={onEnter}
+        initial={{ opacity: 0, y: -14, rotate: -8 }}
+        animate={{ opacity: 1, y: 0, rotate: [-2, 2, -2] }}
+        transition={{ opacity: { delay: 1.6 }, y: { delay: 1.6, type: 'spring' }, rotate: { delay: 2, duration: 2.6, repeat: Infinity, ease: 'easeInOut' } }}
+        className="skbtn absolute flex items-center gap-1.5 px-3 py-1.5 text-[17px]"
+        style={{ left: '52%', top: '50%', background: '#fbfaf6', boxShadow: `inset 0 0 0 3px #fbfaf6, inset 0 0 0 5px ${INK}` }}
+      >
+        eintreten <span aria-hidden="true">→</span>
+      </motion.button>
+    </motion.div>
+  )
+}
+
+// Umschalter s/w ↔ Farbe (gezeichneter Hebel)
+function Lever({ color, onToggle }) {
+  return (
+    <button type="button" onClick={onToggle} className="flex items-center gap-4 text-[18px]" aria-label="Farbe umschalten">
+      <span className={color ? 'opacity-40' : 'font-bold'}>s/w</span>
+      <svg viewBox="0 0 70 34" className="h-8 w-16" aria-hidden="true">
+        <rect x="6" y="11" width="58" height="12" rx="6" fill="#fbfaf6" stroke={INK} strokeWidth="2.4" />
+        <motion.g animate={{ x: color ? 26 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+          <circle cx="20" cy="17" r="12" fill="#fbfaf6" stroke={INK} strokeWidth="2.4" />
+          <circle cx="20" cy="17" r="4" fill={INK} />
+        </motion.g>
+      </svg>
+      <span className={color ? 'font-bold' : 'opacity-40'}>Farbe</span>
+    </button>
   )
 }
 
@@ -387,6 +484,8 @@ function Pair({ i, t, filter = 'orig', className = '' }) {
 // ───────────── Haupt-Komponente ─────────────
 export default function LongDistancePhotoboothDoor({ door }) {
   const music = useMusic()
+  const navigate = useNavigate()
+  const [leaving, setLeaving] = useState(false)
   const loopRef = useRef(null)
   // eigene Musik für dieses Türchen, beim Verlassen zurück zur Weihnachtsmusik
   useEffect(
@@ -717,19 +816,33 @@ export default function LongDistancePhotoboothDoor({ door }) {
     await saveBlob(blob, 'photobooth-trys.json')
   }
 
+  const enter = () => {
+    if (leaving) return
+    startLoop()
+    startCam()
+    setLeaving(true)
+    beep(520, 0.25, 0.05)
+    setTimeout(() => {
+      setPhase('shoot')
+      setLeaving(false)
+    }, 820)
+  }
+
   // ───────────── Ansichten ─────────────
   const reviewTry = review ? tryById(review) : null
+  const colorMode = st.filter !== 'bw'
+  const allDone = [0, 1, 2, 3].every((i) => st.active[i])
 
   const slotBar = (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="flex items-center justify-center gap-2">
       {POSES.map((p, i) => {
         const t = activeOf(i)
-        const n = st.trys.filter((x) => x.slot === i).length
         const cur = phase === 'shoot' && i === slot
+        const n = st.trys.filter((x) => x.slot === i).length
         return (
-          <button key={i} type="button" onClick={() => goSlot(i)} className={`relative aspect-square overflow-hidden rounded-[12px] border-2 ${cur ? 'border-[#ff3b6b] ring-2 ring-[#ff3b6b]/40' : 'border-ink'} bg-white`}>
-            {t ? <Photo t={t} className="h-full w-full" /> : <div className="flex h-full items-center justify-center text-[18px] font-extrabold text-ink/30">{i + 1}</div>}
-            {n > 1 && <span className="absolute right-1 top-1 rounded-full bg-ink px-1.5 text-[10px] font-extrabold text-white">{n}</span>}
+          <button key={i} type="button" onClick={() => goSlot(i)} className="sk relative h-12 w-12 overflow-hidden !rounded-[8px_3px_9px_4px]" style={cur ? { boxShadow: `0 0 0 3px ${PAPER}, 0 0 0 5px #ff3b6b` } : undefined} aria-label={`Shot ${i + 1}`}>
+            {t ? <Photo t={t} filter={st.filter} className="h-full w-full" /> : <span className="hand text-[22px] font-bold">{i + 1}</span>}
+            {n > 1 && <span className="absolute right-0.5 top-0.5 rounded-full bg-[#161616] px-1 text-[9px] font-extrabold text-white">{n}</span>}
           </button>
         )
       })}
@@ -738,180 +851,234 @@ export default function LongDistancePhotoboothDoor({ door }) {
 
   return (
     <DoorLayout door={door}>
-      <div className="mx-auto w-full max-w-[460px]" onClickCapture={() => !loopRef.current && startLoop()}>
-        <div className="text-center">
-          <div className="font-hand text-[40px] font-bold leading-none text-ink">Long-Distance Photobooth</div>
-          <div className="mt-1 text-[14px] font-bold text-ink/70">Maxi hat seine Hälfte schon fotografiert – du machst die andere</div>
-        </div>
+      <style>{SKETCH_CSS}</style>
+      <motion.div
+        className="pb-paper fixed inset-0 z-[70] overflow-y-auto text-[#161616]"
+        initial={{ clipPath: 'circle(0% at 50% 45%)' }}
+        animate={{ clipPath: 'circle(150% at 50% 45%)' }}
+        transition={{ duration: 0.9, ease: [0.6, 0, 0.3, 1] }}
+        onClickCapture={() => !loopRef.current && startLoop()}
+      >
+        <div className={`mx-auto w-full max-w-[460px] px-4 pb-16 ${isTestMode ? 'pt-[52px]' : 'pt-[max(14px,env(safe-area-inset-top))]'}`}>
+          {/* Kopfzeile */}
+          <div className="flex items-center justify-between">
+            <button type="button" onClick={() => navigate('/')} className="skbtn flex items-center gap-1 px-3 py-1 text-[14px]">
+              <ChevronLeft className="h-4 w-4" /> Zurück zur Winterwelt
+            </button>
+            <div className="hand text-[24px] font-bold">Türchen {door.day}</div>
+          </div>
 
-        <div className="mt-3">
+          {/* ── Außen ── */}
           {phase === 'booth' && (
-            <Booth
-              onEnter={() => {
-                startLoop()
-                setPhase('shoot')
-                startCam()
-              }}
-            />
+            <div className="mt-[8vh]">
+              <BoothOutside onEnter={enter} leaving={leaving} />
+              <motion.div className="hand mt-4 text-center text-[22px] leading-tight" initial={{ opacity: 0 }} animate={{ opacity: leaving ? 0 : 1 }} transition={{ delay: leaving ? 0 : 2.2 }}>
+                Eure Bilder werden zusammen gedruckt –<br />
+                du machst nur noch deine Hälfte.
+              </motion.div>
+            </div>
           )}
 
+          {/* ── Innen: Aufnahme ── */}
           {phase === 'shoot' && (
-            <div>
-              {/* Modus */}
-              <div className="mb-3 grid grid-cols-2 rounded-full border-2 border-ink bg-white p-1 text-[13px] font-extrabold">
+            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }} className="mt-5">
+              {/* Anzeige-Display */}
+              <div className="sk2 flex items-center gap-3 px-4 py-3">
+                <div className="flex h-[58px] w-[96px] shrink-0 overflow-hidden rounded-[6px] border-2 border-[#161616]">
+                  <div className="hand flex w-1/2 items-center justify-center border-r-2 border-dashed border-[#161616] bg-[repeating-linear-gradient(45deg,#ddd_0_2px,transparent_2px_6px)] text-[22px] font-bold">M</div>
+                  <div className="w-1/2 bg-[#fbfaf6]">
+                    <PoseArt i={slot} stroke={INK} dashed={false} />
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] opacity-60">
+                    Bild {slot + 1} von 4 · deine Hälfte
+                  </div>
+                  <div className="hand text-[30px] font-bold leading-none">{POSES[slot].title}</div>
+                  <div className="mt-0.5 text-[13px] leading-snug opacity-75">{POSES[slot].hint}</div>
+                </div>
+              </div>
+
+              <div className="mt-4">{slotBar}</div>
+              <div className="mt-2 flex justify-center gap-4 text-[13px] font-semibold">
                 {[
                   ['normal', 'Normal produzieren'],
                   ['revise', 'Revidieren'],
                 ].map(([m, l]) => (
-                  <button key={m} type="button" onClick={() => setMode(m)} className={`rounded-full py-1.5 ${mode === m ? 'bg-ink text-white' : 'text-ink'}`}>
+                  <button key={m} type="button" onClick={() => setMode(m)} className={mode === m ? 'underline decoration-2 underline-offset-4' : 'opacity-50'}>
                     {l}
                   </button>
                 ))}
               </div>
-              {slotBar}
-              {mode === 'revise' && <div className="mt-1.5 text-center text-[12px] font-bold text-ink/60">Tippe auf einen Shot, um ihn neu zu machen oder zuzuschneiden.</div>}
 
-              {/* Pose-Ansage */}
-              <div className="mt-3 flex items-stretch gap-3 rounded-[18px] border-2 border-ink bg-white p-3 shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
-                <div className="flex h-[74px] w-[120px] shrink-0 overflow-hidden rounded-[12px] bg-[#2a1d55]">
-                  <div className="flex w-1/2 items-center justify-center border-r border-dashed border-[#ff8fab] bg-[#1a1236] text-[22px] font-black text-white/25">?</div>
-                  <div className="w-1/2">
-                    <PoseArt i={slot} stroke="#ffd56a" dashed={false} />
-                  </div>
+              {/* Kamera-Fenster */}
+              <div className="relative ml-[17%] mt-4 w-[76%]">
+                <div className="hand absolute -left-[22%] top-[40%] w-[19%] text-[16px] font-bold leading-none">
+                  Augen-
+                  <br />
+                  höhe
+                  <svg viewBox="0 0 40 16" className="mt-0.5 w-full" aria-hidden="true">
+                    <path d="M2 8 C14 6 26 6 36 8 M30 3 L37 8 L30 13" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#ff3b6b]">
-                    Shot {slot + 1} von 4 · deine Hälfte
-                  </div>
-                  <div className="font-hand text-[26px] font-bold leading-none text-ink">{POSES[slot].title}</div>
-                  <div className="mt-1 text-[13px] font-semibold leading-snug text-ink/70">{POSES[slot].hint}</div>
+                <div className="sk2 p-[14px]">
+                  {reveal !== null ? (
+                    <div className="relative">
+                      <div className="relative grid aspect-[2/1] grid-cols-2 overflow-hidden border-2 border-[#161616] bg-[#ddd]">
+                        <motion.div className="relative overflow-hidden" initial={{ x: '-110%' }} animate={{ x: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1], delay: 0.2 }}>
+                          <img src={POSES[reveal].maxi} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ filter: FILTERS.find((f) => f.id === st.filter)?.css }} />
+                        </motion.div>
+                        <Photo t={activeOf(reveal)} filter={st.filter} className="h-full w-full" />
+                        <motion.div className="pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(255,255,255,0.95),transparent)]" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0] }} transition={{ delay: 1, duration: 0.8 }} />
+                      </div>
+                      <div className="hand mt-2 flex justify-between px-1 text-[17px] font-bold">
+                        <span>← Maxi</span>
+                        <span>du →</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative aspect-square overflow-hidden border-2 border-[#161616] bg-[#2b2b2b]">
+                      {reviewTry ? (
+                        <div className="absolute inset-0 touch-none" onPointerDown={onPanDown} onPointerMove={onPanMove} onPointerUp={() => (panRef.current = null)} onPointerCancel={() => (panRef.current = null)}>
+                          <Photo t={reviewTry} filter={st.filter} className="h-full w-full" />
+                          <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
+                            {Array.from({ length: 9 }).map((_, k) => (
+                              <div key={k} className="border border-white/15" />
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          {cam === 'on' && <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" style={{ transform: 'scaleX(-1)', filter: colorMode ? 'none' : 'grayscale(1) contrast(1.1)' }} />}
+                          {cam !== 'on' && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white/85">
+                              <Camera className="h-9 w-9" />
+                              <div className="text-[14px] font-semibold">{cam === 'error' ? 'Kein Kamerazugriff – lade einfach ein Foto hoch.' : 'Kamera ist aus.'}</div>
+                              {cam !== 'error' && (
+                                <button type="button" onClick={startCam} className="skbtn px-4 py-1.5 text-[14px]">
+                                  Kamera starten
+                                </button>
+                              )}
+                            </div>
+                          )}
+                          {ghost && (
+                            <div className="pointer-events-none absolute inset-0">
+                              <PoseArt i={slot} opacity={0.75} />
+                            </div>
+                          )}
+                          <AnimatePresence>
+                            {count > 0 && (
+                              <motion.div key={count} className="hand pointer-events-none absolute inset-0 flex items-center justify-center text-[140px] font-bold text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.5)]" initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }}>
+                                {count}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                          <button type="button" onClick={() => setGhost((g) => !g)} className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-bold text-white">
+                            {ghost ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />} Vorlage
+                          </button>
+                        </>
+                      )}
+                      {flash && <div className="pointer-events-none absolute inset-0 bg-white" />}
+                    </div>
+                  )}
+                </div>
+                {/* Plakette */}
+                <div className="hand absolute -bottom-6 -right-6 flex h-[74px] w-[74px] rotate-[8deg] flex-col items-center justify-center rounded-[50%_46%_52%_44%/48%_52%_46%_50%] border-[2.4px] border-[#161616] bg-[#fbfaf6] text-center leading-none">
+                  <span className="text-[19px] font-bold">0 €</span>
+                  <span className="text-[14px] font-bold">bezahlt</span>
+                  <span className="text-[13px]">von M.</span>
                 </div>
               </div>
 
+              {/* Bedienung */}
               {reveal !== null ? (
-                <div className="mt-3">
-                  <div className="relative overflow-hidden rounded-[22px] border-[2.4px] border-ink bg-white p-2 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-                    <div className="relative grid aspect-[2/1] grid-cols-2 overflow-hidden rounded-[14px]">
-                      <motion.div className="relative overflow-hidden" initial={{ x: '-110%' }} animate={{ x: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1], delay: 0.2 }}>
-                        <img src={POSES[reveal].maxi} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                      </motion.div>
-                      <Photo t={activeOf(reveal)} className="h-full w-full" />
-                      <motion.div className="pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(255,255,255,0.9),transparent)]" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0] }} transition={{ delay: 1, duration: 0.8 }} />
-                    </div>
-                  </div>
-                  <motion.div className="mt-3 text-center" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }}>
-                    <div className="font-hand text-[34px] font-bold leading-none text-ink">Zusammen: {POSES[reveal].title}</div>
-                    <div className="mt-1 text-[13px] font-bold text-ink/60">Links Maxi, rechts du</div>
-                  </motion.div>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => { setReveal(null); setReview(null) }} className="flex items-center justify-center gap-2 rounded-[16px] border-2 border-ink bg-white py-3 text-[15px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
+                <div className="mt-8">
+                  <div className="hand text-center text-[30px] font-bold leading-none">Zusammen: {POSES[reveal].title}</div>
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReveal(null)
+                        setReview(null)
+                      }}
+                      className="skbtn flex items-center justify-center gap-2 py-3 text-[15px]"
+                    >
                       <RotateCcw className="h-4 w-4" /> Nochmal
                     </button>
-                    <button type="button" onClick={nextAfterReveal} className="btn-accent flex items-center justify-center gap-2 !text-[17px]">
-                      {[0, 1, 2, 3].every((i) => st.active[i]) ? 'Zum Fotostreifen' : 'Nächste Pose'}
+                    <button type="button" onClick={nextAfterReveal} className="skbtn py-3 text-[15px]" style={{ background: '#7fd99a' }}>
+                      {allDone ? 'Zum Fotostreifen' : 'Nächstes Bild'}
                     </button>
                   </div>
                 </div>
-              ) : (
-              <>
-              {/* Kamera / Prüfung */}
-              <div className="relative mt-3 aspect-square overflow-hidden rounded-[22px] border-[2.4px] border-ink bg-[#120d24] shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
-                {reviewTry ? (
-                  <div className="absolute inset-0 touch-none" onPointerDown={onPanDown} onPointerMove={onPanMove} onPointerUp={() => (panRef.current = null)} onPointerCancel={() => (panRef.current = null)}>
-                    <Photo t={reviewTry} className="h-full w-full" />
-                    <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
-                      {Array.from({ length: 9 }).map((_, k) => (
-                        <div key={k} className="border border-white/15" />
-                      ))}
-                    </div>
+              ) : reviewTry ? (
+                <div className="mt-8">
+                  <div className="sk flex items-center gap-3 px-3 py-2">
+                    <span className="text-[12px] font-bold opacity-70">Zoom</span>
+                    <input type="range" min="1" max="2.2" step="0.01" value={reviewTry.adj.z} onChange={(e) => setAdj({ z: parseFloat(e.target.value) })} className="w-full accent-[#161616]" />
                   </div>
-                ) : (
-                  <>
-                    {cam === 'on' && <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" style={{ transform: 'scaleX(-1)' }} />}
-                    {cam !== 'on' && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white/80">
-                        <Camera className="h-10 w-10" />
-                        <div className="text-[14px] font-bold">{cam === 'error' ? 'Kein Kamerazugriff – lade einfach ein Foto hoch.' : 'Kamera ist aus.'}</div>
-                        {cam !== 'error' && (
-                          <button type="button" onClick={startCam} className="rounded-full bg-white px-4 py-2 text-[14px] font-extrabold text-ink">
-                            Kamera starten
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    {ghost && (
-                      <div className="pointer-events-none absolute inset-0">
-                        <PoseArt i={slot} opacity={0.75} />
-                      </div>
-                    )}
-                    <AnimatePresence>
-                      {count > 0 && (
-                        <motion.div key={count} className="pointer-events-none absolute inset-0 flex items-center justify-center font-hand text-[130px] font-bold text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.5)]" initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }}>
-                          {count}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </>
-                )}
-                {flash && <div className="pointer-events-none absolute inset-0 bg-white" />}
-                {!reviewTry && (
-                  <button type="button" onClick={() => setGhost((g) => !g)} className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-bold text-white">
-                    {ghost ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />} Vorlage
-                  </button>
-                )}
-              </div>
-
-              {reviewTry ? (
-                <div className="mt-3">
-                  <div className="flex items-center gap-3 rounded-[14px] border-2 border-ink bg-white px-3 py-2">
-                    <span className="text-[12px] font-extrabold text-ink/70">Zoom</span>
-                    <input type="range" min="1" max="2.2" step="0.01" value={reviewTry.adj.z} onChange={(e) => setAdj({ z: parseFloat(e.target.value) })} className="w-full accent-[#ff3b6b]" />
-                  </div>
-                  <div className="mt-1 text-center text-[11px] font-bold text-ink/50">Zum Ausrichten das Bild verschieben</div>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => setReview(null)} className="flex items-center justify-center gap-2 rounded-[16px] border-2 border-ink bg-white py-3 text-[15px] font-extrabold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
+                  <div className="hand mt-1 text-center text-[16px]">zum Ausrichten das Bild verschieben</div>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <button type="button" onClick={() => setReview(null)} className="skbtn flex items-center justify-center gap-2 py-3 text-[15px]">
                       <RotateCcw className="h-4 w-4" /> Neuer Take
                     </button>
-                    <button type="button" onClick={accept} className="btn-accent flex items-center justify-center gap-2 !text-[17px]">
+                    <button type="button" onClick={accept} className="skbtn flex items-center justify-center gap-2 py-3 text-[15px]" style={{ background: '#7fd99a' }}>
                       <Check className="h-5 w-5" /> Passt – weiter
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="mt-4 flex items-center justify-center gap-6">
-                  <button type="button" onClick={() => fileRef.current?.click()} className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-white text-ink" aria-label="Foto hochladen">
-                    <Upload className="h-5 w-5" />
-                  </button>
-                  <motion.button type="button" onClick={shoot} disabled={cam !== 'on'} whileTap={{ scale: 0.9 }} className="flex h-[76px] w-[76px] items-center justify-center rounded-full border-[5px] border-ink bg-[#ff3b6b] shadow-[0_0_0_5px_#fff] disabled:opacity-40" aria-label="Foto aufnehmen">
-                    <Camera className="h-8 w-8 text-white" />
-                  </motion.button>
-                  <button type="button" onClick={() => setDrawer(true)} className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-white text-ink" aria-label="Alle Trys">
-                    <History className="h-5 w-5" />
-                  </button>
-                </div>
-              )}
-              </>
+                <>
+                  <div className="mt-8 flex justify-center">
+                    <Lever color={colorMode} onToggle={() => update((o) => ({ ...o, filter: o.filter === 'bw' ? 'orig' : 'bw' }))} />
+                  </div>
+                  <div className="mt-5 flex items-stretch gap-3">
+                    <div className="sk grid flex-1 grid-cols-3 divide-x-2 divide-[#161616] py-3 text-[12.5px] leading-snug">
+                      {[
+                        ['1', 'Skizze ansehen – deine Hälfte ist rechts'],
+                        ['2', 'grünen Knopf drücken, 3-2-1 lächeln'],
+                        ['3', 'eure Hälften werden zusammen gedruckt'],
+                      ].map(([n, t]) => (
+                        <div key={n} className="px-2">
+                          <span className="hand mr-1 text-[26px] font-bold leading-none">{n}</span>
+                          {t}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <div className="hand text-[18px] font-bold leading-none">los</div>
+                      <div className="sk mt-1 flex flex-1 flex-col items-center justify-between gap-3 px-2.5 py-3">
+                        <motion.button type="button" onClick={shoot} disabled={cam !== 'on'} whileTap={{ scale: 0.88 }} className="h-11 w-11 rounded-full border-[2.6px] border-[#161616] bg-[#6fd18c] disabled:opacity-40" aria-label="Foto aufnehmen" />
+                        <button type="button" onClick={() => fileRef.current?.click()} className="flex h-9 w-6 items-center justify-center rounded-[3px] border-[2.4px] border-[#161616]" aria-label="Foto hochladen">
+                          <Upload className="h-3 w-3" />
+                        </button>
+                        <button type="button" onClick={() => setDrawer(true)} className="flex h-9 w-9 items-center justify-center rounded-[3px] border-[2.4px] border-[#161616]" aria-label="Alle Trys">
+                          <History className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  {doneCount === 4 && (
+                    <button type="button" onClick={finishShoot} className="skbtn mt-4 w-full py-3 text-[16px]" style={{ background: '#7fd99a' }}>
+                      Zum Fotostreifen
+                    </button>
+                  )}
+                </>
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
-
-              {doneCount === 4 && !reviewTry && reveal === null && (
-                <button type="button" onClick={finishShoot} className="btn-accent mt-4 w-full">
-                  Zum Fotostreifen
-                </button>
-              )}
-            </div>
+            </motion.div>
           )}
 
+          {/* ── Streifen ── */}
           {phase === 'strip' && (
-            <div>
-              {/* Automat mit Schlitz */}
-              <div className="relative mx-auto w-[86%]">
-                <div className="relative z-[1] h-[46px] rounded-t-[18px] border-[2.4px] border-ink bg-[linear-gradient(180deg,#ff5464,#c42634)]">
-                  <div className="absolute bottom-2 left-1/2 h-[8px] w-[66%] -translate-x-1/2 rounded-full bg-[#1a1236]" />
-                  <div className="absolute left-4 top-2 text-[10px] font-extrabold tracking-[0.2em] text-[#ffd56a]">PHOTOBOOTH</div>
+            <div className="mt-5">
+              <div className="hand text-center text-[30px] font-bold leading-none">Euer Streifen ist gedruckt!</div>
+              {/* Ausgabeschacht */}
+              <div className="relative mx-auto mt-4 w-[88%]">
+                <div className="sk relative z-[1] flex h-[44px] items-center justify-center !rounded-[10px_4px_12px_5px]">
+                  <div className="h-[7px] w-[72%] rounded-full bg-[#161616]" />
                 </div>
-                <div className="relative overflow-hidden">
-                  <motion.div ref={stripRef} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ duration: 1.6, ease: [0.3, 0.6, 0.3, 1] }} className="relative mx-auto w-[78%] shadow-[0_10px_24px_rgba(0,0,0,0.25)]" style={{ aspectRatio: `${SW} / ${SH}`, background: st.frame }} onPointerMove={onStMove} onPointerUp={onStUp} onClick={() => setSelSticker(null)}>
+                <div className="relative -mt-3 overflow-hidden pt-3">
+                  <motion.div ref={stripRef} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ duration: 2.2, ease: [0.3, 0.6, 0.3, 1], delay: 0.3 }} className="relative mx-auto w-[82%] border-2 border-[#161616] shadow-[4px_6px_0_rgba(0,0,0,0.12)]" style={{ aspectRatio: `${SW} / ${SH}`, background: st.frame }} onPointerMove={onStMove} onPointerUp={onStUp} onClick={() => setSelSticker(null)}>
                     {[0, 1, 2, 3].map((i) => {
                       const t = activeOf(i)
                       return (
@@ -931,16 +1098,10 @@ export default function LongDistancePhotoboothDoor({ door }) {
                     </div>
                     <canvas ref={drawRef} width={SW} height={SH} className={`absolute inset-0 h-full w-full ${tool === 'draw' ? 'touch-none' : 'pointer-events-none'}`} onPointerDown={onDrawDown} onPointerMove={onDrawMove} onPointerUp={onDrawUp} onPointerCancel={onDrawUp} />
                     {st.stickers.map((s) => (
-                      <div
-                        key={s.id}
-                        className={`absolute touch-none ${tool === 'draw' ? 'pointer-events-none' : ''}`}
-                        style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.s * 100}%`, transform: `translate(-50%,-50%) rotate(${s.r}deg)`, aspectRatio: '1' }}
-                        onPointerDown={(e) => onStDown(e, s)}
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <div key={s.id} className={`absolute touch-none ${tool === 'draw' ? 'pointer-events-none' : ''}`} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.s * 100}%`, transform: `translate(-50%,-50%) rotate(${s.r}deg)`, aspectRatio: '1' }} onPointerDown={(e) => onStDown(e, s)} onClick={(e) => e.stopPropagation()}>
                         <img src={stickerUrl(s.k)} alt="" draggable={false} className="h-full w-full" />
                         {selSticker === s.id && (
-                          <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => removeSticker(s.id)} className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white" aria-label="Sticker entfernen">
+                          <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => removeSticker(s.id)} className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#161616] text-white" aria-label="Sticker entfernen">
                             <X className="h-3 w-3" />
                           </button>
                         )}
@@ -951,162 +1112,166 @@ export default function LongDistancePhotoboothDoor({ door }) {
               </div>
 
               {/* Studio */}
-              <div className="mt-5 space-y-3 rounded-[22px] border-[2.4px] border-ink bg-white/90 p-4 shadow-[3px_4px_0_rgb(var(--ink-rgb))]">
+              <div className="sk mt-6 space-y-4 p-4">
                 <div>
-                  <div className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink/60">Filter</div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="hand mb-1 text-[20px] font-bold leading-none">Filter</div>
+                  <div className="flex flex-wrap gap-2">
                     {FILTERS.map((f) => (
-                      <button key={f.id} type="button" onClick={() => update((o) => ({ ...o, filter: f.id }))} className={`rounded-full border-2 border-ink px-3 py-1 text-[13px] font-extrabold ${st.filter === f.id ? 'bg-ink text-white' : 'bg-white text-ink'}`}>
+                      <button key={f.id} type="button" onClick={() => update((o) => ({ ...o, filter: f.id }))} className="skbtn px-3 py-1 text-[13px]" style={st.filter === f.id ? { background: INK, color: '#fff' } : undefined}>
                         {f.label}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <div className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink/60">Rahmen</div>
-                  <div className="flex gap-2">
+                  <div className="hand mb-1 text-[20px] font-bold leading-none">Rahmen</div>
+                  <div className="flex gap-2.5">
                     {FRAMES.map((c) => (
-                      <button key={c} type="button" onClick={() => update((o) => ({ ...o, frame: c }))} className={`h-8 w-8 rounded-full border-2 ${st.frame === c ? 'border-[#ff3b6b] ring-2 ring-[#ff3b6b]/40' : 'border-ink'}`} style={{ background: c }} aria-label="Rahmenfarbe" />
+                      <button key={c} type="button" onClick={() => update((o) => ({ ...o, frame: c }))} className="h-8 w-8 rounded-full border-[2.4px] border-[#161616]" style={{ background: c, boxShadow: st.frame === c ? `0 0 0 2px ${PAPER}, 0 0 0 4px #ff3b6b` : undefined }} aria-label="Rahmenfarbe" />
                     ))}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => setTool((t) => (t === 'sticker' ? 'none' : 'sticker'))} className={`flex items-center justify-center gap-2 rounded-[14px] border-2 border-ink py-2 text-[14px] font-extrabold ${tool === 'sticker' ? 'bg-ink text-white' : 'bg-white text-ink'}`}>
+                  <button type="button" onClick={() => setTool((t) => (t === 'sticker' ? 'none' : 'sticker'))} className="skbtn flex items-center justify-center gap-2 py-2 text-[14px]" style={tool === 'sticker' ? { background: INK, color: '#fff' } : undefined}>
                     <StickerIcon className="h-4 w-4" /> Sticker
                   </button>
-                  <button type="button" onClick={() => setTool((t) => (t === 'draw' ? 'none' : 'draw'))} className={`flex items-center justify-center gap-2 rounded-[14px] border-2 border-ink py-2 text-[14px] font-extrabold ${tool === 'draw' ? 'bg-ink text-white' : 'bg-white text-ink'}`}>
+                  <button type="button" onClick={() => setTool((t) => (t === 'draw' ? 'none' : 'draw'))} className="skbtn flex items-center justify-center gap-2 py-2 text-[14px]" style={tool === 'draw' ? { background: INK, color: '#fff' } : undefined}>
                     <Pencil className="h-4 w-4" /> Zeichnen
                   </button>
                 </div>
                 {tool === 'sticker' && (
                   <div className="grid grid-cols-4 gap-2">
                     {Object.keys(STICKERS).map((k) => (
-                      <button key={k} type="button" onClick={() => addSticker(k)} className="aspect-square rounded-[12px] border-2 border-ink/20 bg-[#f6f2ff] p-1.5 active:scale-95">
+                      <button key={k} type="button" onClick={() => addSticker(k)} className="aspect-square rounded-[10px] border-2 border-[#161616]/20 bg-white p-1.5 active:scale-95">
                         <img src={stickerUrl(k)} alt="" className="h-full w-full" />
                       </button>
                     ))}
-                    <div className="col-span-4 text-center text-[11px] font-bold text-ink/50">Antippen zum Hinzufügen · auf dem Streifen verschieben · X zum Entfernen</div>
+                    <div className="hand col-span-4 text-center text-[15px]">antippen · auf dem Streifen verschieben · X entfernt</div>
                   </div>
                 )}
                 {tool === 'draw' && (
                   <div className="flex items-center gap-2">
                     {['#ff3b6b', '#ffd23f', '#2c4aa8', '#1d1b2e', '#ffffff'].map((c) => (
-                      <button key={c} type="button" onClick={() => setPenColor(c)} className={`h-8 w-8 rounded-full border-2 ${penColor === c ? 'border-[#ff3b6b] ring-2 ring-[#ff3b6b]/40' : 'border-ink'}`} style={{ background: c }} aria-label="Stiftfarbe" />
+                      <button key={c} type="button" onClick={() => setPenColor(c)} className="h-8 w-8 rounded-full border-[2.4px] border-[#161616]" style={{ background: c, boxShadow: penColor === c ? `0 0 0 2px ${PAPER}, 0 0 0 4px #ff3b6b` : undefined }} aria-label="Stiftfarbe" />
                     ))}
-                    <button type="button" onClick={clearDrawing} className="ml-auto flex items-center gap-1 rounded-full border-2 border-ink px-3 py-1 text-[12px] font-extrabold text-ink">
+                    <button type="button" onClick={clearDrawing} className="skbtn ml-auto flex items-center gap-1 px-3 py-1 text-[12px]">
                       <Trash2 className="h-3.5 w-3.5" /> Löschen
                     </button>
                   </div>
                 )}
               </div>
 
-              <button type="button" onClick={exportStrip} className="btn-accent mt-4 flex w-full items-center justify-center gap-2 !text-[18px]">
+              <button type="button" onClick={exportStrip} className="skbtn mt-4 flex w-full items-center justify-center gap-2 py-3 text-[16px]" style={{ background: '#7fd99a' }}>
                 <Download className="h-5 w-5" /> Fertigen Streifen exportieren (PNG)
               </button>
-              <div className="mt-3 rounded-[18px] border-2 border-ink bg-white p-3">
-                <label className="flex items-center gap-2 text-[13px] font-bold text-ink">
-                  <input type="checkbox" checked={withTrys} onChange={(e) => setWithTrys(e.target.checked)} className="h-4 w-4 accent-[#ff3b6b]" />
+              <div className="sk mt-3 p-3">
+                <label className="flex items-center gap-2 text-[13px] font-semibold">
+                  <input type="checkbox" checked={withTrys} onChange={(e) => setWithTrys(e.target.checked)} className="h-4 w-4 accent-[#161616]" />
                   Auch alle {st.trys.length} Trys (Outtakes) mitschicken
                 </label>
-                <button type="button" onClick={notify} disabled={sending} className="mt-2 flex w-full items-center justify-center gap-2 rounded-[14px] border-2 border-ink bg-[#4366c6] py-2.5 text-[15px] font-extrabold text-white disabled:opacity-60">
+                <button type="button" onClick={notify} disabled={sending} className="skbtn mt-2 flex w-full items-center justify-center gap-2 py-2.5 text-[15px] disabled:opacity-60" style={{ background: '#9db7ff' }}>
                   <Send className="h-4 w-4" /> {sending ? 'Wird gesendet …' : 'Maxi Bescheid geben'}
                 </button>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => goSlot(0)} className="flex items-center justify-center gap-2 rounded-[14px] border-2 border-ink bg-white py-2.5 text-[14px] font-extrabold text-ink">
-                  <ChevronLeft className="h-4 w-4" /> Shots bearbeiten
+                <button type="button" onClick={() => goSlot(0)} className="skbtn flex items-center justify-center gap-2 py-2.5 text-[14px]">
+                  <ChevronLeft className="h-4 w-4" /> Bilder bearbeiten
                 </button>
-                <button type="button" onClick={() => setDrawer(true)} className="flex items-center justify-center gap-2 rounded-[14px] border-2 border-ink bg-white py-2.5 text-[14px] font-extrabold text-ink">
+                <button type="button" onClick={() => setDrawer(true)} className="skbtn flex items-center justify-center gap-2 py-2.5 text-[14px]">
                   <Images className="h-4 w-4" /> Alle Trys & Verlauf
                 </button>
               </div>
             </div>
           )}
+
+          {isTestMode && (
+            <button
+              type="button"
+              onClick={() => {
+                store().removeItem(KEY)
+                setSt(loadState())
+                setSlot(0)
+                setReview(null)
+                setReveal(null)
+                setLeaving(false)
+                stopCam()
+                setPhase('booth')
+              }}
+              className="mx-auto mt-8 block text-[12px] font-semibold underline opacity-50"
+            >
+              (Test) Alles zurücksetzen
+            </button>
+          )}
         </div>
 
-        {isTestMode && (
-          <button
-            type="button"
-            onClick={() => {
-              store().removeItem(KEY)
-              setSt(loadState())
-              setSlot(0)
-              setReview(null)
-              stopCam()
-              setPhase('booth')
-            }}
-            className="mx-auto mt-4 block text-[12px] font-bold text-ink/50 underline"
-          >
-            (Test) Alles zurücksetzen
-          </button>
-        )}
-      </div>
-
-      {/* Try-Archiv */}
-      <AnimatePresence>
-        {drawer && (
-          <motion.div key="dr" className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: 0.2 } }} onClick={() => setDrawer(false)}>
-            <motion.div className="max-h-[86vh] w-full max-w-[480px] overflow-y-auto rounded-t-[26px] border-[2.4px] border-b-0 border-ink bg-[#fbf8ff] p-4" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%', transition: { duration: 0.2 } }} transition={{ type: 'spring', stiffness: 220, damping: 26 }} onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between">
-                <div className="font-hand text-[30px] font-bold leading-none text-ink">Alle Trys & Verlauf</div>
-                <button type="button" onClick={() => setDrawer(false)} className="rounded-full bg-ink/10 p-1.5" aria-label="Schließen">
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="mt-1 text-[12px] font-semibold text-ink/60">{st.trys.length} Versuche · gespeichert auf diesem Gerät</div>
-              {st.trys.length > 0 && (
-                <button type="button" onClick={exportJson} className="mt-2 flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1 text-[12px] font-extrabold text-ink">
-                  <Download className="h-3.5 w-3.5" /> Alles als JSON exportieren
-                </button>
-              )}
-              {POSES.map((p, i) => {
-                const list = st.trys.filter((t) => t.slot === i)
-                if (!list.length) return null
-                return (
-                  <div key={i} className="mt-4">
-                    <div className="text-[12px] font-extrabold uppercase tracking-[0.15em] text-ink/70">
-                      Shot {i + 1} · {p.title}
-                    </div>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
-                      {list.map((t, k) => {
-                        const act = st.active[i] === t.id
-                        return (
-                          <div key={t.id} className={`overflow-hidden rounded-[12px] border-2 ${act ? 'border-[#ff3b6b]' : 'border-ink/20'} bg-white`}>
-                            <Photo t={t} className="aspect-square w-full" />
-                            <div className="px-1.5 py-1">
-                              <div className={`text-[10px] font-extrabold ${act ? 'text-[#ff3b6b]' : 'text-ink/60'}`}>{act ? 'Aktiv' : `Revidiert · Try #${k + 1}`}</div>
-                              <div className="text-[10px] font-semibold text-ink/50">{new Date(t.ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
-                              <div className="mt-1 flex gap-1">
-                                {!act && (
-                                  <button type="button" onClick={() => update((o) => ({ ...o, active: { ...o.active, [i]: t.id } }))} className="flex-1 rounded-[8px] bg-ink py-1 text-[10px] font-extrabold text-white">
-                                    Übernehmen
+        {/* Try-Archiv */}
+        <AnimatePresence>
+          {drawer && (
+            <motion.div key="dr" className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: 0.2 } }} onClick={() => setDrawer(false)}>
+              <motion.div className="pb-paper max-h-[86vh] w-full max-w-[480px] overflow-y-auto rounded-t-[22px] border-[2.5px] border-b-0 border-[#161616] p-4" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%', transition: { duration: 0.2 } }} transition={{ type: 'spring', stiffness: 220, damping: 26 }} onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between">
+                  <div className="hand text-[32px] font-bold leading-none">Alle Trys & Verlauf</div>
+                  <button type="button" onClick={() => setDrawer(false)} className="skbtn p-1" aria-label="Schließen">
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="mt-1 text-[12px] opacity-60">{st.trys.length} Versuche · gespeichert auf diesem Gerät</div>
+                {st.trys.length > 0 && (
+                  <button type="button" onClick={exportJson} className="skbtn mt-2 flex items-center gap-1.5 px-3 py-1 text-[12px]">
+                    <Download className="h-3.5 w-3.5" /> Alles als JSON exportieren
+                  </button>
+                )}
+                {POSES.map((p, i) => {
+                  const list = st.trys.filter((t) => t.slot === i)
+                  if (!list.length) return null
+                  return (
+                    <div key={i} className="mt-4">
+                      <div className="hand text-[22px] font-bold leading-none">
+                        Bild {i + 1} · {p.title}
+                      </div>
+                      <div className="mt-2 grid grid-cols-3 gap-2">
+                        {list.map((t, k) => {
+                          const act = st.active[i] === t.id
+                          return (
+                            <div key={t.id} className="overflow-hidden rounded-[8px] border-2 bg-white" style={{ borderColor: act ? '#ff3b6b' : 'rgba(22,22,22,0.25)' }}>
+                              <Photo t={t} className="aspect-square w-full" />
+                              <div className="px-1.5 py-1">
+                                <div className="text-[10px] font-bold" style={{ color: act ? '#ff3b6b' : 'rgba(22,22,22,0.6)' }}>
+                                  {act ? 'Aktiv' : `Revidiert · Try #${k + 1}`}
+                                </div>
+                                <div className="text-[10px] opacity-50">{new Date(t.ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+                                <div className="mt-1 flex gap-1">
+                                  {!act && (
+                                    <button type="button" onClick={() => update((o) => ({ ...o, active: { ...o.active, [i]: t.id } }))} className="flex-1 rounded-[6px] bg-[#161616] py-1 text-[10px] font-bold text-white">
+                                      Übernehmen
+                                    </button>
+                                  )}
+                                  <button type="button" onClick={async () => saveBlob(await dataUrlToBlob(t.img), `try-${i + 1}-${k + 1}.jpg`)} className="rounded-[6px] border border-[#161616]/30 px-1.5 py-1" aria-label="Speichern">
+                                    <Download className="h-3 w-3" />
                                   </button>
-                                )}
-                                <button type="button" onClick={async () => saveBlob(await dataUrlToBlob(t.img), `try-${i + 1}-${k + 1}.jpg`)} className="rounded-[8px] border border-ink/30 px-1.5 py-1 text-ink" aria-label="Speichern">
-                                  <Download className="h-3 w-3" />
-                                </button>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        )
-                      })}
+                          )
+                        })}
+                      </div>
                     </div>
-                  </div>
-                )
-              })}
-              {!st.trys.length && <div className="mt-6 text-center text-[13px] font-semibold text-ink/50">Noch keine Versuche.</div>}
+                  )
+                })}
+                {!st.trys.length && <div className="mt-6 text-center text-[13px] opacity-50">Noch keine Versuche.</div>}
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
 
-      <AnimatePresence>
-        {toast && (
-          <motion.div key="t" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="fixed bottom-6 left-0 right-0 z-[90] mx-auto w-[88%] max-w-[360px] rounded-[16px] border-2 border-ink bg-white px-4 py-2.5 text-center text-[14px] font-bold text-ink shadow-[2px_3px_0_rgb(var(--ink-rgb))]">
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {toast && (
+            <motion.div key="t" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="sk fixed bottom-6 left-0 right-0 z-[90] mx-auto w-[88%] max-w-[360px] px-4 py-2.5 text-center text-[14px] font-semibold">
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </DoorLayout>
   )
 }
