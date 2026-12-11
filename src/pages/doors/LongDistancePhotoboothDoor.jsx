@@ -1275,3 +1275,248 @@ export default function LongDistancePhotoboothDoor({ door }) {
     </DoorLayout>
   )
 }
+
+// ───────────── Maxis eigene Aufnahme-Seite (#/maxi-booth) ─────────────
+const MAXI_HINTS = [
+  'Forme mit deiner Hand die linke Herzhälfte – ganz am rechten Bildrand.',
+  'Streck deine Faust zum rechten Bildrand.',
+  'Greif mit offener Hand zum rechten Bildrand.',
+  'Lehn dich nach rechts und spitz die Lippen zum Bildrand.',
+]
+const MAXI_KEY = 'maxi-halves-v1'
+
+export function MaxiBooth() {
+  const navigate = useNavigate()
+  const [shots, setShots] = useState(() => {
+    try {
+      const a = JSON.parse(localStorage.getItem(MAXI_KEY) || '[]')
+      return Array.isArray(a) ? a.concat([null, null, null, null]).slice(0, 4) : [null, null, null, null]
+    } catch {
+      return [null, null, null, null]
+    }
+  })
+  const [slot, setSlot] = useState(() => Math.max(0, shots.findIndex((x) => !x)))
+  const [cam, setCam] = useState('off')
+  const [count, setCount] = useState(0)
+  const [flash, setFlash] = useState(false)
+  const [review, setReview] = useState(false)
+  const [done, setDone] = useState(() => shots.every(Boolean))
+  const videoRef = useRef(null)
+  const streamRef = useRef(null)
+  const fileRef = useRef(null)
+
+  const save = (arr) => {
+    setShots(arr)
+    try {
+      localStorage.setItem(MAXI_KEY, JSON.stringify(arr))
+    } catch {
+      /* voll */
+    }
+  }
+  const startCam = async () => {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+      streamRef.current = s
+      setCam('on')
+    } catch {
+      setCam('error')
+    }
+  }
+  useEffect(() => () => streamRef.current?.getTracks().forEach((t) => t.stop()), [])
+  useEffect(() => {
+    if (cam === 'on' && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current
+      videoRef.current.play().catch(() => {})
+    }
+  }, [cam, review, done, slot])
+
+  const put = (img) => {
+    const a = [...shots]
+    a[slot] = img
+    save(a)
+    setReview(true)
+  }
+  const capture = () => {
+    const v = videoRef.current
+    if (!v || !v.videoWidth) return
+    const c = document.createElement('canvas')
+    c.width = SIZE
+    c.height = SIZE
+    const g = c.getContext('2d')
+    const m = Math.min(v.videoWidth, v.videoHeight)
+    g.translate(SIZE, 0)
+    g.scale(-1, 1)
+    g.drawImage(v, (v.videoWidth - m) / 2, (v.videoHeight - m) / 2, m, m, 0, 0, SIZE, SIZE)
+    put(c.toDataURL('image/jpeg', 0.88))
+    shutter()
+    setFlash(true)
+    setTimeout(() => setFlash(false), 180)
+  }
+  const shoot = () => {
+    if (count || cam !== 'on') return
+    let n = 3
+    setCount(n)
+    beep(880)
+    const id = setInterval(() => {
+      n -= 1
+      if (n > 0) {
+        setCount(n)
+        beep(880)
+      } else {
+        clearInterval(id)
+        setCount(0)
+        beep(1320, 0.18)
+        capture()
+      }
+    }, 800)
+  }
+  const onFile = async (e) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    const url = URL.createObjectURL(f)
+    try {
+      const im = await loadImg(url)
+      const c = document.createElement('canvas')
+      c.width = SIZE
+      c.height = SIZE
+      const m = Math.min(im.width, im.height)
+      c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, SIZE, SIZE)
+      put(c.toDataURL('image/jpeg', 0.88))
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+  const ok = () => {
+    setReview(false)
+    const next = shots.findIndex((x, i) => !x && i !== slot)
+    if (next < 0) {
+      setDone(true)
+      streamRef.current?.getTracks().forEach((t) => t.stop())
+      setCam('off')
+      confetti({ particleCount: 100, spread: 90, origin: { y: 0.4 }, zIndex: 9999 })
+    } else setSlot(next)
+  }
+  const redo = (i) => {
+    setSlot(i)
+    setDone(false)
+    setReview(false)
+    if (cam !== 'on') startCam()
+  }
+  const exportAll = async () => {
+    const files = await Promise.all(shots.map(async (u, i) => new File([await dataUrlToBlob(u)], `maxi${i + 1}.jpg`, { type: 'image/jpeg' })))
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare?.({ files })) {
+      try {
+        await navigator.share({ files })
+        return
+      } catch (e) {
+        if (e?.name === 'AbortError') return
+      }
+    }
+    for (const f of files) {
+      await saveBlob(f, f.name)
+      await new Promise((r) => setTimeout(r, 400))
+    }
+  }
+
+  const cur = shots[slot]
+  return (
+    <div className="pb-paper fixed inset-0 z-[70] overflow-y-auto text-[#161616]">
+      <style>{SKETCH_CSS}</style>
+      <div className="mx-auto w-full max-w-[460px] px-4 pb-16 pt-[max(14px,env(safe-area-inset-top))]">
+        <div className="flex items-center justify-between">
+          <button type="button" onClick={() => navigate('/')} className="skbtn flex items-center gap-1 px-3 py-1 text-[14px]">
+            <ChevronLeft className="h-4 w-4" /> Kalender
+          </button>
+          <div className="hand text-[24px] font-bold">Maxis Seite</div>
+        </div>
+        <div className="hand mt-4 text-center text-[34px] font-bold leading-none">Deine 4 Hälften</div>
+        <div className="mt-1 text-center text-[13px] opacity-70">Du bist links im Streifen – die Geste immer an den rechten Bildrand.</div>
+
+        <div className="mt-4 flex justify-center gap-2">
+          {shots.map((u, i) => (
+            <button key={i} type="button" onClick={() => redo(i)} className="sk relative h-12 w-12 overflow-hidden !rounded-[8px_3px_9px_4px]" style={i === slot && !done ? { boxShadow: `0 0 0 3px ${PAPER}, 0 0 0 5px #ff3b6b` } : undefined}>
+              {u ? <img src={u} alt="" className="h-full w-full object-cover" /> : <span className="hand text-[22px] font-bold">{i + 1}</span>}
+            </button>
+          ))}
+        </div>
+
+        {!done ? (
+          <>
+            <div className="sk2 mt-4 px-4 py-3">
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] opacity-60">Bild {slot + 1} von 4 · deine Hälfte</div>
+              <div className="hand text-[30px] font-bold leading-none">{POSES[slot].title}</div>
+              <div className="mt-0.5 text-[13px] opacity-75">{MAXI_HINTS[slot]}</div>
+            </div>
+            <div className="sk2 mx-auto mt-4 w-[86%] p-[14px]">
+              <div className="relative aspect-square overflow-hidden border-2 border-[#161616] bg-[#2b2b2b]">
+                {review && cur ? (
+                  <img src={cur} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                ) : (
+                  <>
+                    {cam === 'on' && <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" style={{ transform: 'scaleX(-1)' }} />}
+                    {cam !== 'on' && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-white/85">
+                        <Camera className="h-9 w-9" />
+                        {cam === 'error' ? <div className="px-6 text-[14px]">Kein Kamerazugriff – lade ein Foto hoch.</div> : (
+                          <button type="button" onClick={startCam} className="skbtn px-4 py-1.5 text-[14px]">
+                            Kamera starten
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    <div className="pointer-events-none absolute inset-0" style={{ transform: 'scaleX(-1)' }}>
+                      <PoseArt i={slot} opacity={0.75} />
+                    </div>
+                    <AnimatePresence>
+                      {count > 0 && (
+                        <motion.div key={count} className="hand pointer-events-none absolute inset-0 flex items-center justify-center text-[140px] font-bold text-white" initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}>
+                          {count}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </>
+                )}
+                {flash && <div className="absolute inset-0 bg-white" />}
+              </div>
+            </div>
+            {review ? (
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => setReview(false)} className="skbtn flex items-center justify-center gap-2 py-3 text-[15px]">
+                  <RotateCcw className="h-4 w-4" /> Nochmal
+                </button>
+                <button type="button" onClick={ok} className="skbtn flex items-center justify-center gap-2 py-3 text-[15px]" style={{ background: '#7fd99a' }}>
+                  <Check className="h-5 w-5" /> Passt
+                </button>
+              </div>
+            ) : (
+              <div className="mt-5 flex items-center justify-center gap-6">
+                <button type="button" onClick={() => fileRef.current?.click()} className="skbtn flex h-11 w-11 items-center justify-center !p-0" aria-label="Foto hochladen">
+                  <Upload className="h-5 w-5" />
+                </button>
+                <motion.button type="button" onClick={shoot} disabled={cam !== 'on'} whileTap={{ scale: 0.88 }} className="h-16 w-16 rounded-full border-[2.8px] border-[#161616] bg-[#6fd18c] disabled:opacity-40" aria-label="Foto aufnehmen" />
+                <div className="w-11" />
+              </div>
+            )}
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
+          </>
+        ) : (
+          <>
+            <div className="sk2 mt-5 space-y-2 p-4">
+              {shots.map((u, i) => (
+                <div key={i} className="grid aspect-[2/1] grid-cols-2 overflow-hidden border-2 border-[#161616]">
+                  <img src={u} alt="" className="h-full w-full object-cover" />
+                  <div className="hand flex items-center justify-center border-l-2 border-dashed border-[#161616] bg-[#fbfaf6] text-[20px] font-bold opacity-60">Angelina</div>
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={exportAll} className="skbtn mt-4 flex w-full items-center justify-center gap-2 py-3 text-[16px]" style={{ background: '#7fd99a' }}>
+              <Download className="h-5 w-5" /> Alle 4 Bilder sichern
+            </button>
+            <div className="hand mt-3 text-center text-[19px] leading-tight">Dann schick mir die 4 Bilder im Chat – ich baue sie in ihr Türchen ein. Antippen oben = Bild neu machen.</div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

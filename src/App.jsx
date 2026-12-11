@@ -4,6 +4,7 @@ import { AppProvider } from './context/AppContext'
 import { MusicProvider } from './context/MusicContext'
 import WorldLayer from './components/world/WorldLayer'
 import DoorPage from './pages/DoorPage'
+import { MaxiBooth } from './pages/doors/LongDistancePhotoboothDoor'
 import Toast from './components/ui/Toast'
 import DevBanner from './components/ui/DevBanner'
 
@@ -26,6 +27,7 @@ function Shell() {
           <Routes location={location}>
             <Route path="/" element={null} />
             <Route path="/tag/:day" element={<DoorPage />} />
+            <Route path="/maxi-booth" element={<MaxiBooth />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </motion.div>
@@ -39,7 +41,7 @@ function Shell() {
 export default function App() {
   // Direkt auf eine Türchen-Seite verlinkt? Dann ohne Startscreen zurück zur Welt.
   const hash = window.location.hash || ''
-  const startsOnDoor = /^#\/tag\//.test(hash)
+  const startsOnDoor = /^#\/(tag\/|maxi-booth)/.test(hash)
 
   return (
     <HashRouter>
