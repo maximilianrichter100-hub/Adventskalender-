@@ -188,15 +188,6 @@ async function renderStrip({ photos, filter, frame, stickers, drawing }) {
     await drawPhoto(POSES[i].maxi, null, PAD, y)
     await drawPhoto(photos[i]?.img, photos[i]?.adj, PAD + PH, y)
     applyFilter(g, PAD, y, PH * 2, PH, filter)
-    g.font = '700 20px system-ui, sans-serif'
-    const label = `${i + 1} · ${POSES[i].title}`
-    const tw = g.measureText(label).width
-    g.fillStyle = 'rgba(0,0,0,0.45)'
-    g.beginPath()
-    g.roundRect ? g.roundRect(PAD + 14, y + PH - 46, tw + 24, 32, 16) : g.rect(PAD + 14, y + PH - 46, tw + 24, 32)
-    g.fill()
-    g.fillStyle = '#fff'
-    g.fillText(label, PAD + 26, y + PH - 23)
   }
   // Fußzeile
   const fy = SH - FOOT
@@ -1095,9 +1086,6 @@ export default function LongDistancePhotoboothDoor({ door }) {
                           <button type="button" onClick={() => tool === 'none' && goSlot(i)} className="block h-full w-full">
                             <Pair i={i} t={t} filter={st.filter} className="h-full w-full" />
                           </button>
-                          <div className="pointer-events-none absolute bottom-[6%] left-[3%] rounded-full bg-black/45 px-1.5 text-[7px] font-bold text-white">
-                            {i + 1} · {POSES[i].title}
-                          </div>
                         </div>
                       )
                     })}
