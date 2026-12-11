@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti'
 import { Camera, Upload, RotateCcw, Check, Eye, EyeOff, Download, Send, History, X, Pencil, Sticker as StickerIcon, Trash2, ChevronLeft, Images } from 'lucide-react'
 import DoorLayout from '../DoorLayout'
 import { unlockAudio } from './sfx'
+import { useMusic } from '../../context/MusicContext'
 import { isTestMode } from '../../lib/time'
 
 /**
@@ -11,6 +12,7 @@ import { isTestMode } from '../../lib/time'
  * Streifen mit Filtern, Stickern & Zeichnung, Export als PNG, Benachrichtigung per ntfy.
  */
 
+const LOOP = './media/music/photobooth-loop.mp3'
 const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
 const KEY = isTestMode ? 'photobooth-test' : 'photobooth-v1'
 const store = () => (isTestMode ? sessionStorage : localStorage)
@@ -384,6 +386,27 @@ function Pair({ i, t, filter = 'orig', className = '' }) {
 
 // ───────────── Haupt-Komponente ─────────────
 export default function LongDistancePhotoboothDoor({ door }) {
+  const music = useMusic()
+  const loopRef = useRef(null)
+  // eigene Musik für dieses Türchen, beim Verlassen zurück zur Weihnachtsmusik
+  useEffect(
+    () => () => {
+      loopRef.current?.pause()
+      music.resumeFromMedia()
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+  const startLoop = () => {
+    music.play()
+    music.pauseForMedia()
+    if (!loopRef.current) {
+      const a = new Audio(LOOP)
+      a.loop = true
+      loopRef.current = a
+    }
+    loopRef.current.play().catch(() => {})
+  }
   const [st, setSt] = useState(loadState)
   const [phase, setPhase] = useState(() => (Object.keys(loadState().active).length === 4 ? 'strip' : 'booth')) // booth | shoot | strip
   const [slot, setSlot] = useState(() => {
@@ -715,7 +738,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
 
   return (
     <DoorLayout door={door}>
-      <div className="mx-auto w-full max-w-[460px]">
+      <div className="mx-auto w-full max-w-[460px]" onClickCapture={() => !loopRef.current && startLoop()}>
         <div className="text-center">
           <div className="font-hand text-[40px] font-bold leading-none text-ink">Long-Distance Photobooth</div>
           <div className="mt-1 text-[14px] font-bold text-ink/70">Maxi hat seine Hälfte schon fotografiert – du machst die andere</div>
@@ -725,6 +748,7 @@ export default function LongDistancePhotoboothDoor({ door }) {
           {phase === 'booth' && (
             <Booth
               onEnter={() => {
+                startLoop()
                 setPhase('shoot')
                 startCam()
               }}
