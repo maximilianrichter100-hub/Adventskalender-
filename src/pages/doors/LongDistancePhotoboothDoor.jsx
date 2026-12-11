@@ -21,48 +21,57 @@ const SIZE = 720 // gespeicherte Fotogröße (quadratisch)
 
 // Jede Pose = zwei Hälften: links Maxis Foto (vorab fertig), rechts ihres. Zusammen ein Bild.
 const POSES = [
-  { title: 'Herz', hint: 'Forme mit deiner Hand die rechte Herzhälfte – ganz am linken Bildrand.', maxi: './media/photobooth/maxi1.jpg?v=3' },
-  { title: 'Faust-Check', hint: 'Streck deine Faust zum linken Bildrand – dort wartet schon eine andere.', maxi: './media/photobooth/maxi2.jpg?v=3' },
-  { title: 'Händchen halten', hint: 'Greif mit offener Hand zum linken Bildrand.', maxi: './media/photobooth/maxi3.jpg?v=3' },
-  { title: 'Kuss', hint: 'Lehn dich nach links und spitz die Lippen zum Bildrand.', maxi: './media/photobooth/maxi4.jpg?v=3' },
+  { title: 'Herz', hint: 'Forme die rechte Herzhälfte ganz am linken Bildrand, etwa auf Stirnhöhe.', maxi: './media/photobooth/maxi1.jpg?v=3' },
+  { title: 'Faust-Check', hint: 'Faust zum linken Bildrand, etwa auf Mundhöhe – dort wartet schon eine andere.', maxi: './media/photobooth/maxi2.jpg?v=3' },
+  { title: 'Händchen halten', hint: 'Offene Hand zum linken Bildrand, etwa auf Augenhöhe.', maxi: './media/photobooth/maxi3.jpg?v=3' },
+  { title: 'Kuss', hint: 'Ganz nah an die Kamera und Kussmund in die Mitte.', maxi: './media/photobooth/maxi4.jpg?v=3' },
 ]
 
 // ───────────── Pose-Illustrationen (Ghost-Overlay) ─────────────
+// Skizzen nach Maxis echten Fotos abgezeichnet (gespiegelt), damit Größe und Handhöhe passen
 function PoseArt({ i, stroke = '#fff', opacity = 1, dashed = true }) {
   const s = { fill: 'none', stroke, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', strokeDasharray: dashed ? '4 3' : undefined }
-  const hx = i === 3 ? 46 : 64
+  const g = { ...s, strokeWidth: 3 }
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" style={{ opacity }} aria-hidden="true">
-      {/* Kopf & Schultern (rechts im Bild) */}
-      <ellipse cx={hx} cy={i === 3 ? 42 : 38} rx="14" ry="17" {...s} />
-      <path d={`M${hx - 32} 100 C${hx - 30} 76 ${hx - 16} 68 ${hx} 68 C${hx + 16} 68 ${hx + 30} 76 ${hx + 32} 100`} {...s} />
-      {/* Markierung linker Bildrand */}
       <line x1="1.2" y1="6" x2="1.2" y2="94" stroke="#ff8fab" strokeWidth="1.6" strokeDasharray="2 3" />
       {i === 0 && (
         <>
-          <path d="M1.5 30 C1.5 20 16 16 20 28 C23 38 12 50 1.5 60" {...s} strokeWidth="3" />
-          <path d="M20 36 L40 78" {...s} />
+          <ellipse cx="61" cy="37" rx="16" ry="25" {...s} />
+          <path d="M100 64 C92 62 80 64 72 66 C64 68 58 64 50 62 C44 61 38 66 34 72 L26 100" {...s} />
+          <path d="M100 100 V70" {...s} />
+          {/* Herzhälfte am linken Rand, auf Höhe der Stirn */}
+          <path d="M1.5 29 C4 22 13 20 18 25 C23 31 20 40 12 46 C8 50 4 54 1.5 58" {...g} />
+          <path d="M18 25 C24 34 30 44 34 56 L24 100" {...s} />
         </>
       )}
       {i === 1 && (
         <>
-          <rect x="3" y="44" width="16" height="14" rx="5" {...s} strokeWidth="3" />
-          <path d="M8 44 v3 M12 44 v3 M16 44 v3" {...s} />
-          <path d="M19 52 L42 78" {...s} />
+          <ellipse cx="73" cy="42" rx="18" ry="26" {...s} />
+          <path d="M100 74 C90 70 76 72 66 74" {...s} />
+          {/* Faust am linken Rand auf Mundhöhe */}
+          <rect x="2" y="46" width="17" height="17" rx="5" {...g} />
+          <path d="M6 46 v3 M10 46 v3 M14 46 v3" {...s} />
+          <path d="M19 51 C28 50 38 50 47 52 L58 78" {...s} />
+          <path d="M19 61 C28 61 36 61 44 62 L50 80" {...s} />
         </>
       )}
       {i === 2 && (
         <>
-          <path d="M18 62 C12 62 4 60 2 57 M18 58 C12 56 4 54 2 51 M18 54 C12 52 6 49 4 46 M18 64 C12 66 8 68 6 70" {...s} strokeWidth="2.6" />
-          <path d="M18 54 C22 54 24 62 20 66 L18 64" {...s} />
-          <path d="M22 62 L42 80" {...s} />
+          <ellipse cx="80" cy="47" rx="20" ry="38" {...s} />
+          {/* offene Hand am linken Rand, ab Augenhöhe */}
+          <path d="M2 44 C8 42 18 42 26 44 C30 46 31 52 29 58 C26 66 18 72 8 75 C5 76 3 76 2 75" {...g} />
+          <path d="M2 52 C8 51 14 51 20 52 M2 60 C8 60 14 60 19 61 M2 68 C7 68 12 67 16 66" {...s} />
+          <path d="M28 46 C36 44 44 44 52 48 C56 54 58 60 62 66" {...s} />
+          <path d="M28 58 C36 58 44 60 50 64 L56 100" {...s} />
         </>
       )}
       {i === 3 && (
         <>
-          <path d="M28 46 C30 42 34 43 34 46 C34 49 30 50 28 46 Z" {...s} strokeWidth="2.6" />
-          <path d="M6 36 c0 -3 4 -4 5 -1 c1 -3 5 -2 5 1 c0 3 -5 6 -5 6 c0 0 -5 -3 -5 -6z" {...s} />
-          <path d="M8 56 c0 -2 3 -3 4 -1 c1 -2 4 -1 4 1 c0 2 -4 4 -4 4 c0 0 -4 -2 -4 -4z" {...s} />
+          <ellipse cx="54" cy="44" rx="34" ry="46" {...s} />
+          {/* Kussmund in der Mitte, ganz nah an der Kamera */}
+          <path d="M40 66 C44 62 48 62 50 64 C52 62 57 62 60 66 C57 72 44 72 40 66 Z" {...g} />
+          <path d="M38 34 C42 32 46 32 48 34 M58 34 C60 32 64 32 68 34" {...s} />
         </>
       )}
     </svg>
