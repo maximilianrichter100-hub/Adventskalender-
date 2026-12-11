@@ -14,7 +14,7 @@ import { isTestMode } from '../../lib/time'
 
 const LOOP = './media/music/photobooth-loop.mp3'
 const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
-const KEY = isTestMode ? 'photobooth-test' : 'photobooth-v1'
+const KEY = isTestMode ? 'photobooth-test-v2' : 'photobooth-v2'
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const SIZE = 720 // gespeicherte Fotogröße (quadratisch)
 
