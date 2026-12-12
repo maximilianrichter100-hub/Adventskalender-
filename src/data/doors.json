@@ -50,7 +50,7 @@
   {"day": 10, "locationId": "newyork", "slot": 4, "type": "stickerwheel", "title": "Sticker-Glücksrad", "thumb": "./media/stickers/s9.png"},
   {"day": 11, "locationId": "newyork", "slot": 5, "type": "fortunecookie", "title": "Dein Glückskeks"},
   {"day": 12, "locationId": "home", "slot": 5, "type": "photobooth", "title": "Long-Distance Photobooth"},
-  {"day": 13, "locationId": "home", "slot": 6, "type": "comingsoon", "title": "Türchen 13", "text": "Hier wartet bald etwas für dich."},
+  {"day": 13, "locationId": "home", "slot": 6, "type": "vlog", "title": "Happy Sunday", "video": "./media/day13.mp4", "thumb": "./media/photos/day13.jpg", "badge": "Happy Sunday • Deutschland", "description": "Ein kleiner Sonntagsgruß von mir für dich ♥"},
   {"day": 14, "locationId": "newyork", "slot": 6, "type": "comingsoon", "title": "Unter dem großen Baum", "text": "Hier wartet bald etwas für dich."},
   {"day": 15, "locationId": "newyork", "slot": 7, "type": "comingsoon", "title": "Türchen 15", "text": "Hier wartet bald etwas für dich."},
   {"day": 16, "locationId": "home", "slot": 7, "type": "comingsoon", "title": "Türchen 16", "text": "Hier wartet bald etwas für dich."},
