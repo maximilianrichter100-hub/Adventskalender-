@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, animate, Reorder, useDragControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { Building2, Palmtree, UtensilsCrossed, Coffee, Home, Send, RotateCcw, Copy, ChevronLeft, GripVertical } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import DoorLayout from '../DoorLayout'
+import { useMusic } from '../../context/MusicContext'
 import { isTestMode } from '../../lib/time'
 
 /**
@@ -11,6 +12,7 @@ import { isTestMode } from '../../lib/time'
  * Abgleich mit Maxis fest hinterlegten Rankings.
  */
 
+const LOOP = './media/music/ranking-loop.mp3'
 const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
 
 export const CATS = [
@@ -144,8 +146,8 @@ function Thumb({ cat, opt }) {
 
 // ───────────── Drag & Drop-Liste ─────────────
 const THEME = {
-  self: { a: '#ff4f8b', b: '#ff8fb5', soft: 'rgba(255,79,139,0.16)', label: 'Dein Ranking', who: 'DU' },
-  guess: { a: '#4f8bff', b: '#8fb5ff', soft: 'rgba(79,139,255,0.16)', label: 'Maxis Ranking', who: 'MAXI' },
+  self: { a: '#ff5a7a', b: '#ff9aae', soft: 'rgba(255,90,122,0.16)', label: 'Dein Ranking', who: 'DU' },
+  guess: { a: '#14b8d9', b: '#7fe3f7', soft: 'rgba(20,184,217,0.16)', label: 'Maxis Ranking', who: 'MAXI' },
 }
 
 function Row({ opt, i, cat, th }) {
@@ -201,13 +203,36 @@ function CountUp({ to, delay = 0 }) {
   return <>{v}</>
 }
 
-const STAGE_BG = 'radial-gradient(120% 70% at 50% 0%, #2b1a5e 0%, #160d33 55%, #0b0720 100%)'
+const STAGE_BG = 'radial-gradient(120% 70% at 50% 0%, #22263f 0%, #0f1120 55%, #07080f 100%)'
+const GOLD = 'linear-gradient(180deg,#ffe58a,#ffbf2e)'
 
 // ───────────── Türchen ─────────────
 const freshState = () => ({ step: -1, self: Object.fromEntries(CATS.map((c) => [c.id, identity()])), guess: Object.fromEntries(CATS.map((c) => [c.id, identity()])), done: false, sent: false })
 
 export default function RankingDuelDoor({ door }) {
   const navigate = useNavigate()
+  const music = useMusic()
+  const loopRef = useRef(null)
+  // eigene Musik für dieses Türchen, beim Verlassen zurück zur Weihnachtsmusik
+  useEffect(
+    () => () => {
+      loopRef.current?.pause()
+      music.resumeFromMedia()
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+  const startLoop = () => {
+    if (loopRef.current) return
+    music.play()
+    music.pauseForMedia()
+    const a = new Audio(LOOP)
+    a.loop = true
+    loopRef.current = a
+    a.play().catch(() => {
+      loopRef.current = null
+    })
+  }
   const [st, setSt] = useState(() => {
     try {
       return { ...freshState(), ...JSON.parse(store().getItem(KEY) || '{}') }
@@ -261,7 +286,7 @@ export default function RankingDuelDoor({ door }) {
   useEffect(() => {
     if (phase !== 'result' || scores.total < 70) return undefined
     const id = setTimeout(() => {
-      const colors = ['#ff4f8b', '#4f8bff', '#ffd56a', '#ffffff']
+      const colors = ['#ff5a7a', '#14b8d9', '#ffcf4a', '#ffffff']
       confetti({ particleCount: 150, spread: 110, origin: { y: 0.35 }, colors, zIndex: 9999 })
     }, 1600)
     return () => clearTimeout(id)
@@ -295,10 +320,11 @@ export default function RankingDuelDoor({ door }) {
         initial={{ clipPath: 'circle(0% at 50% 50%)' }}
         animate={{ clipPath: 'circle(150% at 50% 50%)' }}
         transition={{ duration: 0.8, ease: [0.6, 0, 0.3, 1] }}
+        onClickCapture={startLoop}
       >
         {/* Lichtkegel */}
-        <motion.div className="pointer-events-none absolute -left-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[-18deg] bg-[linear-gradient(180deg,rgba(255,79,139,0.22),transparent)] blur-2xl" animate={{ rotate: [-24, -12, -24] }} transition={{ duration: 7, repeat: Infinity }} />
-        <motion.div className="pointer-events-none absolute -right-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[18deg] bg-[linear-gradient(180deg,rgba(79,139,255,0.22),transparent)] blur-2xl" animate={{ rotate: [24, 12, 24] }} transition={{ duration: 7, repeat: Infinity }} />
+        <motion.div className="pointer-events-none absolute -left-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[-18deg] bg-[linear-gradient(180deg,rgba(255,90,122,0.2),transparent)] blur-2xl" animate={{ rotate: [-24, -12, -24] }} transition={{ duration: 7, repeat: Infinity }} />
+        <motion.div className="pointer-events-none absolute -right-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[18deg] bg-[linear-gradient(180deg,rgba(20,184,217,0.2),transparent)] blur-2xl" animate={{ rotate: [24, 12, 24] }} transition={{ duration: 7, repeat: Infinity }} />
 
         <div className={`relative z-[1] mx-auto flex w-full max-w-[440px] items-center justify-between px-4 ${isTestMode ? 'pt-[50px]' : 'pt-[max(12px,env(safe-area-inset-top))]'}`}>
           <button type="button" onClick={() => navigate('/')} className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12.5px] font-bold text-white/85">
@@ -312,29 +338,29 @@ export default function RankingDuelDoor({ door }) {
             {/* ── Intro ── */}
             {phase === 'intro' && (
               <motion.div key="intro" className="flex flex-1 flex-col items-center justify-center text-center" exit={{ opacity: 0, scale: 0.9 }}>
-                <motion.div className="text-[15px] font-extrabold uppercase tracking-[0.4em] text-white/60" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                  Das große
+                <motion.div className="bg-clip-text text-[13px] font-black uppercase tracking-[0.42em] text-transparent" style={{ backgroundImage: GOLD }} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+                  Das große Ranking-Duell
                 </motion.div>
-                <motion.div className="mt-1 text-[54px] font-black leading-[0.9] tracking-tight" initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.7, type: 'spring', stiffness: 200, damping: 14 }}>
-                  RANKING
+                <motion.div className="mt-3 text-[50px] font-black leading-[0.92] tracking-tight" initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.7, type: 'spring', stiffness: 200, damping: 14 }}>
+                  WER KENNT
                   <br />
-                  <span className="bg-[linear-gradient(90deg,#ff4f8b,#4f8bff)] bg-clip-text text-transparent">DUELL</span>
+                  <span className="bg-[linear-gradient(90deg,#ff5a7a,#14b8d9)] bg-clip-text text-transparent">WEN BESSER?</span>
                 </motion.div>
                 <div className="relative mt-9 flex w-full items-center justify-between">
-                  <motion.div className="flex h-24 w-24 items-center justify-center rounded-full text-[17px] font-black" style={{ background: 'linear-gradient(135deg,#ff4f8b,#ff8fb5)' }} initial={{ x: -160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
+                  <motion.div className="flex h-24 w-24 items-center justify-center rounded-full text-[17px] font-black" style={{ background: 'linear-gradient(135deg,#ff5a7a,#ff9aae)' }} initial={{ x: -160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
                     Angelina
                   </motion.div>
                   <motion.div className="text-[30px] font-black italic text-white/90" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 1.5, type: 'spring', stiffness: 300, damping: 10 }}>
                     VS
                   </motion.div>
-                  <motion.div className="flex h-24 w-24 items-center justify-center rounded-full text-[17px] font-black" style={{ background: 'linear-gradient(135deg,#4f8bff,#8fb5ff)' }} initial={{ x: 160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
+                  <motion.div className="flex h-24 w-24 items-center justify-center rounded-full text-[17px] font-black" style={{ background: 'linear-gradient(135deg,#14b8d9,#7fe3f7)' }} initial={{ x: 160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
                     Maxi
                   </motion.div>
                 </div>
                 <motion.div className="mt-9 text-[16px] font-semibold leading-snug text-white/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.9 }}>
-                  5 Kategorien. Erst rankst du –
+                  Ranke 5 Kategorien für dich –
                   <br />
-                  dann tippst du, wie Maxi rankt.
+                  und tipp, wie Maxi rankt.
                 </motion.div>
                 <motion.button
                   type="button"
@@ -342,8 +368,8 @@ export default function RankingDuelDoor({ door }) {
                     setSt((o) => ({ ...o, step: 0 }))
                     setPhase('play')
                   }}
-                  className="mt-7 rounded-full px-10 py-3.5 text-[18px] font-black text-white shadow-[0_8px_24px_rgba(255,79,139,0.4)]"
-                  style={{ background: 'linear-gradient(90deg,#ff4f8b,#4f8bff)' }}
+                  className="mt-7 rounded-full px-10 py-3.5 text-[18px] font-black text-white shadow-[0_8px_24px_rgba(255,90,122,0.35)]"
+                  style={{ background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0, scale: [1, 1.05, 1] }}
                   transition={{ opacity: { delay: 2.2 }, y: { delay: 2.2 }, scale: { delay: 2.6, duration: 1.4, repeat: Infinity } }}
@@ -357,7 +383,7 @@ export default function RankingDuelDoor({ door }) {
             {/* ── Wechsel: jetzt Maxi ── */}
             {phase === 'switch' && (
               <motion.div key={`sw${st.step}`} className="flex flex-1 flex-col items-center justify-center text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <motion.div className="flex h-28 w-28 items-center justify-center rounded-full text-[22px] font-black" style={{ background: 'linear-gradient(135deg,#4f8bff,#8fb5ff)' }} initial={{ rotateY: 180, scale: 0.6 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 12 }}>
+                <motion.div className="flex h-28 w-28 items-center justify-center rounded-full text-[22px] font-black" style={{ background: 'linear-gradient(135deg,#14b8d9,#7fe3f7)' }} initial={{ rotateY: 180, scale: 0.6 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 12 }}>
                   Maxi
                 </motion.div>
                 <motion.div className="mt-5 text-[26px] font-black leading-tight" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}>
@@ -373,11 +399,14 @@ export default function RankingDuelDoor({ door }) {
                 <div className="flex gap-1">
                   {CATS.map((c, k) => (
                     <div key={c.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/12">
-                      <div className="h-full rounded-full" style={{ width: k < ci ? '100%' : k === ci ? (mode === 'guess' ? '100%' : '50%') : '0%', background: 'linear-gradient(90deg,#ff4f8b,#4f8bff)' }} />
+                      <div className="h-full rounded-full" style={{ width: k < ci ? '100%' : k === ci ? (mode === 'guess' ? '100%' : '50%') : '0%', background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }} />
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 flex items-center gap-3">
+                <div className="mt-2 text-center text-[10.5px] font-black uppercase tracking-[0.3em] text-transparent bg-clip-text" style={{ backgroundImage: GOLD }}>
+                  Wer kennt wen besser?
+                </div>
+                <div className="mt-3 flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-[12px]" style={{ background: th.soft }}>
                     <cat.icon className="h-5 w-5" style={{ color: th.b }} strokeWidth={2.4} />
                   </div>
@@ -412,8 +441,8 @@ export default function RankingDuelDoor({ door }) {
             {phase === 'sync' && (
               <motion.div key="sync" className="flex flex-1 flex-col items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="relative h-28 w-64">
-                  <motion.div className="absolute left-0 top-0 h-28 w-28 rounded-full" style={{ background: 'linear-gradient(135deg,#ff4f8b,#ff8fb5)' }} animate={{ x: [0, 68, 46] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
-                  <motion.div className="absolute right-0 top-0 h-28 w-28 rounded-full mix-blend-screen" style={{ background: 'linear-gradient(135deg,#4f8bff,#8fb5ff)' }} animate={{ x: [0, -68, -46] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
+                  <motion.div className="absolute left-0 top-0 h-28 w-28 rounded-full" style={{ background: 'linear-gradient(135deg,#ff5a7a,#ff9aae)' }} animate={{ x: [0, 68, 46] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
+                  <motion.div className="absolute right-0 top-0 h-28 w-28 rounded-full mix-blend-screen" style={{ background: 'linear-gradient(135deg,#14b8d9,#7fe3f7)' }} animate={{ x: [0, -68, -46] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
                   <motion.svg viewBox="0 0 40 36" className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2" initial={{ scale: 0 }} animate={{ scale: [0, 1.4, 1] }} transition={{ delay: 1.2, duration: 0.5 }}>
                     <path d="M20 34 C4 22 0 14 4 8 C8 2 16 3 20 10 C24 3 32 2 36 8 C40 14 36 22 20 34 Z" fill="#fff" />
                   </motion.svg>
@@ -425,30 +454,47 @@ export default function RankingDuelDoor({ door }) {
             {/* ── Ergebnis ── */}
             {phase === 'result' && (
               <motion.div key="res" className="pt-5" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-                <div className="text-center">
-                  <div className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-white/50">Match</div>
-                  <div className="bg-[linear-gradient(90deg,#ff4f8b,#4f8bff)] bg-clip-text text-[84px] font-black leading-none text-transparent">
-                    <CountUp to={scores.total} /> %
-                  </div>
-                  <motion.div className="mt-1 text-[20px] font-black" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.6, type: 'spring' }}>
-                    {winner}
-                  </motion.div>
+                <div className="text-center text-[11px] font-black uppercase tracking-[0.32em] text-transparent bg-clip-text" style={{ backgroundImage: GOLD }}>
+                  Wer kennt wen besser?
                 </div>
-                <div className="mt-6 grid grid-cols-2 gap-3">
+                <div className="mt-4 grid grid-cols-2 gap-3">
                   {[
-                    ['Du kennst Maxi', scores.her, THEME.self],
-                    ['Maxi kennt dich', scores.maxi, THEME.guess],
-                  ].map(([l, v, t], k) => (
-                    <div key={l} className="rounded-[18px] bg-white/[0.07] p-3">
-                      <div className="text-[12px] font-bold text-white/60">{l}</div>
-                      <div className="text-[34px] font-black leading-none" style={{ color: t.b }}>
-                        <CountUp to={v} delay={0.3 + k * 0.2} /> %
+                    ['Angelina', 'kennt Maxi', scores.her, THEME.self, scores.her > scores.maxi],
+                    ['Maxi', 'kennt Angelina', scores.maxi, THEME.guess, scores.maxi > scores.her],
+                  ].map(([n, sub, v, t, win], k) => (
+                    <motion.div key={n} className="relative flex flex-col items-center rounded-[22px] bg-white/[0.06] px-2 pb-4 pt-7" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 + k * 0.12 }}>
+                      {win && (
+                        <motion.svg viewBox="0 0 48 32" className="absolute -top-5 h-9 w-12" initial={{ y: -30, opacity: 0, rotate: -15 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ delay: 1.9, type: 'spring', stiffness: 260, damping: 11 }} aria-hidden="true">
+                          <path d="M4 28 L2 8 L14 18 L24 3 L34 18 L46 8 L44 28 Z" fill="url(#rd-gold)" stroke="#8a5a00" strokeWidth="1.6" strokeLinejoin="round" />
+                          <defs>
+                            <linearGradient id="rd-gold" x1="0" x2="0" y1="0" y2="1">
+                              <stop offset="0" stopColor="#ffe58a" />
+                              <stop offset="1" stopColor="#ffbf2e" />
+                            </linearGradient>
+                          </defs>
+                          <circle cx="24" cy="5" r="2.4" fill="#fff6c7" />
+                        </motion.svg>
+                      )}
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full text-[15px] font-black" style={{ background: `linear-gradient(135deg, ${t.a}, ${t.b})`, boxShadow: win ? `0 0 0 3px #ffcf4a, 0 0 26px ${t.a}` : 'none' }}>
+                        {n}
                       </div>
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                        <motion.div className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${t.a}, ${t.b})` }} initial={{ width: 0 }} animate={{ width: `${v}%` }} transition={{ duration: 1.5, delay: 0.3 + k * 0.2 }} />
+                      <div className="mt-2 text-[12px] font-bold text-white/55">{sub}</div>
+                      <div className="text-[44px] font-black leading-none" style={{ color: t.b }}>
+                        <CountUp to={v} delay={0.3 + k * 0.15} />
+                        <span className="text-[22px]">%</span>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
+                </div>
+                {/* Tauziehen */}
+                <div className="relative mt-5 h-4 rounded-full" style={{ background: 'linear-gradient(90deg,#ff5a7a,rgba(255,255,255,0.12) 50%,#14b8d9)' }}>
+                  <motion.div className="absolute top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white" style={{ background: GOLD }} initial={{ left: '50%' }} animate={{ left: `${Math.max(6, Math.min(94, 50 - (scores.her - scores.maxi) * 1.2))}%` }} transition={{ delay: 1.2, duration: 1, type: 'spring', stiffness: 80, damping: 9 }} />
+                </div>
+                <motion.div className="mt-4 text-center text-[24px] font-black" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.8, type: 'spring' }}>
+                  {winner}
+                </motion.div>
+                <div className="mt-1 text-center text-[13px] font-bold text-white/50">
+                  Gesamt-Match <CountUp to={scores.total} delay={0.5} /> %
                 </div>
                 <div className="mt-4 space-y-1.5">
                   {CATS.map((c) => {
@@ -468,7 +514,7 @@ export default function RankingDuelDoor({ door }) {
                     )
                   })}
                 </div>
-                <button type="button" onClick={send} disabled={sending} className="mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black disabled:opacity-60" style={{ background: 'linear-gradient(90deg,#ff4f8b,#4f8bff)' }}>
+                <button type="button" onClick={send} disabled={sending} className="mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black disabled:opacity-60" style={{ background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }}>
                   <Send className="h-5 w-5" /> {sending ? 'Senden …' : st.sent ? 'Nochmal senden' : 'Ergebnis an Maxi senden'}
                 </button>
                 <button
@@ -540,7 +586,7 @@ export function MaxiRanking() {
             ['self', 'Mein Ranking'],
             ['guess', 'Angelinas (geschätzt)'],
           ].map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setTab(k)} className="rounded-full py-1.5" style={tab === k ? { background: k === 'self' ? '#4f8bff' : '#ff4f8b' } : undefined}>
+            <button key={k} type="button" onClick={() => setTab(k)} className="rounded-full py-1.5" style={tab === k ? { background: k === 'self' ? '#14b8d9' : '#ff5a7a' } : undefined}>
               {l}
             </button>
           ))}
@@ -553,7 +599,7 @@ export function MaxiRanking() {
             <DragList cat={c} mode={tab === 'self' ? 'guess' : 'self'} order={data[tab][c.id]} onChange={(o) => setData((d) => ({ ...d, [tab]: { ...d[tab], [c.id]: o } }))} />
           </div>
         ))}
-        <button type="button" onClick={copy} className="mt-6 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black" style={{ background: 'linear-gradient(90deg,#ff4f8b,#4f8bff)' }}>
+        <button type="button" onClick={copy} className="mt-6 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black" style={{ background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }}>
           <Copy className="h-5 w-5" /> {copied ? 'Kopiert!' : 'Code kopieren'}
         </button>
         <textarea readOnly value={code} className="mt-3 h-20 w-full rounded-[12px] bg-white/10 p-2 font-mono text-[11px] text-white/80" />
