@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, animate, Reorder, useDragControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Building2, Palmtree, UtensilsCrossed, Heart, Home, Send, RotateCcw, Copy, ChevronLeft, GripVertical } from 'lucide-react'
+import { Building2, PartyPopper, UtensilsCrossed, Heart, Home, Send, RotateCcw, Copy, ChevronLeft, GripVertical } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
@@ -17,25 +17,25 @@ const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
 
 export const CATS = [
   { id: 'city', title: 'Städte', icon: Building2, options: ['New York City', 'Paris', 'Berlin', 'Amsterdam', 'London'] },
-  { id: 'trip', title: 'Urlaubsorte', icon: Palmtree, options: ['Süditalien / Küste', 'Florida & Strand', 'Alpen / Berge', 'Nordsee / Küste', 'Großstadt-Trip'] },
-  { id: 'food', title: 'Lieblingsessen', icon: UtensilsCrossed, options: ['Pasta / Italienisch', 'Burger & Pommes', 'Sushi / Asiatisch', 'Steak / Grill', 'Pizza & Brot'] },
-  { id: 'date', title: 'Dates', icon: Heart, options: ['Kino-Date', 'Essen gehen', 'Zusammen kochen & Film gucken', 'Gym-Date', 'Shopping-Date'] },
+  { id: 'season', title: 'Jahreszeiten & Feiertage', icon: PartyPopper, options: ['Weihnachten', 'Sommer', 'Silvester', 'Herbst', 'Geburtstag'] },
+  { id: 'food', title: 'Lieblingsessen', icon: UtensilsCrossed, options: ['Pasta', 'Burger', 'Sushi', 'Steak', 'Pizza'] },
+  { id: 'date', title: 'Dates', icon: Heart, options: ['Kino', 'Restaurant', 'Picknick', 'Kochabend', 'Freizeitpark'] },
   {
     id: 'house',
     title: 'Traumhäuser',
     icon: Home,
-    options: ['Moderner Kubus', 'Chalet mit Bergblick', 'Klassisches Landhaus', 'Altbau-Villa', 'Prunkvilla mit Türmchen'],
+    options: ['Modernes Flachdachhaus', 'Chalet mit Bergblick', 'Klassisches Landhaus', 'Altbau-Villa', 'Prunkvilla mit Türmchen'],
     images: ['./media/ranking/house1.jpg', './media/ranking/house2.jpg', './media/ranking/house3.jpg', './media/ranking/house4.jpg', './media/ranking/house5.jpg'],
   },
 ]
 
 // Maxis Rankings (Indizes der Optionen, Platz 1 zuerst). Über #/maxi-ranking erstellen und hier eintragen.
 const MAXI = {
-  self: { city: [0, 2, 3, 1, 4], trip: [1, 0, 4, 2, 3], food: [4, 3, 0, 1, 2], date: [0, 2, 1, 3, 4], house: [0, 2, 4, 3, 1] },
-  guess: { city: [0, 3, 2, 1, 4], trip: [1, 0, 3, 4, 2], food: [0, 2, 4, 1, 3], date: [0, 1, 2, 4, 3], house: [2, 4, 0, 1, 3] },
+  self: { city: [0, 2, 3, 1, 4], season: [1, 0, 4, 2, 3], food: [4, 3, 0, 1, 2], date: [0, 2, 1, 3, 4], house: [0, 2, 4, 3, 1] },
+  guess: { city: [0, 3, 2, 1, 4], season: [1, 0, 3, 4, 2], food: [0, 2, 4, 1, 3], date: [0, 1, 2, 4, 3], house: [2, 4, 0, 1, 3] },
 }
 
-const KEY = isTestMode ? 'ranking-duel-test-v3' : 'ranking-duel-v3'
+const KEY = isTestMode ? 'ranking-duel-test-v4' : 'ranking-duel-v4'
 const AVATAR = { her: './media/ranking/angelina.png', him: './media/ranking/maxi.png' }
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const identity = () => [0, 1, 2, 3, 4]
@@ -544,7 +544,7 @@ export function MaxiRanking() {
   const navigate = useNavigate()
   const [data, setData] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('maxi-ranking-v2') || 'null') || { self: { ...MAXI.self }, guess: { ...MAXI.guess } }
+      return JSON.parse(localStorage.getItem('maxi-ranking-v3') || 'null') || { self: { ...MAXI.self }, guess: { ...MAXI.guess } }
     } catch {
       return { self: { ...MAXI.self }, guess: { ...MAXI.guess } }
     }
@@ -553,7 +553,7 @@ export function MaxiRanking() {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     try {
-      localStorage.setItem('maxi-ranking-v2', JSON.stringify(data))
+      localStorage.setItem('maxi-ranking-v3', JSON.stringify(data))
     } catch {
       /* egal */
     }
