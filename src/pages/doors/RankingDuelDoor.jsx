@@ -40,7 +40,7 @@ const MAXI = {
   guess: { city: [0, 3, 2, 1, 4], trip: [1, 0, 3, 4, 2], food: [0, 2, 4, 1, 3], sunday: [0, 1, 2, 4, 3], house: [2, 4, 0, 1, 3] },
 }
 
-const KEY = isTestMode ? 'ranking-duel-test' : 'ranking-duel-v1'
+const KEY = isTestMode ? 'ranking-duel-test-v2' : 'ranking-duel-v2'
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const identity = () => [0, 1, 2, 3, 4]
 
