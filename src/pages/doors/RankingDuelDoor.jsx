@@ -31,8 +31,8 @@ export const CATS = [
 
 // Maxis Rankings (Indizes der Optionen, Platz 1 zuerst). Über #/maxi-ranking erstellen und hier eintragen.
 const MAXI = {
-  self: { city: [0, 2, 3, 1, 4], season: [1, 0, 4, 2, 3], food: [4, 3, 0, 1, 2], date: [0, 2, 1, 3, 4], house: [0, 2, 4, 3, 1] },
-  guess: { city: [0, 3, 2, 1, 4], season: [1, 0, 3, 4, 2], food: [0, 2, 4, 1, 3], date: [0, 1, 2, 4, 3], house: [2, 4, 0, 1, 3] },
+  self: { city: [0, 1, 4, 2, 3], season: [1, 4, 0, 2, 3], food: [4, 1, 3, 0, 2], date: [2, 1, 3, 4, 0], house: [2, 1, 0, 4, 3] },
+  guess: { city: [0, 1, 3, 2, 4], season: [1, 0, 3, 4, 2], food: [2, 0, 4, 1, 3], date: [2, 4, 1, 3, 0], house: [1, 2, 3, 0, 4] },
 }
 
 const KEY = isTestMode ? 'ranking-duel-test-v4' : 'ranking-duel-v4'
