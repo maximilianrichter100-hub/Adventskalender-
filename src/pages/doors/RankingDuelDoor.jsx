@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, animate, Reorder, useDragControls } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Building2, Palmtree, UtensilsCrossed, Coffee, Home, Send, RotateCcw, Copy, ChevronLeft, GripVertical } from 'lucide-react'
+import { Building2, Palmtree, UtensilsCrossed, Heart, Home, Send, RotateCcw, Copy, ChevronLeft, GripVertical } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import DoorLayout from '../DoorLayout'
 import { useMusic } from '../../context/MusicContext'
@@ -16,31 +16,27 @@ const LOOP = './media/music/ranking-loop.mp3'
 const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
 
 export const CATS = [
-  { id: 'city', title: 'Städte', icon: Building2, options: ['New York City', 'London', 'Rom', 'Barcelona', 'München'] },
+  { id: 'city', title: 'Städte', icon: Building2, options: ['New York City', 'Paris', 'Berlin', 'Amsterdam', 'London'] },
   { id: 'trip', title: 'Urlaubsorte', icon: Palmtree, options: ['Süditalien / Küste', 'Florida & Strand', 'Alpen / Berge', 'Nordsee / Küste', 'Großstadt-Trip'] },
   { id: 'food', title: 'Lieblingsessen', icon: UtensilsCrossed, options: ['Pasta / Italienisch', 'Burger & Pommes', 'Sushi / Asiatisch', 'Steak / Grill', 'Pizza & Brot'] },
-  {
-    id: 'sunday',
-    title: 'Sunday Activities',
-    icon: Coffee,
-    options: ['Lange im Bett & gemütlich frühstücken', 'Spaziergang & Kaffee unterwegs', 'Zusammen kochen & entspannter Abend', 'Kleiner Ausflug in die Umgebung', 'Gar nichts planen & den Tag treiben lassen'],
-  },
+  { id: 'date', title: 'Dates', icon: Heart, options: ['Kino-Date', 'Essen gehen', 'Zusammen kochen & Film gucken', 'Gym-Date', 'Shopping-Date'] },
   {
     id: 'house',
     title: 'Traumhäuser',
     icon: Home,
-    options: ['Moderne Villa mit Pool', 'Gemütliches Chalet in den Bergen', 'Helles Strandhaus am Meer', 'Stylisches Loft / Stadthaus', 'Haus mit großem Garten & Terrasse'],
-    images: ['./media/house-villa.jpg', './media/house-chalet.jpg', './media/house-beach.jpg', './media/house-loft.jpg', './media/house-garden.jpg'],
+    options: ['Moderner Kubus', 'Chalet mit Bergblick', 'Klassisches Landhaus', 'Altbau-Villa', 'Prunkvilla mit Türmchen'],
+    images: ['./media/ranking/house1.jpg', './media/ranking/house2.jpg', './media/ranking/house3.jpg', './media/ranking/house4.jpg', './media/ranking/house5.jpg'],
   },
 ]
 
 // Maxis Rankings (Indizes der Optionen, Platz 1 zuerst). Über #/maxi-ranking erstellen und hier eintragen.
 const MAXI = {
-  self: { city: [0, 2, 3, 1, 4], trip: [1, 0, 4, 2, 3], food: [4, 3, 0, 1, 2], sunday: [0, 2, 1, 3, 4], house: [0, 2, 4, 3, 1] },
-  guess: { city: [0, 3, 2, 1, 4], trip: [1, 0, 3, 4, 2], food: [0, 2, 4, 1, 3], sunday: [0, 1, 2, 4, 3], house: [2, 4, 0, 1, 3] },
+  self: { city: [0, 2, 3, 1, 4], trip: [1, 0, 4, 2, 3], food: [4, 3, 0, 1, 2], date: [0, 2, 1, 3, 4], house: [0, 2, 4, 3, 1] },
+  guess: { city: [0, 3, 2, 1, 4], trip: [1, 0, 3, 4, 2], food: [0, 2, 4, 1, 3], date: [0, 1, 2, 4, 3], house: [2, 4, 0, 1, 3] },
 }
 
-const KEY = isTestMode ? 'ranking-duel-test-v2' : 'ranking-duel-v2'
+const KEY = isTestMode ? 'ranking-duel-test-v3' : 'ranking-duel-v3'
+const AVATAR = { her: './media/ranking/angelina.png', him: './media/ranking/maxi.png' }
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const identity = () => [0, 1, 2, 3, 4]
 
@@ -138,7 +134,7 @@ function Thumb({ cat, opt }) {
   const [ok, setOk] = useState(true)
   const src = cat.images?.[opt]
   return (
-    <div className="h-9 w-12 shrink-0 overflow-hidden rounded-[7px] border border-white/30 bg-white">
+    <div className="h-10 w-14 shrink-0 overflow-hidden rounded-[8px] border border-white/30 bg-white">
       {src && ok ? <img src={src} alt="" draggable={false} className="h-full w-full object-cover" onError={() => setOk(false)} /> : <HouseArt i={opt} />}
     </div>
   )
@@ -146,8 +142,8 @@ function Thumb({ cat, opt }) {
 
 // ───────────── Drag & Drop-Liste ─────────────
 const THEME = {
-  self: { a: '#ff5a7a', b: '#ff9aae', soft: 'rgba(255,90,122,0.16)', label: 'Dein Ranking', who: 'DU' },
-  guess: { a: '#14b8d9', b: '#7fe3f7', soft: 'rgba(20,184,217,0.16)', label: 'Maxis Ranking', who: 'MAXI' },
+  self: { a: '#ff6f91', b: '#ffb3c6', soft: 'rgba(255,111,145,0.16)', label: 'Dein Ranking', who: 'DU' },
+  guess: { a: '#2ec4b6', b: '#9cefe8', soft: 'rgba(46,196,182,0.16)', label: 'Maxis Ranking', who: 'MAXI' },
 }
 
 function Row({ opt, i, cat, th }) {
@@ -203,8 +199,8 @@ function CountUp({ to, delay = 0 }) {
   return <>{v}</>
 }
 
-const STAGE_BG = 'radial-gradient(120% 70% at 50% 0%, #22263f 0%, #0f1120 55%, #07080f 100%)'
-const GOLD = 'linear-gradient(180deg,#ffe58a,#ffbf2e)'
+const STAGE_BG = 'radial-gradient(130% 60% at 50% 105%, rgba(255,150,110,0.35) 0%, transparent 60%), radial-gradient(120% 70% at 50% 0%, #3d1d4f 0%, #1c1033 55%, #0d0819 100%)'
+const GOLD = 'linear-gradient(180deg,#ffe1a8,#ffa86b)'
 
 // ───────────── Türchen ─────────────
 const freshState = () => ({ step: -1, self: Object.fromEntries(CATS.map((c) => [c.id, identity()])), guess: Object.fromEntries(CATS.map((c) => [c.id, identity()])), done: false, sent: false })
@@ -286,7 +282,7 @@ export default function RankingDuelDoor({ door }) {
   useEffect(() => {
     if (phase !== 'result' || scores.total < 70) return undefined
     const id = setTimeout(() => {
-      const colors = ['#ff5a7a', '#14b8d9', '#ffcf4a', '#ffffff']
+      const colors = ['#ff6f91', '#2ec4b6', '#ffc387', '#ffffff']
       confetti({ particleCount: 150, spread: 110, origin: { y: 0.35 }, colors, zIndex: 9999 })
     }, 1600)
     return () => clearTimeout(id)
@@ -323,8 +319,8 @@ export default function RankingDuelDoor({ door }) {
         onClickCapture={startLoop}
       >
         {/* Lichtkegel */}
-        <motion.div className="pointer-events-none absolute -left-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[-18deg] bg-[linear-gradient(180deg,rgba(255,90,122,0.2),transparent)] blur-2xl" animate={{ rotate: [-24, -12, -24] }} transition={{ duration: 7, repeat: Infinity }} />
-        <motion.div className="pointer-events-none absolute -right-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[18deg] bg-[linear-gradient(180deg,rgba(20,184,217,0.2),transparent)] blur-2xl" animate={{ rotate: [24, 12, 24] }} transition={{ duration: 7, repeat: Infinity }} />
+        <motion.div className="pointer-events-none absolute -left-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[-18deg] bg-[linear-gradient(180deg,rgba(255,111,145,0.2),transparent)] blur-2xl" animate={{ rotate: [-24, -12, -24] }} transition={{ duration: 7, repeat: Infinity }} />
+        <motion.div className="pointer-events-none absolute -right-1/3 top-0 h-[70%] w-[90%] origin-top rotate-[18deg] bg-[linear-gradient(180deg,rgba(46,196,182,0.18),transparent)] blur-2xl" animate={{ rotate: [24, 12, 24] }} transition={{ duration: 7, repeat: Infinity }} />
 
         <div className={`relative z-[1] mx-auto flex w-full max-w-[440px] items-center justify-between px-4 ${isTestMode ? 'pt-[50px]' : 'pt-[max(12px,env(safe-area-inset-top))]'}`}>
           <button type="button" onClick={() => navigate('/')} className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12.5px] font-bold text-white/85">
@@ -344,17 +340,19 @@ export default function RankingDuelDoor({ door }) {
                 <motion.div className="mt-3 text-[50px] font-black leading-[0.92] tracking-tight" initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.7, type: 'spring', stiffness: 200, damping: 14 }}>
                   WER KENNT
                   <br />
-                  <span className="bg-[linear-gradient(90deg,#ff5a7a,#14b8d9)] bg-clip-text text-transparent">WEN BESSER?</span>
+                  <span className="bg-[linear-gradient(90deg,#ff6f91,#2ec4b6)] bg-clip-text text-transparent">WEN BESSER?</span>
                 </motion.div>
                 <div className="relative mt-9 flex w-full items-center justify-between">
-                  <motion.div className="flex h-24 w-24 items-center justify-center rounded-full text-[17px] font-black" style={{ background: 'linear-gradient(135deg,#ff5a7a,#ff9aae)' }} initial={{ x: -160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
-                    Angelina
+                  <motion.div className="flex flex-col items-center" initial={{ x: -160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
+                    <img src={AVATAR.her} alt="Angelina" className="h-24 w-24 rounded-full" style={{ boxShadow: '0 0 0 4px #ff6f91, 0 0 30px rgba(255,111,145,0.6)' }} />
+                    <div className="mt-2 text-[14px] font-black">Angelina</div>
                   </motion.div>
                   <motion.div className="text-[30px] font-black italic text-white/90" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 1.5, type: 'spring', stiffness: 300, damping: 10 }}>
                     VS
                   </motion.div>
-                  <motion.div className="flex h-24 w-24 items-center justify-center rounded-full text-[17px] font-black" style={{ background: 'linear-gradient(135deg,#14b8d9,#7fe3f7)' }} initial={{ x: 160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
-                    Maxi
+                  <motion.div className="flex flex-col items-center" initial={{ x: 160 }} animate={{ x: 0 }} transition={{ delay: 1.1, type: 'spring', stiffness: 120, damping: 12 }}>
+                    <img src={AVATAR.him} alt="Maxi" className="h-24 w-24 rounded-full" style={{ boxShadow: '0 0 0 4px #2ec4b6, 0 0 30px rgba(46,196,182,0.6)' }} />
+                    <div className="mt-2 text-[14px] font-black">Maxi</div>
                   </motion.div>
                 </div>
                 <motion.div className="mt-9 text-[16px] font-semibold leading-snug text-white/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.9 }}>
@@ -368,8 +366,8 @@ export default function RankingDuelDoor({ door }) {
                     setSt((o) => ({ ...o, step: 0 }))
                     setPhase('play')
                   }}
-                  className="mt-7 rounded-full px-10 py-3.5 text-[18px] font-black text-white shadow-[0_8px_24px_rgba(255,90,122,0.35)]"
-                  style={{ background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }}
+                  className="mt-7 rounded-full px-10 py-3.5 text-[18px] font-black text-white shadow-[0_8px_24px_rgba(255,111,145,0.35)]"
+                  style={{ background: 'linear-gradient(90deg,#ff6f91,#2ec4b6)' }}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0, scale: [1, 1.05, 1] }}
                   transition={{ opacity: { delay: 2.2 }, y: { delay: 2.2 }, scale: { delay: 2.6, duration: 1.4, repeat: Infinity } }}
@@ -383,9 +381,7 @@ export default function RankingDuelDoor({ door }) {
             {/* ── Wechsel: jetzt Maxi ── */}
             {phase === 'switch' && (
               <motion.div key={`sw${st.step}`} className="flex flex-1 flex-col items-center justify-center text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <motion.div className="flex h-28 w-28 items-center justify-center rounded-full text-[22px] font-black" style={{ background: 'linear-gradient(135deg,#14b8d9,#7fe3f7)' }} initial={{ rotateY: 180, scale: 0.6 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 12 }}>
-                  Maxi
-                </motion.div>
+                <motion.img src={AVATAR.him} alt="Maxi" className="h-28 w-28 rounded-full" style={{ boxShadow: '0 0 0 4px #2ec4b6, 0 0 34px rgba(46,196,182,0.6)' }} initial={{ rotateY: 180, scale: 0.6 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 12 }} />
                 <motion.div className="mt-5 text-[26px] font-black leading-tight" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}>
                   Und wie rankt Maxi?
                 </motion.div>
@@ -399,7 +395,7 @@ export default function RankingDuelDoor({ door }) {
                 <div className="flex gap-1">
                   {CATS.map((c, k) => (
                     <div key={c.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/12">
-                      <div className="h-full rounded-full" style={{ width: k < ci ? '100%' : k === ci ? (mode === 'guess' ? '100%' : '50%') : '0%', background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }} />
+                      <div className="h-full rounded-full" style={{ width: k < ci ? '100%' : k === ci ? (mode === 'guess' ? '100%' : '50%') : '0%', background: 'linear-gradient(90deg,#ff6f91,#2ec4b6)' }} />
                     </div>
                   ))}
                 </div>
@@ -441,10 +437,10 @@ export default function RankingDuelDoor({ door }) {
             {phase === 'sync' && (
               <motion.div key="sync" className="flex flex-1 flex-col items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="relative h-28 w-64">
-                  <motion.div className="absolute left-0 top-0 h-28 w-28 rounded-full" style={{ background: 'linear-gradient(135deg,#ff5a7a,#ff9aae)' }} animate={{ x: [0, 68, 46] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
-                  <motion.div className="absolute right-0 top-0 h-28 w-28 rounded-full mix-blend-screen" style={{ background: 'linear-gradient(135deg,#14b8d9,#7fe3f7)' }} animate={{ x: [0, -68, -46] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
+                  <motion.img src={AVATAR.her} alt="" className="absolute left-0 top-0 h-28 w-28 rounded-full" style={{ boxShadow: '0 0 0 4px #ff6f91' }} animate={{ x: [0, 60, 40] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
+                  <motion.img src={AVATAR.him} alt="" className="absolute right-0 top-0 h-28 w-28 rounded-full" style={{ boxShadow: '0 0 0 4px #2ec4b6' }} animate={{ x: [0, -60, -40] }} transition={{ duration: 1.3, ease: 'easeInOut' }} />
                   <motion.svg viewBox="0 0 40 36" className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2" initial={{ scale: 0 }} animate={{ scale: [0, 1.4, 1] }} transition={{ delay: 1.2, duration: 0.5 }}>
-                    <path d="M20 34 C4 22 0 14 4 8 C8 2 16 3 20 10 C24 3 32 2 36 8 C40 14 36 22 20 34 Z" fill="#fff" />
+                    <path d="M20 34 C4 22 0 14 4 8 C8 2 16 3 20 10 C24 3 32 2 36 8 C40 14 36 22 20 34 Z" fill="#ff6f91" stroke="#fff" strokeWidth="2.5" />
                   </motion.svg>
                 </div>
                 <div className="mt-6 text-[20px] font-black">Abgleich läuft …</div>
@@ -468,17 +464,16 @@ export default function RankingDuelDoor({ door }) {
                           <path d="M4 28 L2 8 L14 18 L24 3 L34 18 L46 8 L44 28 Z" fill="url(#rd-gold)" stroke="#8a5a00" strokeWidth="1.6" strokeLinejoin="round" />
                           <defs>
                             <linearGradient id="rd-gold" x1="0" x2="0" y1="0" y2="1">
-                              <stop offset="0" stopColor="#ffe58a" />
-                              <stop offset="1" stopColor="#ffbf2e" />
+                              <stop offset="0" stopColor="#ffe1a8" />
+                              <stop offset="1" stopColor="#ffa86b" />
                             </linearGradient>
                           </defs>
                           <circle cx="24" cy="5" r="2.4" fill="#fff6c7" />
                         </motion.svg>
                       )}
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full text-[15px] font-black" style={{ background: `linear-gradient(135deg, ${t.a}, ${t.b})`, boxShadow: win ? `0 0 0 3px #ffcf4a, 0 0 26px ${t.a}` : 'none' }}>
-                        {n}
-                      </div>
-                      <div className="mt-2 text-[12px] font-bold text-white/55">{sub}</div>
+                      <img src={n === 'Angelina' ? AVATAR.her : AVATAR.him} alt={n} className="h-16 w-16 rounded-full" style={{ boxShadow: win ? `0 0 0 3px #ffc387, 0 0 26px ${t.a}` : `0 0 0 3px ${t.a}` }} />
+                      <div className="mt-1.5 text-[14px] font-black">{n}</div>
+                      <div className="text-[12px] font-bold text-white/55">{sub}</div>
                       <div className="text-[44px] font-black leading-none" style={{ color: t.b }}>
                         <CountUp to={v} delay={0.3 + k * 0.15} />
                         <span className="text-[22px]">%</span>
@@ -487,7 +482,7 @@ export default function RankingDuelDoor({ door }) {
                   ))}
                 </div>
                 {/* Tauziehen */}
-                <div className="relative mt-5 h-4 rounded-full" style={{ background: 'linear-gradient(90deg,#ff5a7a,rgba(255,255,255,0.12) 50%,#14b8d9)' }}>
+                <div className="relative mt-5 h-4 rounded-full" style={{ background: 'linear-gradient(90deg,#ff6f91,rgba(255,255,255,0.12) 50%,#2ec4b6)' }}>
                   <motion.div className="absolute top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white" style={{ background: GOLD }} initial={{ left: '50%' }} animate={{ left: `${Math.max(6, Math.min(94, 50 - (scores.her - scores.maxi) * 1.2))}%` }} transition={{ delay: 1.2, duration: 1, type: 'spring', stiffness: 80, damping: 9 }} />
                 </div>
                 <motion.div className="mt-4 text-center text-[24px] font-black" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.8, type: 'spring' }}>
@@ -514,7 +509,7 @@ export default function RankingDuelDoor({ door }) {
                     )
                   })}
                 </div>
-                <button type="button" onClick={send} disabled={sending} className="mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black disabled:opacity-60" style={{ background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }}>
+                <button type="button" onClick={send} disabled={sending} className="mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black disabled:opacity-60" style={{ background: 'linear-gradient(90deg,#ff6f91,#2ec4b6)' }}>
                   <Send className="h-5 w-5" /> {sending ? 'Senden …' : st.sent ? 'Nochmal senden' : 'Ergebnis an Maxi senden'}
                 </button>
                 <button
@@ -549,7 +544,7 @@ export function MaxiRanking() {
   const navigate = useNavigate()
   const [data, setData] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('maxi-ranking') || 'null') || { self: { ...MAXI.self }, guess: { ...MAXI.guess } }
+      return JSON.parse(localStorage.getItem('maxi-ranking-v2') || 'null') || { self: { ...MAXI.self }, guess: { ...MAXI.guess } }
     } catch {
       return { self: { ...MAXI.self }, guess: { ...MAXI.guess } }
     }
@@ -558,7 +553,7 @@ export function MaxiRanking() {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     try {
-      localStorage.setItem('maxi-ranking', JSON.stringify(data))
+      localStorage.setItem('maxi-ranking-v2', JSON.stringify(data))
     } catch {
       /* egal */
     }
@@ -586,7 +581,7 @@ export function MaxiRanking() {
             ['self', 'Mein Ranking'],
             ['guess', 'Angelinas (geschätzt)'],
           ].map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setTab(k)} className="rounded-full py-1.5" style={tab === k ? { background: k === 'self' ? '#14b8d9' : '#ff5a7a' } : undefined}>
+            <button key={k} type="button" onClick={() => setTab(k)} className="rounded-full py-1.5" style={tab === k ? { background: k === 'self' ? '#2ec4b6' : '#ff6f91' } : undefined}>
               {l}
             </button>
           ))}
@@ -599,7 +594,7 @@ export function MaxiRanking() {
             <DragList cat={c} mode={tab === 'self' ? 'guess' : 'self'} order={data[tab][c.id]} onChange={(o) => setData((d) => ({ ...d, [tab]: { ...d[tab], [c.id]: o } }))} />
           </div>
         ))}
-        <button type="button" onClick={copy} className="mt-6 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black" style={{ background: 'linear-gradient(90deg,#ff5a7a,#14b8d9)' }}>
+        <button type="button" onClick={copy} className="mt-6 flex w-full items-center justify-center gap-2 rounded-[14px] py-3.5 text-[16px] font-black" style={{ background: 'linear-gradient(90deg,#ff6f91,#2ec4b6)' }}>
           <Copy className="h-5 w-5" /> {copied ? 'Kopiert!' : 'Code kopieren'}
         </button>
         <textarea readOnly value={code} className="mt-3 h-20 w-full rounded-[12px] bg-white/10 p-2 font-mono text-[11px] text-white/80" />
