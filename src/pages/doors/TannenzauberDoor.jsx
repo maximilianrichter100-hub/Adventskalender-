@@ -31,7 +31,12 @@ export default function TannenzauberDoor({ door }) {
     decryptUrl(SRC)
       .then((buf) => {
         // eigene Spielmusik ausblenden, damit nur die Kalendermusik läuft
-        const html = new TextDecoder().decode(buf).replace('</head>', '<style>[aria-label="Musik und Kamin"]{display:none!important}</style></head>')
+        const html = new TextDecoder()
+          .decode(buf)
+          .replace('</head>', '<style>[aria-label="Musik und Kamin"]{display:none!important}</style></head>')
+          // Start mit ungeschmücktem Baum (keine Kugeln, Lichter, Girlande, Spitze)
+          .replaceAll('{...Fd,items:Tu()}', '{...Fd,items:[],bulbs:0,garland:0,top:0}')
+          .replace('bu="tannenzauber.v1"', 'bu="tannenzauber.v2"')
         const x = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
         u = x
         if (alive) setUrl(x)
