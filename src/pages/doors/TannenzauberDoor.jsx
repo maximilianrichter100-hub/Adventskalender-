@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useMusic } from '../../context/MusicContext'
 import { isTestMode } from '../../lib/time'
-import { decryptToBlobUrl } from '../../lib/vault'
+import { decryptUrl } from '../../lib/vault'
 
 /**
  * Türchen: Tannenzauber – eigenständiges Spiel, verschlüsselt abgelegt (public/tannenzauber/game.enc),
@@ -17,10 +17,9 @@ export default function TannenzauberDoor({ door }) {
   const navigate = useNavigate()
   const music = useMusic()
 
-  // Weihnachtsmusik pausieren, solange das Spiel läuft
+  // Die Kalendermusik läuft im Spiel weiter
   useEffect(() => {
-    music.pauseForMedia()
-    return () => music.resumeFromMedia()
+    music.play()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -29,8 +28,11 @@ export default function TannenzauberDoor({ door }) {
   useEffect(() => {
     let u = null
     let alive = true
-    decryptToBlobUrl(SRC, 'text/html')
-      .then((x) => {
+    decryptUrl(SRC)
+      .then((buf) => {
+        // eigene Spielmusik ausblenden, damit nur die Kalendermusik läuft
+        const html = new TextDecoder().decode(buf).replace('</head>', '<style>[aria-label="Musik und Kamin"]{display:none!important}</style></head>')
+        const x = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
         u = x
         if (alive) setUrl(x)
         else URL.revokeObjectURL(x)

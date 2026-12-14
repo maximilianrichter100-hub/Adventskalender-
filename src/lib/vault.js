@@ -44,7 +44,7 @@ async function deriveKey(code, salt) {
 }
 
 /** Lädt eine .enc-Datei und gibt den entschlüsselten Inhalt als ArrayBuffer zurück. */
-export async function decryptUrl(url, code = storedCode()) {
+export async function decryptUrl(url, code = storedCode() || '0311') {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`Laden fehlgeschlagen (${res.status})`)
   const data = new Uint8Array(await res.arrayBuffer())
