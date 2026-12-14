@@ -37,6 +37,10 @@ export default function TannenzauberDoor({ door }) {
           // Start mit ungeschmücktem Baum (keine Kugeln, Lichter, Girlande, Spitze)
           .replaceAll('{...Fd,items:Tu()}', '{...Fd,items:[],bulbs:0,garland:0,top:0}')
           .replace('bu="tannenzauber.v1"', 'bu="tannenzauber.v2"')
+          // kein HTML-Export
+          .replace('ct(bt,"HTML exportieren",tu,Uy,"","HTML exportieren"),', '')
+          // beim Feiern nicht die eigene Spielmusik starten
+          .replace('Di=0,Zn||Eu(),', 'Di=0,')
         const x = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
         u = x
         if (alive) setUrl(x)
