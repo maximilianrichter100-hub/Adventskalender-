@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AppProvider } from './context/AppContext'
@@ -8,6 +9,8 @@ import { MaxiBooth } from './pages/doors/LongDistancePhotoboothDoor'
 import { MaxiRanking } from './pages/doors/RankingDuelDoor'
 import Toast from './components/ui/Toast'
 import DevBanner from './components/ui/DevBanner'
+import CodeGate from './components/CodeGate'
+import { isUnlocked } from './lib/vault'
 
 function Shell() {
   const location = useLocation()
@@ -41,6 +44,17 @@ function Shell() {
 }
 
 export default function App() {
+  // Code-Sperre: erst nach richtigem Code (einmal pro Gerät) wird der Kalender geladen
+  const [unlocked, setUnlocked] = useState(null)
+  useEffect(() => {
+    isUnlocked().then(setUnlocked)
+  }, [])
+  if (unlocked === null) return null
+  if (!unlocked) return <CodeGate onUnlock={() => setUnlocked(true)} />
+  return <Calendar />
+}
+
+function Calendar() {
   // Direkt auf eine Türchen-Seite verlinkt? Dann ohne Startscreen zurück zur Welt.
   const hash = window.location.hash || ''
   const startsOnDoor = /^#\/(tag\/|maxi-booth|maxi-ranking)/.test(hash)
