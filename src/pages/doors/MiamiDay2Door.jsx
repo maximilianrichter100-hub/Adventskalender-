@@ -21,15 +21,15 @@ const BLUE = '#007aff'
 const EASE = [0.45, 0, 0.2, 1]
 const MIAMI = [0.805, 0.618] // Miami-Punkt auf der Karte (relativ)
 
-const MAP = { id: 'naples', title: 'Naples → Miami', time: '09:00', thumb: M + 'map-t.jpg', src: M + 'map-hd.jpg' }
+const MAP = { id: 'naples', title: 'Naples → Miami', time: '09:00', thumb: M + 'map-t.jpg', src: M + 'map-hd.webp' }
 // spot: Sehenswürdigkeit [x, y, zoom] relativ zum Bild
 const SLIDES = [
-  { id: 'beach', src: M + 'southbeach-hd.jpg', thumb: M + 'southbeach-t.jpg', title: 'South Beach', time: '11:30', spot: [0.8, 0.45, 2.6], fact: 'Die bunten Rettungstürme entstanden erst, nachdem Hurrikan Andrew 1992 die alten zerstört hatte. Entworfen hat sie Architekt William Lane.' },
-  { id: 'design', src: M + 'design-hd.jpg', thumb: M + 'design-t.jpg', title: 'Design District', time: '14:00', spot: [0.55, 0.33, 2.6], fact: 'Noch in den 90ern war der Design District ein fast verlassenes Viertel. Heute stehen dort Luxus-Boutiquen und Kunstwerke an fast jeder Ecke.' },
-  { id: 'dome', src: M + 'dome-hd.jpg', thumb: M + 'dome-t.jpg', title: 'Fly’s Eye Dome', time: '15:30', spot: [0.5, 0.42, 2.2], fact: 'Die Kuppel mit den Glas-Augen ist der „Fly’s Eye Dome“ – 1965 von Buckminster Fuller als Haus der Zukunft erfunden. In Miami ist sie heute der Eingang zu einem Parkhaus.' },
-  { id: 'bayfront', src: M + 'bayfront-hd.jpg', thumb: M + 'bayfront-t.jpg', title: 'Bayfront Park', time: '17:00', spot: [0.74, 0.28, 2.4], fact: 'Im Bayfront Park steht eine Statue von Julia Tuttle. Sie hat Miami 1896 gegründet – die einzige Großstadt der USA, die von einer Frau gegründet wurde.' },
-  { id: 'brickell', src: M + 'brickell-hd.jpg', thumb: M + 'brickell-t.jpg', title: 'Dinner in Brickell', time: '19:30', spot: [0.6, 0.3, 2.4], fact: 'Brickell nennen viele das „Manhattan des Südens“: Hier sitzen so viele internationale Banken wie kaum irgendwo sonst in den USA.' },
-  { id: 'home', src: M + 'naples-hd.jpg', thumb: M + 'naples-t.jpg', title: 'Zurück nach Naples', time: '22:00', spot: [0.6, 0.42, 2.4], fact: 'Den Pier von Naples gibt es seit 1888. Nach Hurrikans wurde er immer wieder neu aufgebaut.' },
+  { id: 'beach', src: M + 'southbeach-hd.webp', thumb: M + 'southbeach-t.jpg', title: 'South Beach', time: '11:30', spot: [0.8, 0.45, 2.6], fact: 'Die bunten Rettungstürme entstanden erst, nachdem Hurrikan Andrew 1992 die alten zerstört hatte. Entworfen hat sie Architekt William Lane.' },
+  { id: 'design', src: M + 'design-hd.webp', thumb: M + 'design-t.jpg', title: 'Design District', time: '14:00', spot: [0.55, 0.33, 2.6], fact: 'Noch in den 90ern war der Design District ein fast verlassenes Viertel. Heute stehen dort Luxus-Boutiquen und Kunstwerke an fast jeder Ecke.' },
+  { id: 'dome', src: M + 'dome-hd.webp', thumb: M + 'dome-t.jpg', title: 'Fly’s Eye Dome', time: '15:30', spot: [0.5, 0.42, 2.2], fact: 'Die Kuppel mit den Glas-Augen ist der „Fly’s Eye Dome“ – 1965 von Buckminster Fuller als Haus der Zukunft erfunden. In Miami ist sie heute der Eingang zu einem Parkhaus.' },
+  { id: 'bayfront', src: M + 'bayfront-hd.webp', thumb: M + 'bayfront-t.jpg', title: 'Bayfront Park', time: '17:00', spot: [0.74, 0.28, 2.4], fact: 'Im Bayfront Park steht eine Statue von Julia Tuttle. Sie hat Miami 1896 gegründet – die einzige Großstadt der USA, die von einer Frau gegründet wurde.' },
+  { id: 'brickell', src: M + 'brickell-hd.webp', thumb: M + 'brickell-t.jpg', title: 'Dinner in Brickell', time: '19:30', spot: [0.6, 0.3, 2.4], fact: 'Brickell nennen viele das „Manhattan des Südens“: Hier sitzen so viele internationale Banken wie kaum irgendwo sonst in den USA.' },
+  { id: 'home', src: M + 'naples-hd.webp', thumb: M + 'naples-t.jpg', title: 'Zurück nach Naples', time: '22:00', spot: [0.6, 0.42, 2.4], fact: 'Den Pier von Naples gibt es seit 1888. Nach Hurrikans wurde er immer wieder neu aufgebaut.' },
 ]
 const BY_ID = Object.fromEntries([MAP, ...SLIDES].map((s) => [s.id, s]))
 const N = SLIDES.length // danach: Wünsche
@@ -70,12 +70,10 @@ const toScreen = (g, c, fx, fy) => ({ sx: g.vw / 2 + c.x + c.z * (fx * g.iw - g.
  * Frei erkunden: 1 Finger verschieben, 2 Finger zoomen, Doppeltipp zoomen, Mausrad.
  * onOver: horizontaler Überschuss am Bildrand (zum Weiterwischen), onRelease(over, vx), onTap(x, y).
  */
-function useExplore({ g, cam, setCam, zmin, zmax, onOver, onRelease, onTap, enabled = true }) {
+function useExplore({ g, camRef, setCam, zmin, zmax, onOver, onRelease, onTap, enabled = true }) {
   const ptrs = useRef(new Map())
   const st = useRef({ over: 0, moved: 0, t0: 0, lastTap: 0, vx: 0, vy: 0, lt: 0 })
   const anim = useRef(null)
-  const camRef = useRef(cam)
-  camRef.current = cam
   const stop = () => anim.current?.stop()
   const flyTo = (to, duration = 0.5, ease = EASE) => {
     stop()
@@ -192,14 +190,17 @@ function useExplore({ g, cam, setCam, zmin, zmax, onOver, onRelease, onTap, enab
   return { handlers, flyTo, stop }
 }
 
-function Picture({ src, g, cam, alt }) {
+const tf = (c) => `translate3d(${c.x}px, ${c.y}px, 0) scale(${c.z})`
+function Picture({ src, g, cam, alt, imgRef }) {
   return (
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
       draggable={false}
+      decoding="async"
       className="pointer-events-none absolute select-none"
-      style={{ width: g.iw, height: g.ih, left: (g.vw - g.iw) / 2, top: (g.vh - g.ih) / 2, transform: `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.z})`, maxWidth: 'none', willChange: 'transform' }}
+      style={{ width: g.iw, height: g.ih, left: (g.vw - g.iw) / 2, top: (g.vh - g.ih) / 2, transform: tf(cam), transformOrigin: '50% 50%', maxWidth: 'none', willChange: 'transform', backfaceVisibility: 'hidden' }}
     />
   )
 }
@@ -208,16 +209,29 @@ function Picture({ src, g, cam, alt }) {
 function MapExplore({ vw, vh, onMiami }) {
   const g = { vw, vh, ...dims(vw, vh) }
   const z0 = Math.min(1, vw / g.iw, vh / g.ih) * 0.96
-  const [cam, setCam] = useState({ x: 0, y: 0, z: z0 })
+  const camRef = useRef({ x: 0, y: 0, z: z0 })
+  const imgRef = useRef(null)
+  const blinkRef = useRef(null)
+  // direkt am DOM bewegen (kein React-Neuaufbau pro Frame → flüssig)
+  const setCam = (c) => {
+    camRef.current = c
+    if (imgRef.current) imgRef.current.style.transform = tf(c)
+    const m = toScreen(g, c, MIAMI[0], MIAMI[1])
+    if (blinkRef.current) {
+      blinkRef.current.style.left = `${m.sx - 28}px`
+      blinkRef.current.style.top = `${m.sy - 28}px`
+    }
+  }
   const ex = useExplore({
     g,
-    cam,
+    camRef,
     setCam,
     zmin: z0,
     zmax: 5,
     onTap: (px, py) => {
-      const m = toScreen(g, cam, MIAMI[0] + 0.02, MIAMI[1])
-      if (Math.hypot(px - m.sx, py - m.sy) < Math.max(46, 26 * cam.z)) {
+      const c = camRef.current
+      const m = toScreen(g, c, MIAMI[0] + 0.02, MIAMI[1])
+      if (Math.hypot(px - m.sx, py - m.sy) < Math.max(46, 26 * c.z)) {
         haptic(15)
         onMiami()
       }
@@ -229,12 +243,13 @@ function MapExplore({ vw, vh, onMiami }) {
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const m = toScreen(g, cam, MIAMI[0], MIAMI[1])
+  const m = toScreen(g, camRef.current, MIAMI[0], MIAMI[1])
   return (
     <div className="absolute inset-0 touch-none overflow-hidden bg-white" {...ex.handlers}>
-      <Picture src={MAP.src} g={g} cam={cam} alt="Karte von Südflorida" />
+      <Picture src={MAP.src} g={g} cam={camRef.current} imgRef={imgRef} alt="Karte von Südflorida" />
       {/* Miami blinkt ab und zu ganz leicht auf */}
       <motion.div
+        ref={blinkRef}
         className="pointer-events-none absolute h-14 w-14 rounded-full"
         style={{
           left: m.sx - 28,
@@ -256,7 +271,13 @@ function MapExplore({ vw, vh, onMiami }) {
 // ───────── Bilder-Galerie: Kamerafahrt zur Sehenswürdigkeit, dann frei ─────────
 function Gallery({ vw, vh, idx, setIdx, children }) {
   const g = { vw, vh, ...dims(vw, vh) }
-  const [cam, setCam] = useState({ x: 0, y: 0, z: 1 })
+  const camRef = useRef({ x: 0, y: 0, z: 1 })
+  const imgRef = useRef(null)
+  const prevImg = useRef(null)
+  const setCam = (c) => {
+    camRef.current = c
+    if (imgRef.current) imgRef.current.style.transform = tf(c)
+  }
   const tx = useMotionValue(-idx * vw)
   const goTo = (n) => {
     const t = clamp(n, 0, N)
@@ -267,7 +288,7 @@ function Gallery({ vw, vh, idx, setIdx, children }) {
   const active = idx < N
   const ex = useExplore({
     g,
-    cam,
+    camRef,
     setCam,
     zmin: 1,
     zmax: 5,
@@ -281,6 +302,9 @@ function Gallery({ vw, vh, idx, setIdx, children }) {
   })
   // neues Bild: kurze Kamerafahrt zur Sehenswürdigkeit und zurück, danach frei
   useEffect(() => {
+    // vorheriges Bild zurücksetzen
+    if (prevImg.current && prevImg.current !== imgRef.current) prevImg.current.style.transform = tf({ x: 0, y: 0, z: 1 })
+    prevImg.current = imgRef.current
     if (!active) return undefined
     setCam({ x: 0, y: 0, z: 1 })
     const s = SLIDES[idx]
@@ -308,7 +332,7 @@ function Gallery({ vw, vh, idx, setIdx, children }) {
     <motion.div className="absolute left-0 top-0 h-full" style={{ width: (N + 1) * vw, x: tx }}>
       {SLIDES.map((s, i) => (
         <div key={s.id} className="absolute top-0 h-full touch-none overflow-hidden bg-white" style={{ left: i * vw, width: vw }} {...(i === idx ? ex.handlers : {})}>
-          {Math.abs(i - idx) <= 1 && <Picture src={s.src} g={g} cam={i === idx ? cam : rest} alt={s.title} />}
+          {Math.abs(i - idx) <= 1 && <Picture src={s.src} g={g} cam={rest} imgRef={i === idx ? imgRef : undefined} alt={s.title} />}
         </div>
       ))}
       <div className="absolute top-0 h-full" style={{ left: N * vw, width: vw }}>
@@ -434,17 +458,32 @@ export default function MiamiDay2Door() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
-  // beim ersten Tipp beide Lieder vorbereiten (iOS), Lied A starten
+  // schon beim Öffnen alles vorladen: beide Lieder, Karte, erstes Bild
+  const primed = useRef(false)
+  useEffect(() => {
+    const mk = (src) => {
+      const a = new Audio()
+      a.preload = 'auto'
+      a.loop = true
+      a.src = src
+      a.load()
+      return a
+    }
+    aRef.current = mk(MUSIC_A)
+    bRef.current = mk(MUSIC_B)
+    ;[MAP.src, SLIDES[0].src].forEach((src) => {
+      const i = new Image()
+      i.decoding = 'async'
+      i.src = src
+    })
+  }, [])
+  // beim ersten Tipp beide Lieder freischalten (iOS), Lied A starten
   const startMusic = (which = 'a') => {
-    if (!aRef.current) {
+    if (!primed.current) {
+      primed.current = true
       music.play()
       music.pauseForMedia()
-      const a = new Audio(MUSIC_A)
-      const b = new Audio(MUSIC_B)
-      a.loop = true
-      b.loop = true
-      aRef.current = a
-      bRef.current = b
+      const b = bRef.current
       if (which === 'a') {
         // Lied B stumm einmal anspielen, damit iOS es später ohne Tipp abspielen darf
         b.muted = true
@@ -498,6 +537,18 @@ export default function MiamiDay2Door() {
   useEffect(() => {
     if (idx === N) setSt((o) => ({ ...o, done: true }))
   }, [idx])
+
+  useEffect(() => {
+    if (phase !== 'map' && phase !== 'intro') return undefined
+    const t = setTimeout(() => {
+      SLIDES.slice(1).forEach((s) => {
+        const i = new Image()
+        i.decoding = 'async'
+        i.src = s.src
+      })
+    }, 1200)
+    return () => clearTimeout(t)
+  }, [phase])
 
   const close = () => navigate('/')
   const cur = idx < N ? SLIDES[idx] : null
