@@ -21,6 +21,7 @@ import FortuneCookieDoor from './doors/FortuneCookieDoor'
 import LongDistancePhotoboothDoor from './doors/LongDistancePhotoboothDoor'
 import RankingDuelDoor from './doors/RankingDuelDoor'
 import TannenzauberDoor from './doors/TannenzauberDoor'
+import MiamiDay2Door from './doors/MiamiDay2Door'
 import { ComingSoonPage, MemoryPage, TicketPage } from './doors/TemplatePages'
 
 // Seiten nach Typ (aus doors.json)
@@ -40,6 +41,7 @@ const BY_TYPE = {
   photobooth: LongDistancePhotoboothDoor,
   rankingduel: RankingDuelDoor,
   tannenzauber: TannenzauberDoor,
+  miami2: MiamiDay2Door,
   ticket: TicketPage,
   memory: MemoryPage,
   comingsoon: ComingSoonPage,

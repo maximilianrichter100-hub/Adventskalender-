@@ -53,7 +53,7 @@
   {"day": 13, "locationId": "home", "slot": 6, "type": "vlog", "title": "Happy Sunday", "video": "./media/day13.mp4", "thumb": "./media/photos/day13.jpg", "badge": "Happy Sunday • Deutschland", "description": "Ein kleiner Sonntagsgruß von mir für dich ♥"},
   {"day": 14, "locationId": "newyork", "slot": 6, "type": "rankingduel", "title": "Ranking-Duell"},
   {"day": 15, "locationId": "newyork", "slot": 7, "type": "tannenzauber", "title": "Unser erster eigener Weihnachtsbaum ♥"},
-  {"day": 16, "locationId": "home", "slot": 7, "type": "comingsoon", "title": "Türchen 16", "text": "Hier wartet bald etwas für dich."},
+  {"day": 16, "locationId": "home", "slot": 7, "type": "miami2", "title": "Urlaubstag 2: Miami", "thumb": "./media/miami/southbeach.jpg"},
   {"day": 17, "locationId": "home", "slot": 8, "type": "comingsoon", "title": "Türchen 17", "text": "Hier wartet bald etwas für dich."},
   {"day": 18, "locationId": "newyork", "slot": 8, "type": "comingsoon", "title": "Bald geht’s los", "text": "Hier wartet bald etwas für dich."},
   {"day": 19, "locationId": "newyork", "slot": 9, "type": "comingsoon", "title": "Türchen 19", "text": "Hier wartet bald etwas für dich."},
