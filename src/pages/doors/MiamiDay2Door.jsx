@@ -14,7 +14,7 @@ const M = './media/miami/'
 const MUSIC_A = './media/music/miami-a.mp3'
 const MUSIC_B = './media/music/miami-b.mp3'
 const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
-const KEY = 'miami-tag2-v4'
+const KEY = 'miami-tag2-v5'
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const SF = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif'
 const BLUE = '#007aff'
@@ -26,6 +26,7 @@ const MAP = { id: 'naples', title: 'Naples → Miami', time: '09:00', thumb: M +
 const SLIDES = [
   { id: 'beach', src: M + 'southbeach-hd.jpg', thumb: M + 'southbeach-t.jpg', title: 'South Beach', time: '11:30', spot: [0.8, 0.45, 2.6], fact: 'Die bunten Rettungstürme entstanden erst, nachdem Hurrikan Andrew 1992 die alten zerstört hatte. Entworfen hat sie Architekt William Lane.' },
   { id: 'design', src: M + 'design-hd.jpg', thumb: M + 'design-t.jpg', title: 'Design District', time: '14:00', spot: [0.55, 0.33, 2.6], fact: 'Noch in den 90ern war der Design District ein fast verlassenes Viertel. Heute stehen dort Luxus-Boutiquen und Kunstwerke an fast jeder Ecke.' },
+  { id: 'dome', src: M + 'dome-hd.jpg', thumb: M + 'dome-t.jpg', title: 'Fly’s Eye Dome', time: '15:30', spot: [0.5, 0.42, 2.2], fact: 'Die Kuppel mit den Glas-Augen ist der „Fly’s Eye Dome“ – 1965 von Buckminster Fuller als Haus der Zukunft erfunden. In Miami ist sie heute der Eingang zu einem Parkhaus.' },
   { id: 'bayfront', src: M + 'bayfront-hd.jpg', thumb: M + 'bayfront-t.jpg', title: 'Bayfront Park', time: '17:00', spot: [0.74, 0.28, 2.4], fact: 'Im Bayfront Park steht eine Statue von Julia Tuttle. Sie hat Miami 1896 gegründet – die einzige Großstadt der USA, die von einer Frau gegründet wurde.' },
   { id: 'brickell', src: M + 'brickell-hd.jpg', thumb: M + 'brickell-t.jpg', title: 'Dinner in Brickell', time: '19:30', spot: [0.6, 0.3, 2.4], fact: 'Brickell nennen viele das „Manhattan des Südens“: Hier sitzen so viele internationale Banken wie kaum irgendwo sonst in den USA.' },
   { id: 'home', src: M + 'naples-hd.jpg', thumb: M + 'naples-t.jpg', title: 'Zurück nach Naples', time: '22:00', spot: [0.6, 0.42, 2.4], fact: 'Den Pier von Naples gibt es seit 1888. Nach Hurrikans wurde er immer wieder neu aufgebaut.' },
@@ -71,17 +72,17 @@ const toScreen = (g, c, fx, fy) => ({ sx: g.vw / 2 + c.x + c.z * (fx * g.iw - g.
  */
 function useExplore({ g, cam, setCam, zmin, zmax, onOver, onRelease, onTap, enabled = true }) {
   const ptrs = useRef(new Map())
-  const st = useRef({ over: 0, moved: 0, t0: 0, lastTap: 0, vx: 0, lt: 0 })
+  const st = useRef({ over: 0, moved: 0, t0: 0, lastTap: 0, vx: 0, vy: 0, lt: 0 })
   const anim = useRef(null)
   const camRef = useRef(cam)
   camRef.current = cam
   const stop = () => anim.current?.stop()
-  const flyTo = (to, duration = 0.5) => {
+  const flyTo = (to, duration = 0.5, ease = EASE) => {
     stop()
     const from = camRef.current
     anim.current = animate(0, 1, {
       duration,
-      ease: EASE,
+      ease,
       onUpdate: (p) => setCam({ x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p, z: from.z + (to.z - from.z) * p }),
     })
     return anim.current
@@ -102,7 +103,7 @@ function useExplore({ g, cam, setCam, zmin, zmax, onOver, onRelease, onTap, enab
       stop()
       e.currentTarget.setPointerCapture?.(e.pointerId)
       ptrs.current.set(e.pointerId, { px: e.clientX, py: e.clientY })
-      if (ptrs.current.size === 1) Object.assign(st.current, { moved: 0, t0: Date.now(), vx: 0, lt: Date.now() })
+      if (ptrs.current.size === 1) Object.assign(st.current, { moved: 0, t0: Date.now(), vx: 0, vy: 0, lt: Date.now(), over: 0 })
     },
     onPointerMove: (e) => {
       const prev = ptrs.current.get(e.pointerId)
@@ -131,8 +132,16 @@ function useExplore({ g, cam, setCam, zmin, zmax, onOver, onRelease, onTap, enab
       const dy = py - prev.py
       s.moved += Math.abs(dx) + Math.abs(dy)
       const now = Date.now()
-      s.vx = (dx / Math.max(1, now - s.lt)) * 1000
+      const dt = Math.max(8, now - s.lt)
+      s.vx = s.vx * 0.4 + ((dx / dt) * 1000) * 0.6
+      s.vy = s.vy * 0.4 + ((dy / dt) * 1000) * 0.6
       s.lt = now
+      // nicht reingezoomt (Galerie): Wischen blättert direkt wie in der Fotos-App
+      if (onOver && c.z <= 1.03) {
+        s.over += dx
+        onOver(s.over)
+        return
+      }
       const { mx, my } = lim(g, c.z)
       const virt = c.x + s.over + dx
       const nx = clamp(virt, -mx, mx)
@@ -157,6 +166,12 @@ function useExplore({ g, cam, setCam, zmin, zmax, onOver, onRelease, onTap, enab
           s.lastTap = now
           onTap?.(px, py)
         }
+      }
+      // Schwung: nach dem Loslassen weitergleiten
+      if (!s.over && s.moved >= 10 && s.moved < 99 && Date.now() - s.lt < 80) {
+        const c = camRef.current
+        const sp = Math.hypot(s.vx, s.vy)
+        if (sp > 150) flyTo(fix(g, { x: c.x + s.vx * 0.28, y: c.y + s.vy * 0.28, z: c.z }), Math.min(0.9, 0.35 + sp / 4000), [0.15, 0.7, 0.3, 1])
       }
       if (onRelease) onRelease(s.over, s.vx)
       s.over = 0
@@ -210,7 +225,7 @@ function MapExplore({ vw, vh, onMiami }) {
   })
   // langsam von ganz außen reinzoomen
   useEffect(() => {
-    const t = setTimeout(() => ex.flyTo(focus(g, 0.57, 0.56, 1), 3), 900)
+    const t = setTimeout(() => ex.flyTo(focus(g, 0.24, 0.51, 1.9), 3.2), 900)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -259,8 +274,8 @@ function Gallery({ vw, vh, idx, setIdx, children }) {
     enabled: active,
     onOver: (over) => tx.set(-idx * vw + (over > 0 ? Math.min(over, vw) : Math.max(over, -vw)) * 0.75),
     onRelease: (over, vx) => {
-      if (over < -60 || (over < -10 && vx < -500)) goTo(idx + 1)
-      else if (over > 60 || (over > 10 && vx > 500)) goTo(idx - 1)
+      if (over < -vw * 0.18 || (over < -12 && vx < -350)) goTo(idx + 1)
+      else if (over > vw * 0.18 || (over > 12 && vx > 350)) goTo(idx - 1)
       else animate(tx, -idx * vw, { type: 'spring', stiffness: 400, damping: 36 })
     },
   })
