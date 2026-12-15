@@ -1,59 +1,46 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, Reorder, useDragControls, useMotionValue } from 'framer-motion'
-import { Check, ChevronLeft, ChevronRight, Info, Menu, Plus, X } from 'lucide-react'
+import { Check, ChevronLeft, Info, Menu, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useMusic } from '../../context/MusicContext'
 import { isTestMode } from '../../lib/time'
 
 /**
- * Türchen 16: Urlaubstag 2 – Miami.
- * Clean & weiß, Apple-Stil. Koffer-Video → Karte (Weg nach Miami wischen) → 5 Vollbild-Bilder mit Kamerafahrt → Liste.
+ * Türchen 16: Urlaubstag 2 – Miami. Clean & weiß, Apple-Stil.
+ * Koffer-Video → Filzkarte frei erkunden, Miami antippen → 5 Bilder (Kamerafahrt zur Sehenswürdigkeit, dann frei zoomen/wischen) → Wünsche & Ranking.
+ * Musik A bis zur Karte, Musik B ab South Beach.
  */
 const M = './media/miami/'
-const LOOP = './media/music/miami-loop.mp3'
+const MUSIC_A = './media/music/miami-a.mp3'
+const MUSIC_B = './media/music/miami-b.mp3'
 const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
-const KEY = 'miami-tag2-v3'
+const KEY = 'miami-tag2-v4'
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const SF = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif'
 const BLUE = '#007aff'
 const EASE = [0.45, 0, 0.2, 1]
+const MIAMI = [0.805, 0.618] // Miami-Punkt auf der Karte (relativ)
 
-const ROUTE = 'M200 606 C 290 650, 400 692, 505 718 S 650 742, 724 742' // Naples → Miami auf map-hd (900×1200-Raster)
-const MAP = { id: 'naples', title: 'Naples → Miami', time: '09:00', thumb: M + 'map-t.jpg' }
-
-// Kamerafahrten: [x, y, zoom, Dauer] – x/y relativ zum Bild (0–1)
+const MAP = { id: 'naples', title: 'Naples → Miami', time: '09:00', thumb: M + 'map-t.jpg', src: M + 'map-hd.jpg' }
+// spot: Sehenswürdigkeit [x, y, zoom] relativ zum Bild
 const SLIDES = [
-  {
-    id: 'beach', src: M + 'southbeach-hd.jpg', thumb: M + 'southbeach-t.jpg', title: 'South Beach', time: '11:30',
-    tour: [[0.5, 0.5, 1, 1.2], [0.44, 0.53, 2.3, 3.4], [0.56, 0.52, 3, 3], [0.33, 0.53, 3, 3.4], [0.8, 0.46, 2.2, 3.4], [0.5, 0.5, 1, 3.5]],
-    fact: 'Die bunten Rettungstürme entstanden erst, nachdem Hurrikan Andrew 1992 die alten zerstört hatte. Entworfen hat sie Architekt William Lane.',
-  },
-  {
-    id: 'design', src: M + 'design-hd.jpg', thumb: M + 'design-t.jpg', title: 'Design District', time: '14:00',
-    tour: [[0.5, 0.5, 1, 1.2], [0.52, 0.53, 2.6, 3.4], [0.52, 0.53, 3.4, 2.6], [0.56, 0.34, 2.2, 3.4], [0.5, 0.9, 2.2, 3.2], [0.5, 0.5, 1, 3.5]],
-    fact: 'Noch in den 90ern war der Design District ein fast verlassenes Viertel. Heute stehen dort Luxus-Boutiquen und Kunstwerke an fast jeder Ecke.',
-  },
-  {
-    id: 'bayfront', src: M + 'bayfront-hd.jpg', thumb: M + 'bayfront-t.jpg', title: 'Bayfront Park', time: '17:00',
-    tour: [[0.5, 0.5, 1, 1.2], [0.5, 0.46, 2, 3.4], [0.62, 0.47, 3, 3], [0.36, 0.44, 3, 3.4], [0.75, 0.28, 2.2, 3.4], [0.5, 0.5, 1, 3.5]],
-    fact: 'Im Bayfront Park steht eine Statue von Julia Tuttle. Sie hat Miami 1896 gegründet – die einzige Großstadt der USA, die von einer Frau gegründet wurde.',
-  },
-  {
-    id: 'brickell', src: M + 'brickell-hd.jpg', thumb: M + 'brickell-t.jpg', title: 'Dinner in Brickell', time: '19:30',
-    tour: [[0.5, 0.5, 1, 1.2], [0.46, 0.45, 2, 3.4], [0.62, 0.44, 2.8, 3], [0.33, 0.43, 2.8, 3.4], [0.6, 0.3, 2, 3.4], [0.5, 0.5, 1, 3.5]],
-    fact: 'Brickell nennen viele das „Manhattan des Südens“: Hier sitzen so viele internationale Banken wie kaum irgendwo sonst in den USA.',
-  },
-  {
-    id: 'home', src: M + 'naples-hd.jpg', thumb: M + 'naples-t.jpg', title: 'Zurück nach Naples', time: '22:00',
-    tour: [[0.5, 0.5, 1, 1.2], [0.39, 0.58, 2.3, 3.4], [0.3, 0.6, 3, 3], [0.47, 0.54, 3, 3.2], [0.62, 0.42, 2.2, 3.4], [0.72, 0.16, 2.6, 3.2], [0.5, 0.5, 1, 3.5]],
-    fact: 'Den Pier von Naples gibt es seit 1888. Nach Hurrikans wurde er immer wieder neu aufgebaut.',
-  },
+  { id: 'beach', src: M + 'southbeach-hd.jpg', thumb: M + 'southbeach-t.jpg', title: 'South Beach', time: '11:30', spot: [0.8, 0.45, 2.6], fact: 'Die bunten Rettungstürme entstanden erst, nachdem Hurrikan Andrew 1992 die alten zerstört hatte. Entworfen hat sie Architekt William Lane.' },
+  { id: 'design', src: M + 'design-hd.jpg', thumb: M + 'design-t.jpg', title: 'Design District', time: '14:00', spot: [0.55, 0.33, 2.6], fact: 'Noch in den 90ern war der Design District ein fast verlassenes Viertel. Heute stehen dort Luxus-Boutiquen und Kunstwerke an fast jeder Ecke.' },
+  { id: 'bayfront', src: M + 'bayfront-hd.jpg', thumb: M + 'bayfront-t.jpg', title: 'Bayfront Park', time: '17:00', spot: [0.74, 0.28, 2.4], fact: 'Im Bayfront Park steht eine Statue von Julia Tuttle. Sie hat Miami 1896 gegründet – die einzige Großstadt der USA, die von einer Frau gegründet wurde.' },
+  { id: 'brickell', src: M + 'brickell-hd.jpg', thumb: M + 'brickell-t.jpg', title: 'Dinner in Brickell', time: '19:30', spot: [0.6, 0.3, 2.4], fact: 'Brickell nennen viele das „Manhattan des Südens“: Hier sitzen so viele internationale Banken wie kaum irgendwo sonst in den USA.' },
+  { id: 'home', src: M + 'naples-hd.jpg', thumb: M + 'naples-t.jpg', title: 'Zurück nach Naples', time: '22:00', spot: [0.6, 0.42, 2.4], fact: 'Den Pier von Naples gibt es seit 1888. Nach Hurrikans wurde er immer wieder neu aufgebaut.' },
 ]
 const BY_ID = Object.fromEntries([MAP, ...SLIDES].map((s) => [s.id, s]))
-const N = SLIDES.length // danach: Liste
+const N = SLIDES.length // danach: Wünsche
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const haptic = (ms = 8) => {
+  try {
+    navigator.vibrate?.(ms)
+  } catch {
+    /* egal */
+  }
+}
 function useViewport() {
   const get = () => ({ w: window.innerWidth, h: window.innerHeight })
   const [v, setV] = useState(get)
@@ -64,273 +51,269 @@ function useViewport() {
   }, [])
   return v
 }
-const haptic = (ms = 8) => {
-  try {
-    navigator.vibrate?.(ms)
-  } catch {
-    /* egal */
+
+// ───────── Geometrie: Bild (3:4) füllt den Bildschirm, Kamera = {x, y, z} ─────────
+const dims = (vw, vh) => {
+  const iw = vw / vh > 0.75 ? vw : vh * 0.75
+  return { iw, ih: iw / 0.75 }
+}
+const lim = (g, z) => ({ mx: Math.max(0, (z * g.iw - g.vw) / 2), my: Math.max(0, (z * g.ih - g.vh) / 2) })
+const fix = (g, c) => {
+  const { mx, my } = lim(g, c.z)
+  return { x: clamp(c.x, -mx, mx), y: clamp(c.y, -my, my), z: c.z }
+}
+const focus = (g, fx, fy, z) => fix(g, { x: -z * (fx * g.iw - g.iw / 2), y: -z * (fy * g.ih - g.ih / 2), z })
+const toScreen = (g, c, fx, fy) => ({ sx: g.vw / 2 + c.x + c.z * (fx * g.iw - g.iw / 2), sy: g.vh / 2 + c.y + c.z * (fy * g.ih - g.ih / 2) })
+
+/**
+ * Frei erkunden: 1 Finger verschieben, 2 Finger zoomen, Doppeltipp zoomen, Mausrad.
+ * onOver: horizontaler Überschuss am Bildrand (zum Weiterwischen), onRelease(over, vx), onTap(x, y).
+ */
+function useExplore({ g, cam, setCam, zmin, zmax, onOver, onRelease, onTap, enabled = true }) {
+  const ptrs = useRef(new Map())
+  const st = useRef({ over: 0, moved: 0, t0: 0, lastTap: 0, vx: 0, lt: 0 })
+  const anim = useRef(null)
+  const camRef = useRef(cam)
+  camRef.current = cam
+  const stop = () => anim.current?.stop()
+  const flyTo = (to, duration = 0.5) => {
+    stop()
+    const from = camRef.current
+    anim.current = animate(0, 1, {
+      duration,
+      ease: EASE,
+      onUpdate: (p) => setCam({ x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p, z: from.z + (to.z - from.z) * p }),
+    })
+    return anim.current
   }
+  const zoomAt = (c, nz, px, py) => {
+    // Punkt unter (px, py) bleibt stehen
+    const u = (px - g.vw / 2 - c.x) / c.z
+    const v = (py - g.vh / 2 - c.y) / c.z
+    return fix(g, { x: px - g.vw / 2 - nz * u, y: py - g.vh / 2 - nz * v, z: nz })
+  }
+  const rel = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    return { px: e.clientX - r.left, py: e.clientY - r.top }
+  }
+  const handlers = {
+    onPointerDown: (e) => {
+      if (!enabled) return
+      stop()
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      ptrs.current.set(e.pointerId, { px: e.clientX, py: e.clientY })
+      if (ptrs.current.size === 1) Object.assign(st.current, { moved: 0, t0: Date.now(), vx: 0, lt: Date.now() })
+    },
+    onPointerMove: (e) => {
+      const prev = ptrs.current.get(e.pointerId)
+      if (!prev || !enabled) return
+      const px = e.clientX
+      const py = e.clientY
+      const r = e.currentTarget.getBoundingClientRect()
+      const s = st.current
+      const c = camRef.current
+      if (ptrs.current.size >= 2) {
+        const [a0, b0] = [...ptrs.current.values()]
+        ptrs.current.set(e.pointerId, { px, py })
+        const [a1, b1] = [...ptrs.current.values()]
+        const d0 = Math.hypot(a0.px - b0.px, a0.py - b0.py) || 1
+        const d1 = Math.hypot(a1.px - b1.px, a1.py - b1.py)
+        const m0 = { x: (a0.px + b0.px) / 2, y: (a0.py + b0.py) / 2 }
+        const m1 = { x: (a1.px + b1.px) / 2, y: (a1.py + b1.py) / 2 }
+        const nz = clamp(c.z * (d1 / d0), zmin, zmax)
+        const zc = zoomAt(c, nz, m0.x - r.left, m0.y - r.top)
+        setCam(fix(g, { ...zc, x: zc.x + (m1.x - m0.x), y: zc.y + (m1.y - m0.y) }))
+        s.moved = 99
+        return
+      }
+      ptrs.current.set(e.pointerId, { px, py })
+      const dx = px - prev.px
+      const dy = py - prev.py
+      s.moved += Math.abs(dx) + Math.abs(dy)
+      const now = Date.now()
+      s.vx = (dx / Math.max(1, now - s.lt)) * 1000
+      s.lt = now
+      const { mx, my } = lim(g, c.z)
+      const virt = c.x + s.over + dx
+      const nx = clamp(virt, -mx, mx)
+      s.over = onOver ? virt - nx : 0
+      onOver?.(s.over)
+      setCam({ x: nx, y: clamp(c.y + dy, -my, my), z: c.z })
+    },
+    onPointerUp: (e) => {
+      if (!ptrs.current.has(e.pointerId)) return
+      ptrs.current.delete(e.pointerId)
+      if (ptrs.current.size > 0) return
+      const s = st.current
+      const { px, py } = rel(e)
+      if (s.moved < 10 && Date.now() - s.t0 < 350) {
+        const now = Date.now()
+        const c = camRef.current
+        if (now - s.lastTap < 320) {
+          // Doppeltipp: rein / raus
+          s.lastTap = 0
+          flyTo(c.z > Math.max(1.4, zmin * 1.4) ? fix(g, { x: 0, y: 0, z: Math.max(1, zmin) }) : zoomAt(c, Math.min(zmax, 2.6), px, py), 0.45)
+        } else {
+          s.lastTap = now
+          onTap?.(px, py)
+        }
+      }
+      if (onRelease) onRelease(s.over, s.vx)
+      s.over = 0
+    },
+    onPointerCancel: (e) => {
+      ptrs.current.delete(e.pointerId)
+      if (onRelease) onRelease(0, 0)
+      st.current.over = 0
+    },
+    onWheel: (e) => {
+      if (!enabled) return
+      stop()
+      const { px, py } = rel(e)
+      const c = camRef.current
+      setCam(zoomAt(c, clamp(c.z * Math.exp(-e.deltaY * 0.0022), zmin, zmax), px, py))
+    },
+  }
+  return { handlers, flyTo, stop }
 }
 
-// ───────── Foto: Kamerafahrt + Entdecken ─────────
-function PhotoSlide({ s, active, vw, vh, exploring, setExploring }) {
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const sc = useMotionValue(1)
-  const R = 0.75 // Bilder sind 3:4
-  const iw = vw / vh > R ? vw : vh * R
-  const ih = iw / R
-  const lim = (z) => ({ mx: Math.max(0, (z * iw - vw) / 2), my: Math.max(0, (z * ih - vh) / 2) })
-  const target = (fx, fy, z) => {
-    const { mx, my } = lim(z)
-    return { x: clamp(-z * (fx * iw - iw / 2), -mx, mx), y: clamp(-z * (fy * ih - ih / 2), -my, my), scale: z }
-  }
-  const go = (t, d) => Promise.all([animate(x, t.x, { duration: d, ease: EASE }), animate(y, t.y, { duration: d, ease: EASE }), animate(sc, t.scale, { duration: d, ease: EASE })])
-
-  // automatische Kamerafahrt
-  useEffect(() => {
-    if (!active || exploring) return undefined
-    let stop = false
-    ;(async () => {
-      await sleep(250)
-      for (let i = 0; !stop; i = (i + 1) % s.tour.length) {
-        const [fx, fy, z, d] = s.tour[i]
-        await go(target(fx, fy, z), d)
-        if (stop) break
-        await sleep(z > 1.2 ? 1100 : 900)
-      }
-    })()
-    return () => {
-      stop = true
-      x.stop()
-      y.stop()
-      sc.stop()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, exploring, vw, vh])
-  useEffect(() => {
-    if (!active) {
-      x.set(0)
-      y.set(0)
-      sc.set(1)
-    }
-  }, [active, x, y, sc])
-
-  const Z = 2.8
-  const { mx, my } = lim(Z)
-  const down = useRef(null)
+function Picture({ src, g, cam, alt }) {
   return (
-    <motion.div
-      className="absolute inset-0 overflow-hidden bg-white"
-      onPointerDown={(e) => {
-        down.current = { x: e.clientX, y: e.clientY, t: Date.now() }
-      }}
-      onPointerUp={(e) => {
-        const d = down.current
-        down.current = null
-        if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || Date.now() - d.t > 400) return
-        if (!exploring) {
-          // an der Tipp-Stelle reinzoomen
-          const r = e.currentTarget.getBoundingClientRect()
-          const px = (e.clientX - r.left - vw / 2 - x.get()) / sc.get()
-          const py = (e.clientY - r.top - vh / 2 - y.get()) / sc.get()
-          haptic(10)
-          setExploring(true)
-          go(target(px / iw + 0.5, py / ih + 0.5, Z), 0.7)
-        } else {
-          setExploring(false)
-        }
-      }}
-    >
-      <motion.img
-        src={s.src}
-        alt={s.title}
-        draggable={false}
-        drag={exploring}
-        dragConstraints={{ left: -mx, right: mx, top: -my, bottom: my }}
-        dragElastic={0.12}
-        dragTransition={{ power: 0.25, timeConstant: 220 }}
-        className="absolute select-none"
-        style={{ width: iw, height: ih, left: (vw - iw) / 2, top: (vh - ih) / 2, x, y, scale: sc, touchAction: 'none', WebkitUserSelect: 'none', maxWidth: 'none' }}
-      />
-    </motion.div>
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className="pointer-events-none absolute select-none"
+      style={{ width: g.iw, height: g.ih, left: (g.vw - g.iw) / 2, top: (g.vh - g.ih) / 2, transform: `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.z})`, maxWidth: 'none', willChange: 'transform' }}
+    />
   )
 }
 
-// ───────── Karte: reinzoomen, Weg nach Miami wischen, Miami antippen ─────────
-const GLASS = { background: 'rgba(255,255,255,.22)', backdropFilter: 'blur(14px) saturate(180%)', WebkitBackdropFilter: 'blur(14px) saturate(180%)', border: '1px solid rgba(255,255,255,.55)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), 0 8px 24px rgba(0,0,0,.18)' }
-function routePoints() {
-  const ns = 'http://www.w3.org/2000/svg'
-  const svg = document.createElementNS(ns, 'svg')
-  svg.setAttribute('width', '0')
-  svg.setAttribute('height', '0')
-  svg.style.position = 'absolute'
-  const p = document.createElementNS(ns, 'path')
-  p.setAttribute('d', ROUTE)
-  svg.appendChild(p)
-  document.body.appendChild(svg)
-  const L = p.getTotalLength()
-  const pts = Array.from({ length: 201 }, (_, i) => {
-    const q = p.getPointAtLength((L * i) / 200)
-    return [q.x / 900, q.y / 1200]
+// ───────── Karte: frei erkunden, Miami antippen ─────────
+function MapExplore({ vw, vh, onMiami }) {
+  const g = { vw, vh, ...dims(vw, vh) }
+  const z0 = Math.min(1, vw / g.iw, vh / g.ih) * 0.96
+  const [cam, setCam] = useState({ x: 0, y: 0, z: z0 })
+  const ex = useExplore({
+    g,
+    cam,
+    setCam,
+    zmin: z0,
+    zmax: 5,
+    onTap: (px, py) => {
+      const m = toScreen(g, cam, MIAMI[0] + 0.02, MIAMI[1])
+      if (Math.hypot(px - m.sx, py - m.sy) < Math.max(46, 26 * cam.z)) {
+        haptic(15)
+        onMiami()
+      }
+    },
   })
-  svg.remove()
-  return { L, pts }
-}
-const ZMIN = 1.25
-const ZMAX = 4.5
-function MapDrive({ vw, vh, onDone }) {
-  const R = 0.75
-  const iw = vw / vh > R ? vw : vh * R
-  const ih = iw / R
-  const route = useMemo(routePoints, [])
-  const [t, setT] = useState(0)
-  const [z, setZ] = useState(1)
-  const [k, setK] = useState(0) // 0 = ganze Karte, 1 = reingezoomt bei Naples
-  const [ready, setReady] = useState(false)
-  const ptrs = useRef(new Map())
-  const pinch = useRef(null)
-  const ptAt = (tt) => route.pts[Math.round(clamp(tt, 0, 1) * 200)]
-
-  // Kamera: Mittelpunkt (fx, fy) + Zoom → Verschiebung, am Rand begrenzt
-  const cam = (fx, fy, zz) => {
-    const mx = Math.max(0, (zz * iw - vw) / 2)
-    const my = Math.max(0, (zz * ih - vh) / 2)
-    return { x: clamp(-zz * (fx * iw - iw / 2), -mx, mx), y: clamp(-zz * (fy * ih - ih / 2), -my, my) }
-  }
+  // langsam von ganz außen reinzoomen
   useEffect(() => {
-    const c = animate(0, 1, { duration: 3.2, delay: 0.9, ease: [0.6, 0, 0.2, 1], onUpdate: setK, onComplete: () => setReady(true) })
-    return () => c.stop()
+    const t = setTimeout(() => ex.flyTo(focus(g, 0.57, 0.56, 1), 3), 900)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const ZIN = 2.6
-  const p0 = ptAt(t)
-  const Z0 = Math.min(1, vw / iw, vh / ih) * 0.96
-  const zz = ready ? z : Z0 + (ZIN - Z0) * k
-  const fx = ready ? p0[0] : 0.5 + (p0[0] - 0.5) * k
-  const fy = ready ? p0[1] : 0.5 + (p0[1] - 0.5) * k
-  const { x, y } = cam(fx, fy, zz)
-  const toScreen = (q) => ({ sx: vw / 2 + x + zz * (q[0] * iw - iw / 2), sy: vh / 2 + y + zz * (q[1] * ih - ih / 2) })
-  const me = toScreen(p0)
-  const mia = toScreen(route.pts[200])
-  const arrived = t >= 0.985
-  useEffect(() => {
-    if (ready) setZ(ZIN)
-  }, [ready])
-  useEffect(() => {
-    if (arrived) haptic(25)
-  }, [arrived])
-
-  const down = (e) => {
-    if (!ready) return
-    e.currentTarget.setPointerCapture?.(e.pointerId)
-    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (ptrs.current.size === 2) {
-      const [a, b] = [...ptrs.current.values()]
-      pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), z }
-    }
-  }
-  const move = (e) => {
-    const prev = ptrs.current.get(e.pointerId)
-    if (!prev) return
-    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (ptrs.current.size >= 2 && pinch.current) {
-      const [a, b] = [...ptrs.current.values()]
-      setZ(clamp((pinch.current.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.current.d, ZMIN, ZMAX))
-      return
-    }
-    // Wischen entlang der Route: Karte folgt dem Finger
-    const dx = e.clientX - prev.x
-    const routePx = route.L * (iw / 900) * z
-    setT((o) => clamp(o - (dx * 1.15) / routePx, 0, 1))
-  }
-  const up = (e) => {
-    ptrs.current.delete(e.pointerId)
-    if (ptrs.current.size < 2) pinch.current = null
-  }
-
+  const m = toScreen(g, cam, MIAMI[0], MIAMI[1])
   return (
-    <div
-      className="absolute inset-0 touch-none overflow-hidden bg-white"
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onWheel={(e) => ready && setZ((o) => clamp(o * Math.exp(-e.deltaY * 0.0022), ZMIN, ZMAX))}
-    >
-      <img
-        src={M + 'map-hd.jpg'}
-        alt="Karte Naples nach Miami"
-        draggable={false}
-        className="absolute select-none"
-        style={{ width: iw, height: ih, left: (vw - iw) / 2, top: (vh - ih) / 2, transform: `translate(${x}px, ${y}px) scale(${zz})`, maxWidth: 'none', willChange: 'transform' }}
-      />
-      {/* wir zwei */}
+    <div className="absolute inset-0 touch-none overflow-hidden bg-white" {...ex.handlers}>
+      <Picture src={MAP.src} g={g} cam={cam} alt="Karte von Südflorida" />
+      {/* Miami blinkt ab und zu ganz leicht auf */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: k > 0.6 ? 1 : 0, scale: k > 0.6 ? 1 : 0.6 }}
-        className="pointer-events-none absolute flex h-[46px] w-[76px] items-center justify-center rounded-full"
-        style={{ ...GLASS, left: me.sx - 38, top: me.sy - 23 }}
-      >
-        <img src="./media/ranking/maxi.png" alt="" className="h-[34px] w-[34px] rounded-full object-cover ring-2 ring-white" />
-        <img src="./media/ranking/angelina.png" alt="" className="-ml-2 h-[34px] w-[34px] rounded-full object-cover ring-2 ring-white" />
-      </motion.div>
-      {/* dezenter Wisch-Hinweis */}
-      <AnimatePresence>
-        {ready && t < 0.03 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: 0.4 }} className="pointer-events-none absolute flex h-9 items-center gap-0.5 rounded-full px-3 text-white" style={{ ...GLASS, left: me.sx + 46, top: me.sy - 18 }}>
-            {[0, 1, 2].map((i) => (
-              <motion.div key={i} animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.18 }}>
-                <ChevronRight className="h-4 w-4" strokeWidth={3} />
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      {/* Miami antippen */}
-      <AnimatePresence>
-        {arrived && (
-          <motion.button
-            type="button"
-            aria-label="Miami"
-            initial={{ opacity: 0, scale: 0.4 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => {
-              haptic(15)
-              onDone()
-            }}
-            className="absolute h-[74px] w-[74px] rounded-full"
-            style={{ left: mia.sx - 37, top: mia.sy - 37 }}
-          >
-            <motion.span className="absolute inset-0 rounded-full" style={GLASS} animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
-            <motion.span className="absolute inset-0 rounded-full border border-white/80" animate={{ scale: [1, 1.9], opacity: [0.8, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }} />
-          </motion.button>
-        )}
-      </AnimatePresence>
+        className="pointer-events-none absolute h-14 w-14 rounded-full"
+        style={{
+          left: m.sx - 28,
+          top: m.sy - 28,
+          background: 'rgba(255,255,255,.28)',
+          backdropFilter: 'blur(10px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(10px) saturate(180%)',
+          border: '1px solid rgba(255,255,255,.7)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,.8), 0 6px 18px rgba(0,0,0,.15)',
+        }}
+        initial={{ opacity: 0, scale: 0.7 }}
+        animate={{ opacity: [0, 0.95, 0], scale: [0.7, 1.05, 1.25] }}
+        transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.6, delay: 4.4, ease: 'easeOut' }}
+      />
     </div>
   )
 }
 
-// ───────── Liste / Ranking ─────────
-function Row({ id, item, last, note, open, onToggle, onNote, onRemove }) {
+// ───────── Bilder-Galerie: Kamerafahrt zur Sehenswürdigkeit, dann frei ─────────
+function Gallery({ vw, vh, idx, setIdx, children }) {
+  const g = { vw, vh, ...dims(vw, vh) }
+  const [cam, setCam] = useState({ x: 0, y: 0, z: 1 })
+  const tx = useMotionValue(-idx * vw)
+  const goTo = (n) => {
+    const t = clamp(n, 0, N)
+    if (t !== idx) haptic(8)
+    setIdx(t)
+    animate(tx, -t * vw, { type: 'spring', stiffness: 300, damping: 34 })
+  }
+  const active = idx < N
+  const ex = useExplore({
+    g,
+    cam,
+    setCam,
+    zmin: 1,
+    zmax: 5,
+    enabled: active,
+    onOver: (over) => tx.set(-idx * vw + (over > 0 ? Math.min(over, vw) : Math.max(over, -vw)) * 0.75),
+    onRelease: (over, vx) => {
+      if (over < -60 || (over < -10 && vx < -500)) goTo(idx + 1)
+      else if (over > 60 || (over > 10 && vx > 500)) goTo(idx - 1)
+      else animate(tx, -idx * vw, { type: 'spring', stiffness: 400, damping: 36 })
+    },
+  })
+  // neues Bild: kurze Kamerafahrt zur Sehenswürdigkeit und zurück, danach frei
+  useEffect(() => {
+    if (!active) return undefined
+    setCam({ x: 0, y: 0, z: 1 })
+    const s = SLIDES[idx]
+    let alive = true
+    const t = setTimeout(async () => {
+      await ex.flyTo(focus(g, s.spot[0], s.spot[1], s.spot[2]), 2.4)
+      if (!alive) return
+      await new Promise((r) => setTimeout(r, 900))
+      if (alive) ex.flyTo(focus(g, 0.5, 0.5, 1), 1.9)
+    }, 450)
+    return () => {
+      alive = false
+      clearTimeout(t)
+      ex.stop()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx])
+  useEffect(() => {
+    tx.set(-idx * vw)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vw])
+
+  const rest = { x: 0, y: 0, z: 1 }
+  return (
+    <motion.div className="absolute left-0 top-0 h-full" style={{ width: (N + 1) * vw, x: tx }}>
+      {SLIDES.map((s, i) => (
+        <div key={s.id} className="absolute top-0 h-full touch-none overflow-hidden bg-white" style={{ left: i * vw, width: vw }} {...(i === idx ? ex.handlers : {})}>
+          {Math.abs(i - idx) <= 1 && <Picture src={s.src} g={g} cam={i === idx ? cam : rest} alt={s.title} />}
+        </div>
+      ))}
+      <div className="absolute top-0 h-full" style={{ left: N * vw, width: vw }}>
+        {idx >= N - 1 && children(() => goTo(N - 1))}
+      </div>
+    </motion.div>
+  )
+}
+
+// ───────── Ende: Wünsche & Ranking ─────────
+function Row({ id, item, last }) {
   const controls = useDragControls()
   return (
     <Reorder.Item value={id} dragListener={false} dragControls={controls} className="relative bg-white" whileDrag={{ scale: 1.02, zIndex: 5, boxShadow: '0 10px 30px rgba(0,0,0,.14)', borderRadius: 12 }}>
       <div className="flex items-center gap-3 py-2.5 pl-4 pr-2">
-        <button type="button" onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-          {item.thumb ? (
-            <img src={item.thumb} alt="" draggable={false} className="h-11 w-11 shrink-0 rounded-[9px] object-cover" />
-          ) : (
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[9px] bg-[#f2f2f7] text-[#8e8e93]">
-              <Plus className="h-5 w-5" />
-            </div>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[17px] text-black">{item.title}</div>
-            <div className="truncate text-[13px] text-[#8e8e93]">{note?.trim() ? note : item.custom ? 'Deine Idee' : item.time}</div>
-          </div>
-        </button>
+        <img src={item.thumb} alt="" draggable={false} className="h-11 w-11 shrink-0 rounded-[9px] object-cover" />
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[17px] text-black">{item.title}</div>
+          <div className="truncate text-[13px] text-[#8e8e93]">{item.time}</div>
+        </div>
         <div
           aria-label="Verschieben"
           onPointerDown={(e) => {
@@ -343,62 +326,22 @@ function Row({ id, item, last, note, open, onToggle, onNote, onRemove }) {
           <Menu className="h-5 w-5" />
         </div>
       </div>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="flex items-center gap-2 pb-3 pl-[74px] pr-4">
-              <input
-                autoFocus
-                value={note || ''}
-                onChange={(e) => onNote(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && onToggle()}
-                placeholder="Notiz hinzufügen"
-                maxLength={80}
-                className="min-w-0 flex-1 rounded-[10px] bg-[#f2f2f7] px-3 py-2 text-[16px] outline-none"
-              />
-              {item.custom && (
-                <button type="button" onClick={onRemove} className="text-[15px] text-[#ff3b30]">
-                  Löschen
-                </button>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
       {!last && <div className="ml-[74px] h-px bg-[#e5e5ea]" />}
     </Reorder.Item>
   )
 }
 
-function Summary({ st, setSt, onBack, onClose }) {
-  const [open, setOpen] = useState(null)
-  const [idea, setIdea] = useState('')
+function Wishes({ st, setSt, onBack, onClose }) {
   const [sending, setSending] = useState(false)
   const [err, setErr] = useState(false)
-  const items = useMemo(() => {
-    const m = { ...BY_ID }
-    st.ideas.forEach((x) => (m[x.id] = { title: x.text, custom: true }))
-    return m
-  }, [st.ideas])
-  const order = st.order.filter((id) => items[id])
+  const order = st.order.filter((id) => BY_ID[id])
   const edit = (f) => setSt((o) => ({ ...f(o), sent: false }))
-  const add = () => {
-    const t = idea.trim()
-    if (!t) return
-    const id = 'i' + Date.now()
-    edit((o) => ({ ...o, ideas: [...o.ideas, { id, text: t }], order: [...o.order, id] }))
-    setIdea('')
-    haptic(10)
-  }
   const send = async () => {
     setSending(true)
     setErr(false)
-    const lines = order.map((id, i) => {
-      const n = st.notes[id]?.trim()
-      return `${i + 1}. ${items[id].title}${items[id].custom ? ' (ihre Idee)' : ''}${n ? ` – „${n}“` : ''}`
-    })
+    const body = `Angelinas Wünsche für Miami:\n${st.wish.trim() || '–'}\n\nVorfreude-Ranking:\n${order.map((id, i) => `${i + 1}. ${BY_ID[id].title}`).join('\n')}`
     try {
-      await fetch(`${NTFY}?title=${encodeURIComponent('Miami-Tag: Ranking von Angelina')}&tags=palm_tree`, { method: 'POST', body: `Angelinas Miami-Tag:\n${lines.join('\n')}` })
+      await fetch(`${NTFY}?title=${encodeURIComponent('Miami-Tag: Wünsche von Angelina')}&tags=palm_tree`, { method: 'POST', body })
       setSt((o) => ({ ...o, sent: true }))
       haptic(20)
     } catch {
@@ -418,43 +361,28 @@ function Summary({ st, setSt, onBack, onClose }) {
             Fertig
           </button>
         </div>
-        <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.02em] text-black">Unser Tag</h1>
-        <p className="mt-1 text-[15px] leading-snug text-[#8e8e93]">Sortier nach Vorfreude. Tipp auf etwas für eine Notiz.</p>
+        <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.02em] text-black">Und du?</h1>
+        <p className="mt-1 text-[15px] leading-snug text-[#8e8e93]">Das war nur die grobe Route – den genauen Plan gibt’s noch. Sag mir den Rest.</p>
 
-        <div className="mt-5 overflow-hidden rounded-[12px] bg-white">
-          <Reorder.Group axis="y" values={order} onReorder={(o) => edit((x) => ({ ...x, order: o }))}>
-            {order.map((id, i) => (
-              <Row
-                key={id}
-                id={id}
-                item={items[id]}
-                last={i === order.length - 1}
-                note={st.notes[id]}
-                open={open === id}
-                onToggle={() => setOpen(open === id ? null : id)}
-                onNote={(v) => edit((o) => ({ ...o, notes: { ...o.notes, [id]: v } }))}
-                onRemove={() => {
-                  setOpen(null)
-                  edit((o) => ({ ...o, ideas: o.ideas.filter((x) => x.id !== id), order: o.order.filter((x) => x !== id) }))
-                }}
-              />
-            ))}
-          </Reorder.Group>
+        <div className="mt-6 px-4 text-[13px] uppercase tracking-[0.02em] text-[#8e8e93]">Deine Wünsche</div>
+        <div className="mt-1.5 rounded-[12px] bg-white px-4 py-3">
+          <textarea
+            value={st.wish}
+            onChange={(e) => edit((o) => ({ ...o, wish: e.target.value }))}
+            rows={4}
+            maxLength={600}
+            placeholder="Was willst du in Miami unbedingt machen, essen, sehen?"
+            className="w-full resize-none bg-transparent text-[17px] leading-snug outline-none placeholder:text-[#c7c7cc]"
+          />
         </div>
 
-        <div className="mt-6 px-4 text-[13px] uppercase tracking-[0.02em] text-[#8e8e93]">Eigene Idee</div>
-        <div className="mt-1.5 flex items-center gap-3 rounded-[12px] bg-white py-1.5 pl-4 pr-1.5">
-          <input
-            value={idea}
-            onChange={(e) => setIdea(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && add()}
-            placeholder="z. B. Bootstour"
-            maxLength={50}
-            className="min-w-0 flex-1 bg-transparent py-2 text-[17px] outline-none"
-          />
-          <button type="button" aria-label="Idee hinzufügen" onClick={add} disabled={!idea.trim()} className="flex h-9 w-9 items-center justify-center rounded-full text-white disabled:opacity-30" style={{ backgroundColor: BLUE }}>
-            <Plus className="h-5 w-5" strokeWidth={2.6} />
-          </button>
+        <div className="mt-6 px-4 text-[13px] uppercase tracking-[0.02em] text-[#8e8e93]">Worauf freust du dich am meisten?</div>
+        <div className="mt-1.5 overflow-hidden rounded-[12px] bg-white">
+          <Reorder.Group axis="y" values={order} onReorder={(o) => edit((x) => ({ ...x, order: o }))}>
+            {order.map((id, i) => (
+              <Row key={id} id={id} item={BY_ID[id]} last={i === order.length - 1} />
+            ))}
+          </Reorder.Group>
         </div>
 
         <motion.button whileTap={{ scale: 0.97 }} type="button" onClick={send} disabled={sending} className="mt-8 flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold text-white disabled:opacity-60" style={{ backgroundColor: st.sent ? '#34c759' : '#000' }}>
@@ -475,30 +403,60 @@ function Summary({ st, setSt, onBack, onClose }) {
 }
 
 // ───────── Türchen ─────────
-const fresh = () => ({ order: [MAP, ...SLIDES].map((s) => s.id), ideas: [], notes: {}, sent: false, done: false, hint: false })
+const fresh = () => ({ order: [MAP, ...SLIDES].map((s) => s.id), wish: '', sent: false, done: false })
 
 export default function MiamiDay2Door() {
   const navigate = useNavigate()
   const music = useMusic()
-  const loopRef = useRef(null)
+  const aRef = useRef(null)
+  const bRef = useRef(null)
   useEffect(
     () => () => {
-      loopRef.current?.pause()
+      aRef.current?.pause()
+      bRef.current?.pause()
       music.resumeFromMedia()
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
-  const startLoop = () => {
-    if (loopRef.current) return
-    music.play()
-    music.pauseForMedia()
-    const a = new Audio(LOOP)
-    a.loop = true
-    loopRef.current = a
-    a.play().catch(() => {
-      loopRef.current = null
-    })
+  // beim ersten Tipp beide Lieder vorbereiten (iOS), Lied A starten
+  const startMusic = (which = 'a') => {
+    if (!aRef.current) {
+      music.play()
+      music.pauseForMedia()
+      const a = new Audio(MUSIC_A)
+      const b = new Audio(MUSIC_B)
+      a.loop = true
+      b.loop = true
+      aRef.current = a
+      bRef.current = b
+      if (which === 'a') {
+        // Lied B stumm einmal anspielen, damit iOS es später ohne Tipp abspielen darf
+        b.muted = true
+        b.play()
+          .then(() => {
+            if (b.muted) {
+              b.pause()
+              b.currentTime = 0
+              b.muted = false
+            }
+          })
+          .catch(() => {
+            b.muted = false
+          })
+      }
+    }
+    if (which === 'a') aRef.current.play().catch(() => {})
+    else toB()
+  }
+  const toB = () => {
+    aRef.current?.pause()
+    const b = bRef.current
+    if (b) {
+      b.muted = false
+      b.currentTime = 0
+      b.play().catch(() => {})
+    }
   }
 
   const [st, setSt] = useState(() => {
@@ -519,35 +477,45 @@ export default function MiamiDay2Door() {
   const { w: vw, h: vh0 } = useViewport()
   const top = isTestMode ? 44 : 0
   const vh = vh0 - top
-  const [phase, setPhase] = useState('start') // start | intro | slides
+  const [phase, setPhase] = useState('start') // start | intro | map | slides
   const [idx, setIdx] = useState(0)
-  const [exploring, setExploring] = useState(false)
   const [fact, setFact] = useState(false)
-  const tx = useMotionValue(0)
-
-  const goTo = (n) => {
-    const t = clamp(n, 0, N)
-    if (t !== idx) haptic(8)
-    setIdx(t)
-    setExploring(false)
-    if (t === N) setSt((o) => ({ ...o, done: true }))
-    animate(tx, -t * vw, { type: 'spring', stiffness: 320, damping: 36 })
-  }
   useEffect(() => {
-    tx.set(-idx * vw)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vw])
-  useEffect(() => {
-    if (phase === 'slides' && !st.hint) {
-      const t = setTimeout(() => setSt((o) => ({ ...o, hint: true })), 4500)
-      return () => clearTimeout(t)
-    }
-    return undefined
-  }, [phase, st.hint])
+    if (idx === N) setSt((o) => ({ ...o, done: true }))
+  }, [idx])
 
   const close = () => navigate('/')
-  const cur = SLIDES[Math.min(idx, N - 1)]
-  const onSummary = idx === N
+  const cur = idx < N ? SLIDES[idx] : null
+  const bars = (active) => (
+    <div className="pointer-events-none absolute inset-x-3 top-[max(10px,env(safe-area-inset-top))] flex gap-1">
+      {[MAP, ...SLIDES].map((s, i) => (
+        <div key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
+          <motion.div className="h-full bg-white" initial={false} animate={{ width: i <= active ? '100%' : '0%' }} transition={{ duration: 0.4 }} />
+        </div>
+      ))}
+    </div>
+  )
+  const closeBtn = (
+    <button type="button" aria-label="Schließen" onClick={close} className="absolute right-3 top-[max(22px,calc(env(safe-area-inset-top)+12px))] flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-xl">
+      <X className="h-[18px] w-[18px]" strokeWidth={2.4} />
+    </button>
+  )
+  const caption = (item) => (
+    <AnimatePresence mode="wait">
+      <motion.div key={item.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="pointer-events-none absolute bottom-[max(28px,env(safe-area-inset-bottom))] left-5 right-20 text-white">
+        <div className="text-[15px] font-medium text-white/75">{item.time}</div>
+        <div className="text-[30px] font-bold leading-tight tracking-[-0.02em]" style={{ textShadow: '0 1px 12px rgba(0,0,0,.2)' }}>
+          {item.title}
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  )
+  const shades = (
+    <>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-28" style={{ background: 'linear-gradient(rgba(0,0,0,.2), transparent)' }} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.38))' }} />
+    </>
+  )
 
   return (
     <div className="fixed inset-0 z-[70] overflow-hidden bg-white text-black" style={{ fontFamily: SF, WebkitFontSmoothing: 'antialiased' }}>
@@ -578,7 +546,7 @@ export default function MiamiDay2Door() {
               whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() => {
-                startLoop()
+                startMusic('a')
                 haptic(15)
                 setPhase('intro')
               }}
@@ -590,21 +558,20 @@ export default function MiamiDay2Door() {
               <button
                 type="button"
                 onClick={() => {
-                  startLoop()
+                  startMusic('b')
                   setIdx(N)
-                  tx.set(-N * vw)
                   setPhase('slides')
                 }}
                 className="mt-4 text-[15px]"
                 style={{ color: BLUE }}
               >
-                Zu unserer Liste
+                Zu deinen Wünschen
               </button>
             )}
           </motion.div>
         )}
 
-        {/* ───── Intro-Video ───── */}
+        {/* ───── Koffer-Video ───── */}
         {phase === 'intro' && (
           <motion.div key="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-x-0 bottom-0 bg-white" style={{ top }}>
             <video src={M + 'intro.mp4'} poster={M + 'intro-poster.jpg'} autoPlay muted playsInline onEnded={() => setPhase('map')} className="h-full w-full object-cover" />
@@ -613,104 +580,57 @@ export default function MiamiDay2Door() {
             </button>
           </motion.div>
         )}
-      </AnimatePresence>
 
-      {/* ───── Karte ───── */}
-      <AnimatePresence>
+        {/* ───── Karte ───── */}
         {phase === 'map' && (
           <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.6 }} className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top }}>
-            <MapDrive vw={vw} vh={vh} onDone={() => setPhase('slides')} />
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.4, duration: 0.8 }} className="pointer-events-none absolute inset-0">
-              <div className="absolute inset-x-0 top-0 h-28" style={{ background: 'linear-gradient(rgba(0,0,0,.18), transparent)' }} />
-              <div className="absolute inset-x-0 bottom-0 h-40" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.35))' }} />
-              <div className="absolute bottom-[max(28px,env(safe-area-inset-bottom))] left-5 text-white">
-                <div className="text-[15px] font-medium text-white/75">{MAP.time}</div>
-                <div className="text-[30px] font-bold leading-tight tracking-[-0.02em]">{MAP.title}</div>
-              </div>
+            <MapExplore
+              vw={vw}
+              vh={vh}
+              onMiami={() => {
+                toB()
+                setIdx(0)
+                setPhase('slides')
+              }}
+            />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.6, duration: 0.8 }} className="pointer-events-none absolute inset-0">
+              {shades}
+              {bars(0)}
+              {caption(MAP)}
             </motion.div>
-            <div className="pointer-events-none absolute inset-x-3 top-[max(10px,env(safe-area-inset-top))] flex gap-1">
-              {[MAP, ...SLIDES].map((s, i) => (
-                <div key={s.id} className="h-[3px] flex-1 rounded-full" style={{ background: i === 0 ? 'rgba(120,120,128,.9)' : 'rgba(120,120,128,.25)', mixBlendMode: 'normal' }} />
-              ))}
-            </div>
-            <button type="button" aria-label="Schließen" onClick={close} className="absolute right-3 top-[max(22px,calc(env(safe-area-inset-top)+12px))] flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-xl">
-              <X className="h-[18px] w-[18px]" strokeWidth={2.4} />
-            </button>
+            {closeBtn}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ───── Slides ───── */}
+      {/* ───── Bilder ───── */}
       {phase === 'slides' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top }}>
-          <motion.div
-            className="absolute left-0 top-0 h-full"
-            style={{ width: (N + 1) * vw, x: tx }}
-            drag={exploring || onSummary ? false : 'x'}
-            dragConstraints={{ left: -N * vw, right: 0 }}
-            dragElastic={0.18}
-            dragMomentum={false}
-            onDragEnd={(e, i) => {
-              if (i.offset.x < -vw * 0.18 || i.velocity.x < -400) goTo(idx + 1)
-              else if (i.offset.x > vw * 0.18 || i.velocity.x > 400) goTo(idx - 1)
-              else goTo(idx)
-            }}
-          >
-            {SLIDES.map((s, i) => (
-              <div key={s.id} className="absolute top-0 h-full overflow-hidden" style={{ left: i * vw, width: vw }}>
-                {Math.abs(i - idx) <= 1 &&
-                  <PhotoSlide s={s} active={i === idx} vw={vw} vh={vh} exploring={exploring && i === idx} setExploring={setExploring} />}
-              </div>
-            ))}
-            <div className="absolute top-0 h-full" style={{ left: N * vw, width: vw }}>
-              {idx >= N - 1 && <Summary st={st} setSt={setSt} onBack={() => goTo(N - 1)} onClose={close} />}
-            </div>
-          </motion.div>
-
-          {/* Bedienelemente */}
+          <Gallery vw={vw} vh={vh} idx={idx} setIdx={setIdx}>
+            {(back) => <Wishes st={st} setSt={setSt} onBack={back} onClose={close} />}
+          </Gallery>
           <AnimatePresence>
-            {!onSummary && !exploring && (
+            {cur && (
               <motion.div key="ui" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="pointer-events-none absolute inset-0">
-                <div className="absolute inset-x-0 top-0 h-28" style={{ background: 'linear-gradient(rgba(0,0,0,.2), transparent)' }} />
-                <div className="absolute inset-x-0 bottom-0 h-48" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.4))' }} />
-                <div className="absolute inset-x-3 top-[max(10px,env(safe-area-inset-top))] flex gap-1">
-                  {[MAP, ...SLIDES].map((s, i) => (
-                    <div key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
-                      <motion.div className="h-full bg-white" initial={false} animate={{ width: i <= idx + 1 ? '100%' : '0%' }} transition={{ duration: 0.4 }} />
-                    </div>
-                  ))}
-                </div>
-                <button type="button" aria-label="Schließen" onClick={close} className="pointer-events-auto absolute right-3 top-[max(22px,calc(env(safe-area-inset-top)+12px))] flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-xl">
-                  <X className="h-[18px] w-[18px]" strokeWidth={2.4} />
-                </button>
-                <AnimatePresence mode="wait">
-                  <motion.div key={cur.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="absolute bottom-[max(28px,env(safe-area-inset-bottom))] left-5 right-20 text-white">
-                    <div className="text-[15px] font-medium text-white/75">{cur.time}</div>
-                    <div className="text-[30px] font-bold leading-tight tracking-[-0.02em]" style={{ textShadow: '0 1px 12px rgba(0,0,0,.2)' }}>
-                      {cur.title}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-                <button type="button" aria-label="Info" onClick={() => setFact(true)} className="pointer-events-auto absolute bottom-[max(30px,calc(env(safe-area-inset-bottom)+4px))] right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-xl">
-                  <Info className="h-[22px] w-[22px]" strokeWidth={2.2} />
-                </button>
-
+                {shades}
+                {bars(idx + 1)}
+                {caption(cur)}
               </motion.div>
             )}
           </AnimatePresence>
-
-          {exploring && (
-            <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} type="button" onClick={() => setExploring(false)} className="absolute right-4 top-[max(14px,env(safe-area-inset-top))] rounded-full bg-black/30 px-4 py-2 text-[15px] font-semibold text-white backdrop-blur-xl">
-              Fertig
-            </motion.button>
+          {cur && (
+            <>
+              {closeBtn}
+              <button type="button" aria-label="Info" onClick={() => setFact(true)} className="absolute bottom-[max(30px,calc(env(safe-area-inset-bottom)+4px))] right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-xl">
+                <Info className="h-[22px] w-[22px]" strokeWidth={2.2} />
+              </button>
+            </>
           )}
 
           {/* Info-Sheet */}
           <AnimatePresence>
-            {fact && !onSummary && (
-              <motion.div key="bg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setFact(false)} className="absolute inset-0 bg-black/25" />
-            )}
-            {fact && !onSummary && (
+            {fact && cur && <motion.div key="bg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setFact(false)} className="absolute inset-0 bg-black/25" />}
+            {fact && cur && (
               <motion.div
                 key="sheet"
                 initial={{ y: '100%' }}
