@@ -1,55 +1,55 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, Reorder, useDragControls, useMotionValue } from 'framer-motion'
-import { Check, ChevronLeft, Info, Menu, Plus, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Info, Menu, Plus, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useMusic } from '../../context/MusicContext'
 import { isTestMode } from '../../lib/time'
 
 /**
  * Türchen 16: Urlaubstag 2 – Miami.
- * Clean & weiß, Apple-Stil. Intro-Video → 6 Vollbild-Slides (Bilder mit Kamerafahrt + zum Entdecken, Videos) → Liste.
+ * Clean & weiß, Apple-Stil. Koffer-Video → Karte (Weg nach Miami wischen) → 5 Vollbild-Bilder mit Kamerafahrt → Liste.
  */
 const M = './media/miami/'
 const LOOP = './media/music/miami-loop.mp3'
 const NTFY = 'https://ntfy.sh/maxis-koffer-angelina-2512'
-const KEY = 'miami-tag2-v2'
+const KEY = 'miami-tag2-v3'
 const store = () => (isTestMode ? sessionStorage : localStorage)
 const SF = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif'
 const BLUE = '#007aff'
 const EASE = [0.45, 0, 0.2, 1]
 
+const ROUTE = 'M200 606 C 290 650, 400 692, 505 718 S 650 742, 724 742' // Naples → Miami auf map-hd (900×1200-Raster)
+const MAP = { id: 'naples', title: 'Naples → Miami', time: '09:00', thumb: M + 'map-t.jpg' }
+
 // Kamerafahrten: [x, y, zoom, Dauer] – x/y relativ zum Bild (0–1)
 const SLIDES = [
   {
-    id: 'naples', kind: 'photo', src: M + 'map-hd.jpg', thumb: M + 'map-t.jpg', title: 'Naples → Miami', time: '09:00',
-    tour: [[0.5, 0.5, 1, 1.2], [0.22, 0.5, 2.6, 3.2], [0.42, 0.53, 2.3, 3.2], [0.62, 0.47, 2.8, 3], [0.82, 0.58, 2.6, 3.2], [0.5, 0.5, 1, 3.5]],
-    fact: 'Die Strecke durch die Everglades heißt „Alligator Alley“. Unter ihr gibt es über 30 Tunnel nur für Tiere, damit Florida-Panther sicher rüberkommen.',
-  },
-  {
-    id: 'beach', kind: 'photo', src: M + 'southbeach-hd.jpg', thumb: M + 'southbeach-t.jpg', title: 'South Beach', time: '11:30',
+    id: 'beach', src: M + 'southbeach-hd.jpg', thumb: M + 'southbeach-t.jpg', title: 'South Beach', time: '11:30',
     tour: [[0.5, 0.5, 1, 1.2], [0.44, 0.53, 2.3, 3.4], [0.56, 0.52, 3, 3], [0.33, 0.53, 3, 3.4], [0.8, 0.46, 2.2, 3.4], [0.5, 0.5, 1, 3.5]],
     fact: 'Die bunten Rettungstürme entstanden erst, nachdem Hurrikan Andrew 1992 die alten zerstört hatte. Entworfen hat sie Architekt William Lane.',
   },
   {
-    id: 'design', kind: 'video', src: M + 'design.mp4', poster: M + 'design-poster.jpg', thumb: M + 'design-t.jpg', title: 'Design District', time: '14:00',
-    fact: 'Die Kuppel mit den Glas-Augen ist der „Fly’s Eye Dome“, 1965 von Buckminster Fuller als Haus der Zukunft erfunden.',
+    id: 'design', src: M + 'design-hd.jpg', thumb: M + 'design-t.jpg', title: 'Design District', time: '14:00',
+    tour: [[0.5, 0.5, 1, 1.2], [0.52, 0.53, 2.6, 3.4], [0.52, 0.53, 3.4, 2.6], [0.56, 0.34, 2.2, 3.4], [0.5, 0.9, 2.2, 3.2], [0.5, 0.5, 1, 3.5]],
+    fact: 'Noch in den 90ern war der Design District ein fast verlassenes Viertel. Heute stehen dort Luxus-Boutiquen und Kunstwerke an fast jeder Ecke.',
   },
   {
-    id: 'bayside', kind: 'video', src: M + 'bayside.mp4', poster: M + 'bayside-poster.jpg', thumb: M + 'bayside-t.jpg', title: 'Bayside', time: '17:00',
-    fact: 'Das Riesenrad „Skyviews“ ist 54 Meter hoch und hat 42 Gondeln. Eine davon hat einen Glasboden.',
+    id: 'bayfront', src: M + 'bayfront-hd.jpg', thumb: M + 'bayfront-t.jpg', title: 'Bayfront Park', time: '17:00',
+    tour: [[0.5, 0.5, 1, 1.2], [0.5, 0.46, 2, 3.4], [0.62, 0.47, 3, 3], [0.36, 0.44, 3, 3.4], [0.75, 0.28, 2.2, 3.4], [0.5, 0.5, 1, 3.5]],
+    fact: 'Im Bayfront Park steht eine Statue von Julia Tuttle. Sie hat Miami 1896 gegründet – die einzige Großstadt der USA, die von einer Frau gegründet wurde.',
   },
   {
-    id: 'brickell', kind: 'photo', src: M + 'brickell-hd.jpg', thumb: M + 'brickell-t.jpg', title: 'Dinner in Brickell', time: '19:30',
+    id: 'brickell', src: M + 'brickell-hd.jpg', thumb: M + 'brickell-t.jpg', title: 'Dinner in Brickell', time: '19:30',
     tour: [[0.5, 0.5, 1, 1.2], [0.46, 0.45, 2, 3.4], [0.62, 0.44, 2.8, 3], [0.33, 0.43, 2.8, 3.4], [0.6, 0.3, 2, 3.4], [0.5, 0.5, 1, 3.5]],
-    fact: 'Miami ist die einzige Großstadt der USA, die von einer Frau gegründet wurde: Julia Tuttle, 1896.',
+    fact: 'Brickell nennen viele das „Manhattan des Südens“: Hier sitzen so viele internationale Banken wie kaum irgendwo sonst in den USA.',
   },
   {
-    id: 'home', kind: 'photo', src: M + 'naples-hd.jpg', thumb: M + 'naples-t.jpg', title: 'Zurück nach Naples', time: '22:00',
+    id: 'home', src: M + 'naples-hd.jpg', thumb: M + 'naples-t.jpg', title: 'Zurück nach Naples', time: '22:00',
     tour: [[0.5, 0.5, 1, 1.2], [0.39, 0.58, 2.3, 3.4], [0.3, 0.6, 3, 3], [0.47, 0.54, 3, 3.2], [0.62, 0.42, 2.2, 3.4], [0.72, 0.16, 2.6, 3.2], [0.5, 0.5, 1, 3.5]],
     fact: 'Den Pier von Naples gibt es seit 1888. Nach Hurrikans wurde er immer wieder neu aufgebaut.',
   },
 ]
-const BY_ID = Object.fromEntries(SLIDES.map((s) => [s.id, s]))
+const BY_ID = Object.fromEntries([MAP, ...SLIDES].map((s) => [s.id, s]))
 const N = SLIDES.length // danach: Liste
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -157,17 +157,159 @@ function PhotoSlide({ s, active, vw, vh, exploring, setExploring }) {
   )
 }
 
-function VideoSlide({ s, active }) {
-  const ref = useRef(null)
+// ───────── Karte: reinzoomen, Weg nach Miami wischen, Miami antippen ─────────
+const GLASS = { background: 'rgba(255,255,255,.22)', backdropFilter: 'blur(14px) saturate(180%)', WebkitBackdropFilter: 'blur(14px) saturate(180%)', border: '1px solid rgba(255,255,255,.55)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), 0 8px 24px rgba(0,0,0,.18)' }
+function routePoints() {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('width', '0')
+  svg.setAttribute('height', '0')
+  svg.style.position = 'absolute'
+  const p = document.createElementNS(ns, 'path')
+  p.setAttribute('d', ROUTE)
+  svg.appendChild(p)
+  document.body.appendChild(svg)
+  const L = p.getTotalLength()
+  const pts = Array.from({ length: 201 }, (_, i) => {
+    const q = p.getPointAtLength((L * i) / 200)
+    return [q.x / 900, q.y / 1200]
+  })
+  svg.remove()
+  return { L, pts }
+}
+const ZMIN = 1.25
+const ZMAX = 4.5
+function MapDrive({ vw, vh, onDone }) {
+  const R = 0.75
+  const iw = vw / vh > R ? vw : vh * R
+  const ih = iw / R
+  const route = useMemo(routePoints, [])
+  const [t, setT] = useState(0)
+  const [z, setZ] = useState(1)
+  const [k, setK] = useState(0) // 0 = ganze Karte, 1 = reingezoomt bei Naples
+  const [ready, setReady] = useState(false)
+  const ptrs = useRef(new Map())
+  const pinch = useRef(null)
+  const ptAt = (tt) => route.pts[Math.round(clamp(tt, 0, 1) * 200)]
+
+  // Kamera: Mittelpunkt (fx, fy) + Zoom → Verschiebung, am Rand begrenzt
+  const cam = (fx, fy, zz) => {
+    const mx = Math.max(0, (zz * iw - vw) / 2)
+    const my = Math.max(0, (zz * ih - vh) / 2)
+    return { x: clamp(-zz * (fx * iw - iw / 2), -mx, mx), y: clamp(-zz * (fy * ih - ih / 2), -my, my) }
+  }
   useEffect(() => {
-    const v = ref.current
-    if (!v) return
-    if (active) {
-      v.currentTime = 0
-      v.play().catch(() => {})
-    } else v.pause()
-  }, [active])
-  return <video ref={ref} src={s.src} poster={s.poster} muted loop playsInline preload="auto" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+    const c = animate(0, 1, { duration: 3.2, delay: 0.9, ease: [0.6, 0, 0.2, 1], onUpdate: setK, onComplete: () => setReady(true) })
+    return () => c.stop()
+  }, [])
+  const ZIN = 2.6
+  const p0 = ptAt(t)
+  const Z0 = Math.min(1, vw / iw, vh / ih) * 0.96
+  const zz = ready ? z : Z0 + (ZIN - Z0) * k
+  const fx = ready ? p0[0] : 0.5 + (p0[0] - 0.5) * k
+  const fy = ready ? p0[1] : 0.5 + (p0[1] - 0.5) * k
+  const { x, y } = cam(fx, fy, zz)
+  const toScreen = (q) => ({ sx: vw / 2 + x + zz * (q[0] * iw - iw / 2), sy: vh / 2 + y + zz * (q[1] * ih - ih / 2) })
+  const me = toScreen(p0)
+  const mia = toScreen(route.pts[200])
+  const arrived = t >= 0.985
+  useEffect(() => {
+    if (ready) setZ(ZIN)
+  }, [ready])
+  useEffect(() => {
+    if (arrived) haptic(25)
+  }, [arrived])
+
+  const down = (e) => {
+    if (!ready) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (ptrs.current.size === 2) {
+      const [a, b] = [...ptrs.current.values()]
+      pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), z }
+    }
+  }
+  const move = (e) => {
+    const prev = ptrs.current.get(e.pointerId)
+    if (!prev) return
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (ptrs.current.size >= 2 && pinch.current) {
+      const [a, b] = [...ptrs.current.values()]
+      setZ(clamp((pinch.current.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.current.d, ZMIN, ZMAX))
+      return
+    }
+    // Wischen entlang der Route: Karte folgt dem Finger
+    const dx = e.clientX - prev.x
+    const routePx = route.L * (iw / 900) * z
+    setT((o) => clamp(o - (dx * 1.15) / routePx, 0, 1))
+  }
+  const up = (e) => {
+    ptrs.current.delete(e.pointerId)
+    if (ptrs.current.size < 2) pinch.current = null
+  }
+
+  return (
+    <div
+      className="absolute inset-0 touch-none overflow-hidden bg-white"
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onWheel={(e) => ready && setZ((o) => clamp(o * Math.exp(-e.deltaY * 0.0022), ZMIN, ZMAX))}
+    >
+      <img
+        src={M + 'map-hd.jpg'}
+        alt="Karte Naples nach Miami"
+        draggable={false}
+        className="absolute select-none"
+        style={{ width: iw, height: ih, left: (vw - iw) / 2, top: (vh - ih) / 2, transform: `translate(${x}px, ${y}px) scale(${zz})`, maxWidth: 'none', willChange: 'transform' }}
+      />
+      {/* wir zwei */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: k > 0.6 ? 1 : 0, scale: k > 0.6 ? 1 : 0.6 }}
+        className="pointer-events-none absolute flex h-[46px] w-[76px] items-center justify-center rounded-full"
+        style={{ ...GLASS, left: me.sx - 38, top: me.sy - 23 }}
+      >
+        <img src="./media/ranking/maxi.png" alt="" className="h-[34px] w-[34px] rounded-full object-cover ring-2 ring-white" />
+        <img src="./media/ranking/angelina.png" alt="" className="-ml-2 h-[34px] w-[34px] rounded-full object-cover ring-2 ring-white" />
+      </motion.div>
+      {/* dezenter Wisch-Hinweis */}
+      <AnimatePresence>
+        {ready && t < 0.03 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: 0.4 }} className="pointer-events-none absolute flex h-9 items-center gap-0.5 rounded-full px-3 text-white" style={{ ...GLASS, left: me.sx + 46, top: me.sy - 18 }}>
+            {[0, 1, 2].map((i) => (
+              <motion.div key={i} animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.18 }}>
+                <ChevronRight className="h-4 w-4" strokeWidth={3} />
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* Miami antippen */}
+      <AnimatePresence>
+        {arrived && (
+          <motion.button
+            type="button"
+            aria-label="Miami"
+            initial={{ opacity: 0, scale: 0.4 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => {
+              haptic(15)
+              onDone()
+            }}
+            className="absolute h-[74px] w-[74px] rounded-full"
+            style={{ left: mia.sx - 37, top: mia.sy - 37 }}
+          >
+            <motion.span className="absolute inset-0 rounded-full" style={GLASS} animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
+            <motion.span className="absolute inset-0 rounded-full border border-white/80" animate={{ scale: [1, 1.9], opacity: [0.8, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }} />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 }
 
 // ───────── Liste / Ranking ─────────
@@ -333,7 +475,7 @@ function Summary({ st, setSt, onBack, onClose }) {
 }
 
 // ───────── Türchen ─────────
-const fresh = () => ({ order: SLIDES.map((s) => s.id), ideas: [], notes: {}, sent: false, done: false, hint: false })
+const fresh = () => ({ order: [MAP, ...SLIDES].map((s) => s.id), ideas: [], notes: {}, sent: false, done: false, hint: false })
 
 export default function MiamiDay2Door() {
   const navigate = useNavigate()
@@ -465,9 +607,34 @@ export default function MiamiDay2Door() {
         {/* ───── Intro-Video ───── */}
         {phase === 'intro' && (
           <motion.div key="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-x-0 bottom-0 bg-white" style={{ top }}>
-            <video src={M + 'intro.mp4'} poster={M + 'intro-poster.jpg'} autoPlay muted playsInline onEnded={() => setPhase('slides')} className="h-full w-full object-cover" />
-            <button type="button" onClick={() => setPhase('slides')} className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] right-5 rounded-full bg-black/25 px-4 py-2 text-[15px] font-medium text-white backdrop-blur-xl">
+            <video src={M + 'intro.mp4'} poster={M + 'intro-poster.jpg'} autoPlay muted playsInline onEnded={() => setPhase('map')} className="h-full w-full object-cover" />
+            <button type="button" onClick={() => setPhase('map')} className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] right-5 rounded-full bg-black/25 px-4 py-2 text-[15px] font-medium text-white backdrop-blur-xl">
               Überspringen
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ───── Karte ───── */}
+      <AnimatePresence>
+        {phase === 'map' && (
+          <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.6 }} className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top }}>
+            <MapDrive vw={vw} vh={vh} onDone={() => setPhase('slides')} />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.4, duration: 0.8 }} className="pointer-events-none absolute inset-0">
+              <div className="absolute inset-x-0 top-0 h-28" style={{ background: 'linear-gradient(rgba(0,0,0,.18), transparent)' }} />
+              <div className="absolute inset-x-0 bottom-0 h-40" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.35))' }} />
+              <div className="absolute bottom-[max(28px,env(safe-area-inset-bottom))] left-5 text-white">
+                <div className="text-[15px] font-medium text-white/75">{MAP.time}</div>
+                <div className="text-[30px] font-bold leading-tight tracking-[-0.02em]">{MAP.title}</div>
+              </div>
+            </motion.div>
+            <div className="pointer-events-none absolute inset-x-3 top-[max(10px,env(safe-area-inset-top))] flex gap-1">
+              {[MAP, ...SLIDES].map((s, i) => (
+                <div key={s.id} className="h-[3px] flex-1 rounded-full" style={{ background: i === 0 ? 'rgba(120,120,128,.9)' : 'rgba(120,120,128,.25)', mixBlendMode: 'normal' }} />
+              ))}
+            </div>
+            <button type="button" aria-label="Schließen" onClick={close} className="absolute right-3 top-[max(22px,calc(env(safe-area-inset-top)+12px))] flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-xl">
+              <X className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </button>
           </motion.div>
         )}
@@ -492,7 +659,7 @@ export default function MiamiDay2Door() {
             {SLIDES.map((s, i) => (
               <div key={s.id} className="absolute top-0 h-full overflow-hidden" style={{ left: i * vw, width: vw }}>
                 {Math.abs(i - idx) <= 1 &&
-                  (s.kind === 'photo' ? <PhotoSlide s={s} active={i === idx} vw={vw} vh={vh} exploring={exploring && i === idx} setExploring={setExploring} /> : <VideoSlide s={s} active={i === idx} />)}
+                  <PhotoSlide s={s} active={i === idx} vw={vw} vh={vh} exploring={exploring && i === idx} setExploring={setExploring} />}
               </div>
             ))}
             <div className="absolute top-0 h-full" style={{ left: N * vw, width: vw }}>
@@ -507,9 +674,9 @@ export default function MiamiDay2Door() {
                 <div className="absolute inset-x-0 top-0 h-28" style={{ background: 'linear-gradient(rgba(0,0,0,.2), transparent)' }} />
                 <div className="absolute inset-x-0 bottom-0 h-48" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.4))' }} />
                 <div className="absolute inset-x-3 top-[max(10px,env(safe-area-inset-top))] flex gap-1">
-                  {SLIDES.map((s, i) => (
+                  {[MAP, ...SLIDES].map((s, i) => (
                     <div key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
-                      <motion.div className="h-full bg-white" initial={false} animate={{ width: i <= idx ? '100%' : '0%' }} transition={{ duration: 0.4 }} />
+                      <motion.div className="h-full bg-white" initial={false} animate={{ width: i <= idx + 1 ? '100%' : '0%' }} transition={{ duration: 0.4 }} />
                     </div>
                   ))}
                 </div>
@@ -527,13 +694,7 @@ export default function MiamiDay2Door() {
                 <button type="button" aria-label="Info" onClick={() => setFact(true)} className="pointer-events-auto absolute bottom-[max(30px,calc(env(safe-area-inset-bottom)+4px))] right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-xl">
                   <Info className="h-[22px] w-[22px]" strokeWidth={2.2} />
                 </button>
-                <AnimatePresence>
-                  {!st.hint && idx === 0 && (
-                    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ delay: 0.8 }} className="absolute inset-x-0 top-[42%] flex justify-center">
-                      <div className="rounded-full bg-black/35 px-4 py-2 text-[14px] font-medium text-white backdrop-blur-xl">Tippen zum Entdecken · Wischen für weiter</div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+
               </motion.div>
             )}
           </AnimatePresence>
