@@ -191,7 +191,7 @@ function useExplore({ g, camRef, setCam, zmin, zmax, onOver, onRelease, onTap, e
 }
 
 const tf = (c) => `translate3d(${c.x}px, ${c.y}px, 0) scale(${c.z})`
-function Picture({ src, g, cam, alt, imgRef }) {
+function Picture({ src, g, cam, alt, imgRef, live = true }) {
   return (
     <img
       ref={imgRef}
@@ -200,7 +200,7 @@ function Picture({ src, g, cam, alt, imgRef }) {
       draggable={false}
       decoding="async"
       className="pointer-events-none absolute select-none"
-      style={{ width: g.iw, height: g.ih, left: (g.vw - g.iw) / 2, top: (g.vh - g.ih) / 2, transform: tf(cam), transformOrigin: '50% 50%', maxWidth: 'none', willChange: 'transform', backfaceVisibility: 'hidden' }}
+      style={{ width: g.iw, height: g.ih, left: (g.vw - g.iw) / 2, top: (g.vh - g.ih) / 2, transform: tf(cam), transformOrigin: '50% 50%', maxWidth: 'none', willChange: live ? 'transform' : 'auto' }}
     />
   )
 }
@@ -291,7 +291,7 @@ function Gallery({ vw, vh, idx, setIdx, children }) {
     camRef,
     setCam,
     zmin: 1,
-    zmax: 5,
+    zmax: 4,
     enabled: active,
     onOver: (over) => tx.set(-idx * vw + (over > 0 ? Math.min(over, vw) : Math.max(over, -vw)) * 0.75),
     onRelease: (over, vx) => {
@@ -332,7 +332,7 @@ function Gallery({ vw, vh, idx, setIdx, children }) {
     <motion.div className="absolute left-0 top-0 h-full" style={{ width: (N + 1) * vw, x: tx }}>
       {SLIDES.map((s, i) => (
         <div key={s.id} className="absolute top-0 h-full touch-none overflow-hidden bg-white" style={{ left: i * vw, width: vw }} {...(i === idx ? ex.handlers : {})}>
-          {Math.abs(i - idx) <= 1 && <Picture src={s.src} g={g} cam={rest} imgRef={i === idx ? imgRef : undefined} alt={s.title} />}
+          {Math.abs(i - idx) <= 1 && <Picture src={s.src} g={g} cam={rest} imgRef={i === idx ? imgRef : undefined} live={i === idx} alt={s.title} />}
         </div>
       ))}
       <div className="absolute top-0 h-full" style={{ left: N * vw, width: vw }}>
@@ -447,70 +447,62 @@ const fresh = () => ({ order: [MAP, ...SLIDES].map((s) => s.id), wish: '', sent:
 export default function MiamiDay2Door() {
   const navigate = useNavigate()
   const music = useMusic()
-  const aRef = useRef(null)
-  const bRef = useRef(null)
-  useEffect(
-    () => () => {
-      aRef.current?.pause()
-      bRef.current?.pause()
-      music.resumeFromMedia()
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
-  // schon beim Öffnen alles vorladen: beide Lieder, Karte, erstes Bild
-  const primed = useRef(false)
+  // Ein einziges Audio-Element für beide Lieder (iOS-sicher), mit Wächter, der es bei Unterbrechung wieder startet
+  const audioRef = useRef(null)
+  const want = useRef(null) // null | 'a' | 'b'
   useEffect(() => {
-    const mk = (src) => {
-      const a = new Audio()
-      a.preload = 'auto'
-      a.loop = true
-      a.src = src
-      a.load()
-      return a
+    const a = new Audio()
+    a.preload = 'auto'
+    a.loop = true
+    a.setAttribute('playsinline', '')
+    a.src = MUSIC_A
+    audioRef.current = a
+    if (isTestMode) window.__miamiAudio = a
+    const onEnded = () => {
+      if (!want.current) return
+      a.currentTime = 0
+      a.play().catch(() => {})
     }
-    aRef.current = mk(MUSIC_A)
-    bRef.current = mk(MUSIC_B)
+    a.addEventListener('ended', onEnded)
+    const guard = setInterval(() => {
+      if (want.current && a.paused && !document.hidden) a.play().catch(() => {})
+    }, 1200)
+    const onVis = () => {
+      if (!document.hidden && want.current && a.paused) a.play().catch(() => {})
+    }
+    document.addEventListener('visibilitychange', onVis)
+    // Lied B und Bilder schon in den Cache holen
+    fetch(MUSIC_B).catch(() => {})
     ;[MAP.src, SLIDES[0].src].forEach((src) => {
       const i = new Image()
       i.decoding = 'async'
       i.src = src
     })
-  }, [])
-  // beim ersten Tipp beide Lieder freischalten (iOS), Lied A starten
-  const startMusic = (which = 'a') => {
-    if (!primed.current) {
-      primed.current = true
-      music.play()
-      music.pauseForMedia()
-      const b = bRef.current
-      if (which === 'a') {
-        // Lied B stumm einmal anspielen, damit iOS es später ohne Tipp abspielen darf
-        b.muted = true
-        b.play()
-          .then(() => {
-            if (b.muted) {
-              b.pause()
-              b.currentTime = 0
-              b.muted = false
-            }
-          })
-          .catch(() => {
-            b.muted = false
-          })
-      }
+    return () => {
+      want.current = null
+      clearInterval(guard)
+      document.removeEventListener('visibilitychange', onVis)
+      a.removeEventListener('ended', onEnded)
+      a.pause()
+      a.src = ''
+      music.resumeFromMedia()
     }
-    if (which === 'a') aRef.current.play().catch(() => {})
-    else toB()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const startMusic = (which = 'a') => {
+    music.play()
+    music.pauseForMedia()
+    if (which === 'b') return toB()
+    want.current = 'a'
+    audioRef.current?.play().catch(() => {})
   }
   const toB = () => {
-    aRef.current?.pause()
-    const b = bRef.current
-    if (b) {
-      b.muted = false
-      b.currentTime = 0
-      b.play().catch(() => {})
-    }
+    const a = audioRef.current
+    if (!a || want.current === 'b') return
+    want.current = 'b'
+    a.src = MUSIC_B
+    a.loop = true
+    a.play().catch(() => {})
   }
 
   const [st, setSt] = useState(() => {
