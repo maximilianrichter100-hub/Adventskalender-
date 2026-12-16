@@ -229,8 +229,8 @@ const ROUNDS=[
  {q:"Wer plant unsere Urlaube und Ausflüge?",m:'MAXI'},
  {q:"Wer gibt schneller Geld aus?",m:'ANGELINA'},
  {q:"Wer hat nach einer Diskussion zuerst wieder gute Laune?",m:'MAXI'},
- {q:"Wer gewinnt öfter beim Spieleabend?",m:'MAXI'},
- {q:"Wer hat bei uns meistens recht?",m:'ANGELINA'}
+ {q:"Wer hat bei uns meistens recht?",m:'ANGELINA'},
+ {q:"Wer ist die bessere Hälfte?",m:'ANGELINA'}
 ];
 const BOX={a_oben:[.0554,.054,.5086,1],m_oben:[.5023,.0723,.8961,1],a_unten:[.0554,.3311,.5091,1],m_unten:[.5017,.3029,.9241,1],
  a_traurig:[.0554,.0533,.5108,1],m_kamera:[.4994,.0723,.8961,1],a_mitte:[.0554,.3311,.508,1],m_mitte:[.5006,.3037,.8961,1],m_wartet:[.5023,.3044,.9092,1]};
@@ -384,7 +384,7 @@ function whoosh(){const a=A();if(!a)return;const t=a.currentTime;const s=a.creat
   fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(3000,t+.35);const g=env(a,t,.18,.15,.3);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+.6);}
 
 // ===== Spiel =====
-const N=ROUNDS.length,KEY='wvub-v4';
+const N=ROUNDS.length,KEY='wvub-v5';
 const YES=['Seelenverwandt.','Wie aus einem Mund.','Ein Herz, eine Meinung.','Das war ja klar.','Perfektes Team.','Gedankenübertragung.'];
 const NO=['Oha. Diskussionsbedarf.','Das klären wir beim Essen.','Einer von uns lügt.','Interessant …','Das gibt Gesprächsstoff.','Hmm. Sicher?'];
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
