@@ -213,20 +213,20 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
 const ROUNDS=[
  {q:"Wer hat zuerst „Ich liebe dich“ gesagt?",m:'MAXI'},
  {q:"Wer hat beim Kochen die größeren Katastrophen angerichtet?",m:'MAXI'},
- {q:"Wer hat beim ersten Date mehr geredet?",m:'ANGELINA'},
+ {q:"Wer hat beim ersten Date mehr geredet?",m:'MAXI'},
  {q:"Wer von uns beiden ist sturer?",m:'ANGELINA'},
- {q:"Wer ist pünktlicher?",m:'MAXI'},
- {q:"Wer stellt sich morgens fünf Wecker und drückt trotzdem ständig auf Snooze?",m:'ANGELINA'},
- {q:"Wer isst dem anderen heimlich das letzte Stück oder die letzten Pommes vom Teller?",m:'MAXI'},
- {q:"Wer verlegt ständig sein Handy oder seinen Schlüssel?",m:'ANGELINA'},
- {q:"Wer kocht bei uns besser?",m:'ANGELINA'},
- {q:"Wer räumt eher auf?",m:'ANGELINA'},
- {q:"Wer hat im Auto die Musik-Kontrolle?",m:'MAXI'},
+ {q:"Wer ist pünktlicher?",m:'ANGELINA'},
+ {q:"Wer stellt sich morgens fünf Wecker und drückt trotzdem ständig auf Snooze?",m:'MAXI'},
+ {q:"Wer isst dem anderen heimlich das letzte Stück oder die letzten Pommes vom Teller?",m:'ANGELINA'},
+ {q:"Wer verlegt ständig sein Handy oder seinen Schlüssel?",m:'MAXI'},
+ {q:"Wer kocht bei uns besser?",m:'MAXI'},
+ {q:"Wer räumt eher auf?",m:'MAXI'},
+ {q:"Wer hat im Auto die Musik-Kontrolle?",m:'ANGELINA'},
  {q:"Wer ist der bessere Autofahrer?",m:'MAXI'},
- {q:"Wer verfährt sich öfter – selbst mit Navi?",m:'MAXI'},
- {q:"Wer schläft beim Film schauen zuerst ein?",m:'ANGELINA'},
+ {q:"Wer verfährt sich öfter – selbst mit Navi?",m:'ANGELINA'},
+ {q:"Wer schläft beim Film schauen zuerst ein?",m:'MAXI'},
  {q:"Wer klaut nachts die Bettdecke?",m:'ANGELINA'},
- {q:"Wer plant unsere Urlaube und Ausflüge?",m:'ANGELINA'},
+ {q:"Wer plant unsere Urlaube und Ausflüge?",m:'MAXI'},
  {q:"Wer gibt schneller Geld aus?",m:'ANGELINA'},
  {q:"Wer hat nach einer Diskussion zuerst wieder gute Laune?",m:'MAXI'},
  {q:"Wer gewinnt öfter beim Spieleabend?",m:'MAXI'},
@@ -384,7 +384,7 @@ function whoosh(){const a=A();if(!a)return;const t=a.currentTime;const s=a.creat
   fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(3000,t+.35);const g=env(a,t,.18,.15,.3);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+.6);}
 
 // ===== Spiel =====
-const N=ROUNDS.length,KEY='wvub-v3';
+const N=ROUNDS.length,KEY='wvub-v4';
 const YES=['Seelenverwandt.','Wie aus einem Mund.','Ein Herz, eine Meinung.','Das war ja klar.','Perfektes Team.','Gedankenübertragung.'];
 const NO=['Oha. Diskussionsbedarf.','Das klären wir beim Essen.','Einer von uns lügt.','Interessant …','Das gibt Gesprächsstoff.','Hmm. Sicher?'];
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
