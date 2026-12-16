@@ -61,7 +61,7 @@ export function MaxiWhoOfUs() {
     }
   }
   return (
-    <div className="min-h-[100dvh] bg-[#f2f2f7] text-black" style={{ fontFamily: SF }}>
+    <div className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-[#f2f2f7] text-black" style={{ fontFamily: SF, WebkitOverflowScrolling: "touch" }}>
       <div className="mx-auto max-w-md px-4 pb-16 pt-[max(24px,env(safe-area-inset-top))]">
         <div className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#8e8e93]">Nur für Maxi · Tür 17</div>
         <h1 className="mt-1 text-[32px] font-bold leading-tight tracking-[-0.02em]">Deine Schilder</h1>
