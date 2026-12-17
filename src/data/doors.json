@@ -55,7 +55,7 @@
   {"day": 15, "locationId": "newyork", "slot": 7, "type": "tannenzauber", "title": "Unser erster eigener Weihnachtsbaum ♥"},
   {"day": 16, "locationId": "home", "slot": 7, "type": "miami2", "title": "Urlaubstag 2: Miami", "thumb": "./media/miami/southbeach-t.jpg"},
   {"day": 17, "locationId": "home", "slot": 8, "type": "whoofus", "title": "Wer von uns beiden?"},
-  {"day": 18, "locationId": "newyork", "slot": 8, "type": "comingsoon", "title": "Bald geht’s los", "text": "Hier wartet bald etwas für dich."},
+  {"day": 18, "locationId": "newyork", "slot": 8, "type": "lovenote", "title": "Türchen 18"},
   {"day": 19, "locationId": "newyork", "slot": 9, "type": "comingsoon", "title": "Türchen 19", "text": "Hier wartet bald etwas für dich."},
   {"day": 20, "locationId": "home", "slot": 10, "type": "comingsoon", "title": "Türchen 20", "text": "Hier wartet bald etwas für dich."},
   {"day": 21, "locationId": "home", "slot": 11, "type": "comingsoon", "title": "Türchen 21", "text": "Hier wartet bald etwas für dich."},

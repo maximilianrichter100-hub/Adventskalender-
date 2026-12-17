@@ -5,6 +5,7 @@ import { config } from '../../config'
 import { SCENES } from './StoryScenes'
 import MapIntro from './MapIntro'
 import Countdown from './Countdown'
+import { isTestMode } from '../../lib/time'
 
 const PAGE_MS = 7000
 
@@ -182,6 +183,20 @@ export default function LetterIntro({ onAccept, onDone }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {phase !== 'zoom' && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6 }}
+          onClick={finish}
+          className="absolute right-3 z-[60] flex items-center gap-1 rounded-full bg-white/85 px-3.5 py-2 text-[14px] font-bold shadow-[0_2px_10px_rgba(0,0,0,.12)] backdrop-blur"
+          style={{ top: `calc(max(12px, env(safe-area-inset-top)) + ${isTestMode ? 44 : 0}px)`, color: 'var(--ink, #3b2f2a)' }}
+        >
+          Alles überspringen <ChevronsRight className="h-4 w-4" />
+        </motion.button>
+      )}
 
       {phase === 'story' && (
         <div className="story-dots">
