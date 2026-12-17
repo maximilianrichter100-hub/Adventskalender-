@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 
-const GLITTER = ['#f6c3d2', '#c9d8f2', '#ffffff']
+const GLITTER = ['#ffb3ad', '#ff8a80', '#ffd6d2']
 
 /** Fallender Schnee als Retina-Canvas über der ganzen Welt */
-export default function Snow({ active = true, color = '#ffffff' }) {
+export default function Snow({ active = true, color = '#ffc2bd' }) {
   const ref = useRef(null)
 
   useEffect(() => {

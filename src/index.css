@@ -147,23 +147,24 @@ p {
    ========================================================= */
 /* Farbwelten – gelten für die ganze App (data-theme am <html>) */
 :root {
-  --sky: #ecc6d0;
-  --sky-light: #dfe6f4;
-  --ink: #4366c6;
-  --ink-rgb: 67 102 198;
-  --paper: #f8f3e7;
-  --glass: #f3eee2;
-  --accent: #4366c6;
-  --accent-rgb: 67 102 198;
-  --pink: #e3b3c1;
-  --gold: #f3dbe2;
-  --mint: #c9d8f2;
-  --tree: #fbf7ec;
-  --ground: #fbf7ec;
-  --road: #c8d2ec;
-  --skyline: #f6dce4;
-  --star: #ffffff;
-  --page: #f5dbe3;
+  /* Weiß-Rot (passend zu Türchen 18) */
+  --sky: #fff4f3;
+  --sky-light: #ffe2df;
+  --ink: #e10600;
+  --ink-rgb: 225 6 0;
+  --paper: #ffffff;
+  --glass: #ffffff;
+  --accent: #e10600;
+  --accent-rgb: 225 6 0;
+  --pink: #ffc9c4;
+  --gold: #ffe3e1;
+  --mint: #ffe3e1;
+  --tree: #ffffff;
+  --ground: #ffffff;
+  --road: #ffd6d2;
+  --skyline: #ffdcd8;
+  --star: #ff8a80;
+  --page: #ffffff;
 }
 :root[data-theme='nacht'] {
   --sky: #24325f;
@@ -440,8 +441,8 @@ p {
   font-family: 'Cormorant Garamond', Georgia, serif;
   color: var(--ink);
   background:
-    radial-gradient(#fff 1.4px, transparent 1.6px) 0 0 / 28px 28px,
-    radial-gradient(120% 80% at 50% 35%, #f8e4ea 0%, var(--sky) 70%);
+    radial-gradient(rgb(225 6 0 / .14) 1.4px, transparent 1.6px) 0 0 / 28px 28px,
+    radial-gradient(120% 80% at 50% 42%, #fff 0%, var(--sky) 72%);
 }
 .li-eyebrow { font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--ink-rgb) / 0.7); margin-bottom: 34px; }
 .li-title { margin-top: 30px; font-size: 34px; line-height: 1.02; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
@@ -728,7 +729,7 @@ p {
 .start-tap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:transparent;border:0;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .start-heart{display:grid;place-items:center;width:120px;height:120px;border-radius:999px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 5px 0 var(--ink);animation:start-beat 1.3s ease-in-out infinite}
 .start-name{font-family:Caveat,cursive;font-weight:700;font-size:40px;line-height:1}
-.start-cta{font-weight:800;font-size:15px;opacity:.75;animation:start-blink 1.6s ease-in-out infinite}
+.start-cta{font-weight:800;font-size:15px;opacity:.75;background:#fff;color:var(--ink);padding:6px 14px;border-radius:999px;animation:start-blink 1.6s ease-in-out infinite}
 @keyframes start-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.97)}45%{transform:scale(1.07)}}
 @keyframes start-blink{0%,100%{opacity:.4}50%{opacity:.9}}
 
