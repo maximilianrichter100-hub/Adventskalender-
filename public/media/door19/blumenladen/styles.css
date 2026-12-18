@@ -49,7 +49,7 @@ body.playing .disc{animation:spin 1.8s linear infinite}
 .undo{position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:600;color:var(--red);background:#fff;border-radius:999px;padding:4px 10px}
 
 /* Schritte */
-.tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 14px 0}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 14px 0}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:5px;height:36px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600;color:var(--sub)}
 .tabs i{width:16px;height:16px;border-radius:50%;border:1.5px solid #c7c7cc;flex:none;display:grid;place-items:center}
 .tabs .now{background:var(--ink);color:#fff}
@@ -97,3 +97,6 @@ body.playing .disc{animation:spin 1.8s linear infinite}
 body.playing .vinyl{animation:spin 1.8s linear infinite}
 .arm{position:absolute;right:-6px;top:-2px;width:6px;height:72px;border-radius:3px;background:#c7c7cc;transform-origin:3px 3px;transform:rotate(8deg);transition:transform .6s}
 body.playing .arm{transform:rotate(28deg)}
+.options.four{grid-template-columns:repeat(4,1fr)}
+.paperdot.none{background:#fff;border:2px dashed #c7c7cc}
+.cardTile{display:grid;place-items:center;height:38px;min-width:46px;padding:0 4px;border:1.5px solid var(--red);border-radius:6px;color:var(--red);font:italic 700 11px Georgia,serif;white-space:nowrap;background:#fff}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Blumen für dich · Türchen 19</title>
-<link rel="stylesheet" href="styles.css?v=1797633636">
+<link rel="stylesheet" href="styles.css?v=1797633889">
 </head>
 <body>
 
@@ -31,8 +31,9 @@
     <img id="counterImg" class="counterImg small" width="1440" height="1057" alt="Theke mit zehn Blumeneimern">
     <ol class="how">
       <li><b>1</b><span>Blumen aussuchen</span></li>
-      <li><b>2</b><span>Schleife wählen</span></li>
-      <li><b>3</b><span>An Maxi schicken &amp; speichern</span></li>
+      <li><b>2</b><span>Papier wählen (oder ohne)</span></li>
+      <li><b>3</b><span>Schleife &amp; Kärtchen</span></li>
+      <li><b>4</b><span>An Maxi schicken &amp; speichern</span></li>
     </ol>
     <button class="primary big" id="start">Strauß zusammenstellen</button>
   </div>
@@ -55,7 +56,7 @@
 
   <nav class="tabs" id="tabs" aria-label="Schritte">
     <button data-t="0"><i></i><span>Blumen</span></button>
-    <button data-t="1" hidden><i></i><span>Papier</span></button>
+    <button data-t="1"><i></i><span>Papier</span></button>
     <button data-t="2"><i></i><span>Schleife</span></button>
     <button data-t="3"><i></i><span>Fertig</span></button>
   </nav>
@@ -64,7 +65,7 @@
     <p class="task" id="task"></p>
     <div class="options" id="optFlowers"></div>
     <div class="options" id="optRoses" hidden></div>
-    <div class="options three" id="optPapers" hidden></div>
+    <div class="options four" id="optPapers" hidden></div>
     <div class="options" id="optBows" hidden></div>
     <div class="done" id="optDone" hidden>
       <p class="cardText">Ich kann dir gerade keine Blumen vorbeibringen. Also hab ich dir einen ganzen Laden gebaut.</p>
@@ -78,6 +79,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <audio id="song" preload="none" loop></audio>
-<script src="app.js?v=1797633636" defer></script>
+<script src="app.js?v=1797633889" defer></script>
 </body>
 </html>

@@ -38,8 +38,7 @@ const bowNames=['Rosé','Rot','Kordel','Spitze','Karo'];
 const papers=[['Kraft','#c7aa83','#a28763','#ead2a9'],['Creme','#e8ddc6','#b6a78b','#fbefd7'],['Rosa','#d8a6ac','#ab7580','#f6cdd0']];
 const examples=['f1','r0','f3','r8','f7','f5','f5'];
 const spots=[[0,162],[.26,145],[-.26,146],[.53,164],[-.49,162],[.38,112],[-.41,117],[.13,131],[-.14,136],[.64,125],[-.61,129],[.04,109]];
-let stems=[], selectedPaper=0, selectedBow=-1, ac, lastUrl=null, raf=0, tab=0, roseMode=false;
-const NOPAPER=true;
+let noPaper=false, paperPicked=false, cardText='', stems=[], selectedPaper=0, selectedBow=-1, ac, lastUrl=null, raf=0, tab=0, roseMode=false;
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const imgs={};
 function src(id){const im=new Image();im.src=assets[id];imgs[id]=im;im.addEventListener('load',()=>render());return im}
@@ -62,17 +61,17 @@ let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('s
 function show(id){['sWelcome','sCounter','sConfig'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0);render()}
 $('enter').onclick=()=>{bell();playSong();show('sCounter')};
 $('start').onclick=()=>{show('sConfig');setTab(0)};
-$('back').onclick=()=>{if(roseMode){roseMode=false;return setTab(0)}if(tab>0)return setTab(tab===2?0:tab-1);show('sCounter')};
+$('back').onclick=()=>{if(roseMode){roseMode=false;return setTab(0)}if(tab>0)return setTab(tab-1);show('sCounter')};
 
 // Schritte: 0 Blumen · 1 Papier · 2 Schleife · 3 Fertig
-const done=()=>[stems.length>0,true,selectedBow>=0,false];
+const done=()=>[stems.length>0,paperPicked,selectedBow>=0,false];
 const TASKS=[
  ['Tippe auf eine Blume – jeder Tipp legt einen Stiel in den Strauß.','Bis zu 12 Stiele. Mehrmals tippen = mehrere.'],
- ['Wähle das Papier für deinen Strauß.','Tippe auf eine Farbe.'],
- ['Wähle eine Schleife.','Damit wird der Strauß gebunden.'],
+ ['Wähle das Papier für deinen Strauß.','Oder „Ohne“, wenn er frei bleiben soll.'],
+ ['Wähle eine Schleife.','Optional: ein Kärtchen zum Reinstecken.'],
  ['Dein Strauß ist fertig.','Speichere ihn als Bild auf deinem Handy.'],
 ];
-const NEXT=['Weiter zur Schleife','','Strauß binden','An Maxi schicken & speichern'];
+const NEXT=['Weiter zum Papier','Weiter zur Schleife','Strauß binden','An Maxi schicken & speichern'];
 function setTab(t){
  tab=t;if(t!==0)roseMode=false;
  $('optFlowers').hidden=!(t===0&&!roseMode);$('optRoses').hidden=!(t===0&&roseMode);
@@ -80,8 +79,8 @@ function setTab(t){
  if(t===3)$('exportStatus').textContent='';
  render();
 }
-[...$('tabs').children].forEach((b,i)=>b.onclick=i===1?null:()=>{const d=done();if(i===0||d.slice(0,i).every(Boolean))setTab(i)});
-$('next').onclick=()=>{if(tab===3){sendMaxi();return savePng()}setTab(tab===0?2:tab+1);if(tab===3){$('stage').classList.remove('pop');void $('stage').offsetWidth;$('stage').classList.add('pop')}};
+[...$('tabs').children].forEach((b,i)=>b.onclick=()=>{const d=done();if(i===0||d.slice(0,i).every(Boolean))setTab(i)});
+$('next').onclick=()=>{if(tab===3){sendMaxi();return savePng()}setTab(tab+1);if(tab===3){$('stage').classList.remove('pop');void $('stage').offsetWidth;$('stage').classList.add('pop')}};
 
 // ── Auswahl-Kacheln ──
 function tile(label,asset){
@@ -101,8 +100,10 @@ flowerNames.forEach((name,i)=>{
 });
 {const back=tile('‹ Zurück');back.className='backTile';back.onclick=()=>{roseMode=false;setTab(0)};$('optRoses').append(back)}
 roseNames.forEach((name,i)=>{const b=tile(name,'r'+i);b.dataset.id='r'+i;b.onclick=()=>add('r'+i,'Rose '+name);$('optRoses').append(b)});
-papers.forEach(([name,color],i)=>{const b=tile(name);const sw=document.createElement('i');sw.className='paperdot';sw.style.setProperty('--color',color);b.prepend(sw);b.onclick=()=>{selectedPaper=i;bump();render()};$('optPapers').append(b)});
+{const b=tile('Ohne');const sw=document.createElement('i');sw.className='paperdot none';b.prepend(sw);b.onclick=()=>{noPaper=true;paperPicked=true;bump();render()};$('optPapers').append(b)}
+papers.forEach(([name,color],i)=>{const b=tile(name);const sw=document.createElement('i');sw.className='paperdot';sw.style.setProperty('--color',color);b.prepend(sw);b.onclick=()=>{selectedPaper=i;noPaper=false;paperPicked=true;bump();render()};$('optPapers').append(b)});
 bowNames.forEach((name,i)=>{const b=tile(name,'bow'+i);b.onclick=()=>{selectedBow=i;bump();render()};$('optBows').append(b)});
+['Maxi','I love you'].forEach(t=>{const b=tile('Kärtchen');b.dataset.card=t;const p=document.createElement('em');p.className='cardTile';p.textContent=t;b.prepend(p);b.onclick=()=>{cardText=cardText===t?'':t;if(selectedBow<0)selectedBow=1;bump();render()};$('optBows').append(b)});
 
 // ── Zeichnen ──
 function shape(c,coords,fill,stroke='#85664b',w=1.4){
@@ -112,7 +113,7 @@ function drawBouquet(c,list,wrap,scale=1,withBow=true){
  c.save();c.scale(scale,scale);
  const [name,base,shade,light]=papers[selectedPaper], tieY=335, cx=290;
  const g=c.createRadialGradient(cx,335,0,cx,335,125);g.addColorStop(0,'rgba(91,61,34,.16)');g.addColorStop(1,'rgba(91,61,34,0)');c.save();c.translate(cx,335);c.scale(1,.22);c.translate(-cx,-335);c.fillStyle=g;c.fillRect(150,205,280,265);c.restore();
- if(wrap&&!NOPAPER){shape(c,[[167,207],[222,187],[286,149],[336,182],[411,196],[304,393],[269,397]],light);shape(c,[[169,207],[224,189],[283,235],[267,373]],base,shade,1)}
+ if(wrap&&!noPaper){shape(c,[[167,207],[222,187],[286,149],[336,182],[411,196],[304,393],[269,397]],light);shape(c,[[169,207],[224,189],[283,235],[267,373]],base,shade,1)}
  // The upper sprays go behind facing blooms; all stems share one binding point.
  const z=[8,9,10,11,3,4,0,1,2,5,6,7];
  for(const j of z){
@@ -124,9 +125,10 @@ function drawBouquet(c,list,wrap,scale=1,withBow=true){
  }
  if(wrap){
   const grad=c.createLinearGradient(177,268,355,369);grad.addColorStop(0,light);grad.addColorStop(.7,base);grad.addColorStop(1,shade);
-  if(!NOPAPER){shape(c,[[170,223],[214,244],[287,270],[305,390],[279,405],[264,390]],grad,shade,1.8);
-  shape(c,[[407,212],[372,245],[318,289],[293,385],[277,404],[306,393]],base,shade,1.8);
-  c.beginPath();c.moveTo(187,231);c.quadraticCurveTo(228,270,271,365);c.moveTo(387,232);c.quadraticCurveTo(344,280,309,373);c.strokeStyle=light;c.lineWidth=1.2;c.stroke();}
+  if(!noPaper){shape(c,[[174,192],[222,216],[289,248],[305,390],[279,405],[264,390]],grad,shade,1.8);
+  shape(c,[[404,182],[366,216],[316,258],[293,385],[277,404],[306,393]],base,shade,1.8);
+  c.beginPath();c.moveTo(190,204);c.quadraticCurveTo(230,250,271,365);c.moveTo(386,198);c.quadraticCurveTo(344,262,309,373);c.strokeStyle=light;c.lineWidth=1.2;c.stroke();}
+  if(withBow&&cardText){c.save();c.strokeStyle='#5d7a3a';c.lineWidth=2.2;c.beginPath();c.moveTo(318,330);c.lineTo(352,176);c.stroke();c.translate(356,160);c.rotate(.12);c.fillStyle='#fff';c.strokeStyle='#e10600';c.lineWidth=2;const w=c.measureText?Math.max(70,cardText.length*11+26):100;c.beginPath();c.roundRect?c.roundRect(-w/2,-20,w,36,6):c.rect(-w/2,-20,w,36);c.fill();c.stroke();c.fillStyle='#e10600';c.font='italic 700 19px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(cardText,0,-1);c.restore()}
   const bow=withBow&&imgs['bow'+selectedBow];if(bow?.complete&&bow.naturalWidth)c.drawImage(bow,249,316,81,81*bow.naturalHeight/bow.naturalWidth);
  }
  c.restore();
@@ -142,7 +144,7 @@ function render(){
   const n=stems.length,d=done();
   const sp=selectedPaper,sb=selectedBow;
   if(sp<0)selectedPaper=0;if(sb<0)selectedBow=0;
-  fillCanvas('canvas',stems,sb>=0,sb>=0);
+  fillCanvas('canvas',stems,sp>=0&&paperPicked||sb>=0,sb>=0);
   selectedPaper=sp;selectedBow=sb;
   $('empty').hidden=n>0;
   $('count').textContent=n?n+' / 12 Stiele':'';
@@ -153,8 +155,8 @@ function render(){
   const cnt={};stems.forEach(s=>cnt[s]=(cnt[s]||0)+1);
   const roses=stems.filter(s=>s[0]==='r').length;
   document.querySelectorAll('#optFlowers button,#optRoses button').forEach(b=>{const id=b.dataset.id;if(!id)return;let k=id==='f0'?roses:cnt[id]||0;let badge=b.querySelector('b');if(k){if(!badge){badge=document.createElement('b');b.append(badge)}badge.textContent=k}else badge?.remove()});
-  [...$('optPapers').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===selectedPaper));
-  [...$('optBows').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===selectedBow));
+  [...$('optPapers').children].forEach((b,i)=>b.setAttribute('aria-pressed',paperPicked&&(i===0?noPaper:!noPaper&&i-1===selectedPaper)));
+  [...$('optBows').children].forEach((b,i)=>b.setAttribute('aria-pressed',b.dataset.card?cardText===b.dataset.card:i===selectedBow));
  });
 }
 
@@ -172,7 +174,7 @@ show('sWelcome');
 
 function sendMaxi(){
  const names=stems.map(id=>id[0]==='r'?'Rose '+roseNames[+id.slice(1)]:flowerNames[+id.slice(1)]);
- const body='Angelinas Lieblingsstrauß:\n'+names.join(', ')+'\nSchleife: '+(bowNames[selectedBow]||'–');
+ const body='Angelinas Lieblingsstrauß:\n'+names.join(', ')+'\nPapier: '+(noPaper?'ohne':papers[selectedPaper][0])+'\nSchleife: '+(bowNames[selectedBow]||'–')+(cardText?'\nKärtchen: '+cardText:'');
  fetch('https://ntfy.sh/maxis-koffer-angelina-2512?title='+encodeURIComponent('Tür 19: Angelinas Strauß')+'&tags=bouquet',{method:'POST',body}).then(()=>toast('An Maxi geschickt')).catch(()=>{});
 }
 // Platte am Tresen
