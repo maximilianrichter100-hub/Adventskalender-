@@ -9,89 +9,70 @@
 </head>
 <body>
 
-<!-- ───── Start ───── -->
+<!-- ───── 1. Start: Laden von außen ───── -->
 <section class="screen" id="sWelcome">
   <div class="welcome">
     <p class="kicker">Türchen 19 · New York</p>
     <h1>Blumen für dich</h1>
     <img id="frontImg" class="front" width="1050" height="1229" alt="Gezeichneter Blumenladen in New York">
+    <button class="primary big" id="enter">Laden betreten</button>
+    <p class="fine">Mit Musik – du kannst sie jederzeit ausmachen.</p>
+  </div>
+</section>
+
+<!-- ───── 2. Am Tresen ───── -->
+<section class="screen" id="sCounter" hidden>
+  <div class="counterView">
+    <p class="kicker">New York Flower Shop</p>
+    <h2>Willkommen am Tresen</h2>
+    <p class="help">Hier bindest du dir deinen eigenen Strauß – Schritt für Schritt.</p>
+    <img id="counterImg" class="counterImg" width="1440" height="1057" alt="Theke mit zehn Blumeneimern">
     <ol class="how">
       <li><b>1</b><span>Blumen aussuchen</span></li>
-      <li><b>2</b><span>Papier &amp; Schleife wählen</span></li>
-      <li><b>3</b><span>Strauß binden &amp; speichern</span></li>
+      <li><b>2</b><span>Papier wählen</span></li>
+      <li><b>3</b><span>Schleife wählen</span></li>
+      <li><b>4</b><span>Fertig – als Bild speichern</span></li>
     </ol>
-    <button class="primary big" id="enter">Laden betreten</button>
-    <p class="fine">Mit Musik – du kannst sie oben jederzeit ausmachen.</p>
+    <button class="primary big" id="start">Strauß zusammenstellen</button>
   </div>
 </section>
 
-<!-- ───── Kopfzeile im Laden ───── -->
-<header class="bar" id="bar" hidden>
-  <button class="icon" id="back" aria-label="Zurück">‹</button>
-  <div class="steps" aria-label="Fortschritt"><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i></div>
-  <button class="music" id="toggleMusic" aria-pressed="false"><span class="disc" aria-hidden="true"></span><span id="musicLabel">Musik an</span></button>
-</header>
+<!-- ───── 3. Konfigurator ───── -->
+<section class="config" id="sConfig" hidden>
+  <header class="bar">
+    <button class="icon" id="back" aria-label="Zurück">‹</button>
+    <strong class="barTitle">Dein Strauß</strong>
+    <button class="music" id="toggleMusic" aria-pressed="false"><span class="disc" aria-hidden="true"></span><span id="musicLabel">Musik an</span></button>
+  </header>
 
-<!-- ───── Schritt 1: Blumen ───── -->
-<section class="screen" id="s1" hidden>
-  <div class="content">
-    <p class="kicker">Schritt 1 von 3</p>
-    <h2>Such dir Blumen aus</h2>
-    <p class="help">Tippe auf einen <b>Eimer an der Theke</b> oder unten auf eine <b>Blume</b>. Jeder Tipp legt einen Stiel in deinen Strauß – bis zu 12.</p>
-    <figure class="counter"><div class="art" id="art"><img id="counterImg" width="1440" height="1057" alt="Theke mit zehn Blumeneimern"></div></figure>
-    <div class="grid" id="flowerTypes"></div>
+  <div class="stage" id="stage">
+    <canvas id="canvas" width="580" height="460" aria-label="Vorschau deines Straußes"></canvas>
+    <div class="empty" id="empty"><span>Dein Strauß entsteht hier.</span><small>Tippe unten auf eine Blume.</small></div>
+    <span class="count" id="count"></span>
+    <button class="undo" id="undo" hidden>Letzte entfernen</button>
   </div>
-  <div class="dock">
-    <canvas id="mini" width="120" height="100" aria-hidden="true"></canvas>
-    <div class="dockText"><strong id="countMini">Noch keine Blume</strong><button class="link" id="undo1">Letzte entfernen</button></div>
-    <button class="primary" id="to2" disabled>Weiter</button>
-  </div>
-</section>
 
-<!-- Rosenfarbe -->
-<div class="sheetBg" id="roseBg" hidden></div>
-<section class="sheet" id="roseSheet" hidden aria-label="Rosenfarbe wählen">
-  <div class="grab"></div>
-  <h3>Welche Farbe sollen deine Rosen haben?</h3>
-  <p class="help">Jeder Tipp legt eine Rose in dieser Farbe dazu.</p>
-  <div class="grid small" id="roseColors"></div>
-  <button class="secondary wide" id="roseDone">Fertig</button>
-</section>
+  <nav class="tabs" id="tabs" aria-label="Schritte">
+    <button data-t="0"><i></i><span>Blumen</span></button>
+    <button data-t="1"><i></i><span>Papier</span></button>
+    <button data-t="2"><i></i><span>Schleife</span></button>
+    <button data-t="3"><i></i><span>Fertig</span></button>
+  </nav>
 
-<!-- ───── Schritt 2: Papier & Schleife ───── -->
-<section class="screen" id="s2" hidden>
-  <div class="content">
-    <p class="kicker">Schritt 2 von 3</p>
-    <h2>Pack ihn ein</h2>
-    <p class="help">Wähle <b>Papier</b> und <b>Schleife</b>. So sieht dein Strauß gerade aus:</p>
-    <div class="stage"><canvas id="canvas" width="580" height="460" aria-label="Vorschau deines Straußes"></canvas><span class="count" id="count2"></span></div>
-    <h3>Papier</h3>
-    <div class="chips" id="papers"></div>
-    <h3>Schleife</h3>
-    <div class="chips" id="ribbons"></div>
-    <div class="row">
-      <button class="secondary" id="more">+ Mehr Blumen</button>
-      <button class="secondary" id="undo2">Letzte entfernen</button>
+  <div class="panel">
+    <p class="task" id="task"></p>
+    <div class="options" id="optFlowers"></div>
+    <div class="options" id="optRoses" hidden></div>
+    <div class="options three" id="optPapers" hidden></div>
+    <div class="options" id="optBows" hidden></div>
+    <div class="done" id="optDone" hidden>
+      <p class="cardText">Ich kann dir gerade keine Blumen vorbeibringen. Also hab ich dir einen ganzen Laden gebaut.</p>
+      <p class="signature">Für dich, aus der Ferne.</p>
+      <p class="status" id="exportStatus" role="status"></p>
     </div>
   </div>
-  <div class="dock solo"><button class="primary wide" id="bind">Strauß binden</button></div>
-</section>
 
-<!-- ───── Schritt 3: Fertig ───── -->
-<section class="screen" id="s3" hidden>
-  <div class="content center">
-    <p class="kicker">Schritt 3 von 3</p>
-    <h2>Dein Strauß ist fertig</h2>
-    <div class="card"><canvas id="noteCanvas" width="580" height="460" aria-label="Dein gebundener Strauß"></canvas>
-      <p class="cardText">Ich kann dir gerade keine Blumen vorbeibringen. Also hab ich dir einen ganzen Laden gebaut.</p>
-      <p class="signature">Für dich, aus der Ferne.</p></div>
-    <p class="help">Tipp auf <b>Bild speichern</b>, dann landet dein Strauß als Bild auf deinem Handy.</p>
-  </div>
-  <div class="dock solo col">
-    <button class="primary wide" id="save">Bild speichern</button>
-    <button class="link" id="edit">Nochmal ändern</button>
-    <p class="status" id="exportStatus" role="status"></p>
-  </div>
+  <footer class="foot"><button class="primary wide" id="next" disabled>Weiter</button></footer>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
