@@ -19,13 +19,13 @@ export default function FlowerShopDoor() {
   }, [])
   const top = isTestMode ? 44 : 0
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[70] bg-[#fbf8f2]" style={{ top }}>
+    <div className="fixed inset-x-0 bottom-0 z-[70] bg-white" style={{ top }}>
       <iframe src="./media/door19/blumenladen/index.html" title="Blumen für dich" allow="autoplay; fullscreen" className="block h-full w-full border-0" />
       <button
         type="button"
         aria-label="Schließen"
         onClick={() => navigate('/')}
-        className="absolute right-2.5 top-[max(6px,env(safe-area-inset-top))] flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#8b2538] shadow-[0_1px_6px_rgba(0,0,0,.15)]"
+        className="absolute right-2.5 top-[max(8px,env(safe-area-inset-top))] flex h-9 w-9 items-center justify-center rounded-full text-[#1c1c1e] bg-[#f5f5f7]"
       >
         <X className="h-[16px] w-[16px]" strokeWidth={2.4} />
       </button>

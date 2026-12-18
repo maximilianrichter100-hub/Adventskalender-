@@ -4,7 +4,7 @@ Eigenständige statische Seite. Keine Installation, kein Framework und kein Buil
 
 | Ändern | Datei |
 |---|---|
-| Texte, Karte und Aufbau | `index.html` |
+| Texte, Erklärungen, Schritte und Karte | `index.html` |
 | Farben, Größen und Handy-Layout | `styles.css` |
 | Blumennamen, Klickflächen, Plattenspieler, Strauß und PNG-Export | `app.js` |
 | Fassade und die aktuelle Theke mit einer Reihe aus zehn Eimern | `assets/fassade.webp`, `assets/theke.webp` |
@@ -23,3 +23,7 @@ Wenn die Theke erneut ausgetauscht wird, die zehn Trefferflächen in `app.js` un
 ## Kurztest nach Änderungen
 
 Handybreite prüfen. Tür öffnen, Klingel, Platte starten und stoppen, Rosenfarbe und zwei andere Blumen wählen, einen Stiel entfernen, Papier und Schleife wählen, Strauß binden und PNG öffnen.
+
+## Aufbau (clean weiß, Schritt für Schritt)
+
+Start → Schritt 1 Blumen (Theke oder Kacheln, Rosenfarbe als Sheet) → Schritt 2 Papier & Schleife → Schritt 3 Karte + Bild speichern. Musik startet beim Betreten und lässt sich oben aus- und anschalten.
