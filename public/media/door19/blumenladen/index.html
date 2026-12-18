@@ -15,6 +15,7 @@
     <p class="kicker">Türchen 19 · New York</p>
     <h1>Blumen für dich</h1>
     <img id="frontImg" class="front" width="1050" height="1229" alt="Gezeichneter Blumenladen in New York">
+    <p class="letter">Weil ich dir gerade keine Blumen schicken kann, hab ich dir einen ganzen Blumenladen gebaut. Bind dir deinen Strauß, genau so, wie du ihn magst – und schick ihn mir. Dann weiß ich in Zukunft, welche Blumen du liebst.</p>
     <button class="primary big" id="enter">Laden betreten</button>
     <p class="fine">Mit Musik – du kannst sie jederzeit ausmachen.</p>
   </div>
@@ -25,13 +26,13 @@
   <div class="counterView">
     <p class="kicker">New York Flower Shop</p>
     <h2>Willkommen am Tresen</h2>
-    <p class="help">Hier bindest du dir deinen eigenen Strauß – Schritt für Schritt.</p>
-    <img id="counterImg" class="counterImg" width="1440" height="1057" alt="Theke mit zehn Blumeneimern">
+    <button class="deck" id="deck" aria-label="Musik an oder aus"><span class="vinyl"></span><span class="arm"></span></button>
+    <p class="help">Roar läuft – tipp auf die Platte, um sie anzuhalten.</p>
+    <img id="counterImg" class="counterImg small" width="1440" height="1057" alt="Theke mit zehn Blumeneimern">
     <ol class="how">
       <li><b>1</b><span>Blumen aussuchen</span></li>
-      <li><b>2</b><span>Papier wählen</span></li>
-      <li><b>3</b><span>Schleife wählen</span></li>
-      <li><b>4</b><span>Fertig – als Bild speichern</span></li>
+      <li><b>2</b><span>Schleife wählen</span></li>
+      <li><b>3</b><span>An Maxi schicken &amp; speichern</span></li>
     </ol>
     <button class="primary big" id="start">Strauß zusammenstellen</button>
   </div>
@@ -54,7 +55,7 @@
 
   <nav class="tabs" id="tabs" aria-label="Schritte">
     <button data-t="0"><i></i><span>Blumen</span></button>
-    <button data-t="1"><i></i><span>Papier</span></button>
+    <button data-t="1" hidden><i></i><span>Papier</span></button>
     <button data-t="2"><i></i><span>Schleife</span></button>
     <button data-t="3"><i></i><span>Fertig</span></button>
   </nav>
