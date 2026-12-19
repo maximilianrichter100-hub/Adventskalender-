@@ -167,7 +167,7 @@ function savePng(){
  ctx.textAlign='center';ctx.fillStyle='#e10600';ctx.font='600 11px sans-serif';ctx.fillText('WEST 4TH STREET   ·   NEW YORK',270,58);
  ctx.fillStyle='#30271f';ctx.font='48px Georgia';ctx.fillText('Blumen für dich.',270,118);
  ctx.save();ctx.translate(-48,93);drawBouquet(ctx,stems,true,1.10);ctx.restore();
- ctx.fillStyle='#e10600';ctx.font='italic 22px Georgia';ctx.fillText('Für dich, aus der Ferne.',270,581);ctx.fillStyle='#6b5142';ctx.font='600 11px sans-serif';ctx.fillText('19. DEZEMBER  ·  NEW YORK FLOWER SHOP',270,617);
+ ctx.fillStyle='#e10600';ctx.font='italic 20px Georgia';ctx.fillText('Good morning! Wenn du das liest, schick’s mir.',270,581);ctx.fillStyle='#6b5142';ctx.font='600 11px sans-serif';ctx.fillText('19. DEZEMBER  ·  NEW YORK FLOWER SHOP',270,617);
  c.toBlob(blob=>{if(!blob){$('exportStatus').textContent='Das Bild ließ sich nicht speichern.';return}if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=lastUrl;a.download='Mein-New-York-Bouquet.png';document.body.append(a);a.click();a.remove();const l=document.createElement('a');l.href=lastUrl;l.target='_blank';l.rel='noopener';l.textContent='Bild öffnen';$('exportStatus').replaceChildren('Gespeichert. Falls nichts passiert: ',l)},'image/png');
 }
 show('sWelcome');
