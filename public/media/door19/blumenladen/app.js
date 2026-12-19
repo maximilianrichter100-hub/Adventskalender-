@@ -113,7 +113,7 @@ function drawBouquet(c,list,wrap,scale=1,withBow=true){
  c.save();c.scale(scale,scale);
  const [name,base,shade,light]=papers[selectedPaper], tieY=335, cx=290;
  const g=c.createRadialGradient(cx,335,0,cx,335,125);g.addColorStop(0,'rgba(91,61,34,.16)');g.addColorStop(1,'rgba(91,61,34,0)');c.save();c.translate(cx,335);c.scale(1,.22);c.translate(-cx,-335);c.fillStyle=g;c.fillRect(150,205,280,265);c.restore();
- if(wrap&&!noPaper){shape(c,[[167,207],[222,187],[286,149],[336,182],[411,196],[304,393],[269,397]],light);shape(c,[[169,207],[224,189],[283,235],[267,373]],base,shade,1)}
+ if(wrap&&!noPaper){shape(c,[[146,228],[222,190],[286,152],[336,184],[434,220],[304,393],[269,397]],light);shape(c,[[148,230],[224,196],[283,245],[267,373]],base,shade,1)}
  // The upper sprays go behind facing blooms; all stems share one binding point.
  const z=[8,9,10,11,3,4,0,1,2,5,6,7];
  for(const j of z){
@@ -125,9 +125,9 @@ function drawBouquet(c,list,wrap,scale=1,withBow=true){
  }
  if(wrap){
   const grad=c.createLinearGradient(177,268,355,369);grad.addColorStop(0,light);grad.addColorStop(.7,base);grad.addColorStop(1,shade);
-  if(!noPaper){shape(c,[[174,192],[222,216],[289,248],[305,390],[279,405],[264,390]],grad,shade,1.8);
-  shape(c,[[404,182],[366,216],[316,258],[293,385],[277,404],[306,393]],base,shade,1.8);
-  c.beginPath();c.moveTo(190,204);c.quadraticCurveTo(230,250,271,365);c.moveTo(386,198);c.quadraticCurveTo(344,262,309,373);c.strokeStyle=light;c.lineWidth=1.2;c.stroke();}
+  if(!noPaper){shape(c,[[146,232],[222,244],[304,266],[305,390],[279,405],[264,390]],grad,shade,1.8);
+  shape(c,[[434,226],[360,244],[280,270],[293,385],[277,404],[306,393]],base,shade,1.8);
+  c.beginPath();c.moveTo(172,244);c.quadraticCurveTo(226,282,271,365);c.moveTo(410,240);c.quadraticCurveTo(350,286,309,373);c.strokeStyle=light;c.lineWidth=1.2;c.stroke();}
   if(withBow&&cardText){c.save();c.strokeStyle='#5d7a3a';c.lineWidth=2.2;c.beginPath();c.moveTo(318,330);c.lineTo(352,176);c.stroke();c.translate(356,160);c.rotate(.12);c.fillStyle='#fff';c.strokeStyle='#e10600';c.lineWidth=2;const w=c.measureText?Math.max(70,cardText.length*11+26):100;c.beginPath();c.roundRect?c.roundRect(-w/2,-20,w,36,6):c.rect(-w/2,-20,w,36);c.fill();c.stroke();c.fillStyle='#e10600';c.font='italic 700 19px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(cardText,0,-1);c.restore()}
   const bow=withBow&&imgs['bow'+selectedBow];if(bow?.complete&&bow.naturalWidth)c.drawImage(bow,249,316,81,81*bow.naturalHeight/bow.naturalWidth);
  }
