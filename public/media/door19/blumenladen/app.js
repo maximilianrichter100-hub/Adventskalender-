@@ -168,14 +168,20 @@ function savePng(){
  ctx.fillStyle='#30271f';ctx.font='48px Georgia';ctx.fillText('Blumen für dich.',270,118);
  ctx.save();ctx.translate(-48,93);drawBouquet(ctx,stems,true,1.10);ctx.restore();
  ctx.fillStyle='#e10600';ctx.font='italic 20px Georgia';ctx.fillText('Good morning! Wenn du das liest, schick’s mir.',270,581);ctx.fillStyle='#6b5142';ctx.font='600 11px sans-serif';ctx.fillText('19. DEZEMBER  ·  NEW YORK FLOWER SHOP',270,617);
- c.toBlob(blob=>{if(!blob){$('exportStatus').textContent='Das Bild ließ sich nicht speichern.';return}if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=lastUrl;a.download='Mein-New-York-Bouquet.png';document.body.append(a);a.click();a.remove();const l=document.createElement('a');l.href=lastUrl;l.target='_blank';l.rel='noopener';l.textContent='Bild öffnen';$('exportStatus').replaceChildren('Gespeichert. Falls nichts passiert: ',l)},'image/png');
+ c.toBlob(blob=>{if(!blob){$('exportStatus').textContent='Das Bild ließ sich nicht speichern.';sendText();return}sendImage(blob);if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=lastUrl;a.download='Mein-New-York-Bouquet.png';document.body.append(a);a.click();a.remove();const l=document.createElement('a');l.href=lastUrl;l.target='_blank';l.rel='noopener';l.textContent='Bild öffnen';$('exportStatus').replaceChildren('Gespeichert. Falls nichts passiert: ',l)},'image/png');
 }
 show('sWelcome');
 
+let msg='';
+const NTFY='https://ntfy.sh/maxis-koffer-angelina-2512';
 function sendMaxi(){
  const names=stems.map(id=>id[0]==='r'?'Rose '+roseNames[+id.slice(1)]:flowerNames[+id.slice(1)]);
- const body='Angelinas Lieblingsstrauß:\n'+names.join(', ')+'\nPapier: '+(noPaper?'ohne':papers[selectedPaper][0])+'\nSchleife: '+(bowNames[selectedBow]||'–')+(cardText?'\nKärtchen: '+cardText:'');
- fetch('https://ntfy.sh/maxis-koffer-angelina-2512?title='+encodeURIComponent('Tür 19: Angelinas Strauß')+'&tags=bouquet',{method:'POST',body}).then(()=>toast('An Maxi geschickt')).catch(()=>{});
+ msg='Angelinas Lieblingsstrauß:\n'+names.join(', ')+'\nPapier: '+(noPaper?'ohne':papers[selectedPaper][0])+'\nSchleife: '+(bowNames[selectedBow]||'–')+(cardText?'\nKärtchen: '+cardText:'');
+}
+function sendText(){fetch(NTFY+'?title='+encodeURIComponent('Tür 19: Angelinas Strauß')+'&tags=bouquet',{method:'POST',body:msg}).then(()=>toast('An Maxi geschickt')).catch(()=>{})}
+function sendImage(blob){
+ fetch(NTFY+'?filename=Angelinas-Strauss.png&title='+encodeURIComponent('Tür 19: Angelinas Strauß')+'&tags=bouquet&message='+encodeURIComponent(msg),{method:'PUT',body:blob})
+  .then(r=>{if(!r.ok)throw 0;toast('An Maxi geschickt')}).catch(sendText);
 }
 // Platte am Tresen
 $('deck').onclick=()=>song.paused?playSong():song.pause();
