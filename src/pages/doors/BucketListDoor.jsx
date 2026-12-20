@@ -16,7 +16,7 @@ export default function BucketListDoor() {
   const top = isTestMode ? 44 : 0
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] bg-[#f5f5f7]" style={{ top }}>
-      <iframe src="./media/door21/index.html?v=8" allow="autoplay" title="Bucketlist" className="block h-full w-full border-0" />
+      <iframe src="./media/door21/index.html?v=9" allow="autoplay" title="Bucketlist" className="block h-full w-full border-0" />
       <button type="button" aria-label="Schließen" onClick={() => navigate('/')} className="absolute right-4 top-[max(14px,env(safe-area-inset-top))] flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#e8e8ed] text-[#1d1d1f]">
         <X className="h-[17px] w-[17px]" strokeWidth={2.4} />
       </button>
