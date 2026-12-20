@@ -19,7 +19,7 @@ h2{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-t
 
 /* Intro */
 #intro .mosaic{flex:1;position:relative;margin:18px -20px 14px}
-.steps{display:flex;gap:8px;margin-bottom:16px}.steps div{flex:1;background:#fff;border-radius:16px;padding:10px 10px 11px;box-shadow:0 1px 3px #0001;opacity:0;animation:pop .7s cubic-bezier(.2,1.3,.4,1) forwards}.steps div:nth-child(2){animation-delay:.12s}.steps div:nth-child(3){animation-delay:.24s}.steps i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ff2d55;color:#fff;font-size:12px;font-weight:700}.steps b{display:block;font-size:14px;margin-top:6px}.steps span{font-size:12px;color:#8e8e93}
+.steps .g{width:22px;height:22px;display:block}.steps .sup{background:#eaf3ff}.steps{display:flex;gap:8px;margin-bottom:16px}.steps div{flex:1;background:#fff;border-radius:16px;padding:10px 10px 11px;box-shadow:0 1px 3px #0001;opacity:0;animation:pop .7s cubic-bezier(.2,1.3,.4,1) forwards}.steps div:nth-child(2){animation-delay:.12s}.steps div:nth-child(3){animation-delay:.24s}.steps i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ff2d55;color:#fff;font-size:12px;font-weight:700}.steps b{display:block;font-size:14px;margin-top:6px}.steps span{font-size:12px;color:#8e8e93}
 .steps div{--r:0deg}
 #intro .mosaic img{position:absolute;width:40%;aspect-ratio:3/4;object-fit:cover;border-radius:20px;box-shadow:0 18px 40px #0002;opacity:0;transform:translateY(30px) scale(.9) rotate(var(--r));animation:pop .9s cubic-bezier(.2,1.3,.4,1) forwards;animation-delay:var(--d)}
 @keyframes pop{to{opacity:1;transform:rotate(var(--r))}}
@@ -39,6 +39,9 @@ h2{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-t
 .stamp{position:absolute;top:30px;padding:6px 14px;border:3px solid;border-radius:12px;font-size:30px;font-weight:800;letter-spacing:.04em;opacity:0}
 .stamp.yes{left:22px;color:#30d158;border-color:#30d158;transform:rotate(-14deg)}
 .stamp.no{right:22px;color:#fff;border-color:#fff;transform:rotate(14deg)}
+.stamp.sup{left:50%;top:auto;bottom:120px;transform:translateX(-50%);color:#0a84ff;border-color:#0a84ff;background:#fffd;white-space:nowrap}
+.round.s{width:56px;height:56px;align-self:center}.round.s svg{width:26px;height:26px}
+.star{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;background:#0a84ff;display:grid;place-items:center;box-shadow:0 4px 12px #0a84ff66}
 .card.back{transform:scale(.94) translateY(14px);transition:transform .35s ease;box-shadow:0 10px 30px #0002}
 .acts{display:flex;justify-content:center;gap:34px}
 .round{width:70px;height:70px;border-radius:50%;border:0;background:#fff;box-shadow:0 8px 24px #0001,0 1px 3px #0002;display:grid;place-items:center;transition:transform .15s}
@@ -80,16 +83,58 @@ h2{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-t
 #final .two .btn{flex:1}
 #sent{font-size:14px;color:#30d158;text-align:center;height:0;overflow:hidden;transition:height .3s}
 #sent.on{height:22px}
+
+#wrap{background:#000;color:#fff;transform:none}
+#wBars{position:absolute;z-index:4;left:12px;right:60px;top:calc(env(safe-area-inset-top) + 18px);display:flex;gap:4px}
+#wBars i{flex:1;height:3px;border-radius:3px;background:#fff4;overflow:hidden}#wBars i b{display:block;height:100%;width:0;background:#fff}
+#wStage{position:absolute;inset:0}
+.sl{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 74px) 26px calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .45s}
+.sl.on{opacity:1;pointer-events:auto}
+.sl .k{font-size:15px;font-weight:600;letter-spacing:.04em;opacity:.85}
+.sl h3{font-size:38px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin-top:10px}
+.sl .big{font-size:132px;font-weight:900;letter-spacing:-.06em;line-height:.9;margin-top:auto}
+.sl .note{font-size:17px;line-height:1.35;opacity:.9;margin-top:14px}
+.sl .a{opacity:0;transform:translateY(26px)}
+.sl.on .a{animation:wIn .7s cubic-bezier(.2,1.1,.3,1) forwards;animation-delay:calc(var(--i,0)*.14s + .15s)}
+@keyframes wIn{to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{display:flex;align-items:center;gap:8px;background:#fff2;border-radius:999px;padding:5px 14px 5px 5px;font-size:16px;font-weight:600}
+.chip img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fff3}
+.pod{display:flex;align-items:flex-end;gap:10px;margin-top:auto;height:52%}
+.pod div{flex:1;border-radius:18px 18px 6px 6px;background:#fff2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;position:relative;transform-origin:bottom;transform:scaleY(0)}
+.sl.on .pod div{animation:grow .8s cubic-bezier(.2,1.2,.3,1) forwards}
+.pod div:nth-child(1){height:72%;animation-delay:.5s!important}.pod div:nth-child(2){height:100%;animation-delay:.9s!important;background:#fff3}.pod div:nth-child(3){height:55%;animation-delay:.2s!important}
+@keyframes grow{to{transform:none}}
+.pod img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin-top:-44px;background:#fff3}
+.pod b{font-size:15px;margin-top:8px;text-align:center;padding:0 4px}.pod em{font-style:normal;font-size:38px;font-weight:900;opacity:.9;margin-top:auto;margin-bottom:10px}
+.reveal{position:absolute;inset:0;overflow:hidden}
+.reveal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.35);opacity:0;transition:transform 5s cubic-bezier(.2,.8,.2,1),opacity 1s}
+.reveal.go img{transform:scale(1);opacity:1}
+.reveal .sh{position:absolute;inset:0;background:linear-gradient(#0009,#0000 40%,#000c)}
+.reveal .txt{position:absolute;left:26px;right:26px;bottom:calc(env(safe-area-inset-bottom) + 110px)}
+.reveal .txt{opacity:0;transition:opacity .6s .3s}.reveal.go .txt{opacity:1}
+.reveal .nm{font-size:64px;font-weight:900;letter-spacing:-.04em;line-height:.95;opacity:0;transform:scale(.6);transition:all .9s cubic-bezier(.2,1.4,.3,1) .5s}
+.reveal.go .nm{opacity:1;transform:none}
+.drum{font-size:22px;font-weight:700;position:absolute;left:26px;top:calc(env(safe-area-inset-top) + 74px)}
+.wbtns{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;gap:10px;z-index:5;opacity:0;transition:opacity .6s 1.6s}
+.reveal.go~.wbtns,.sl.on .wbtns.show{opacity:1}
+.wbtns .btn{flex:1}.btn.white{background:#fff;color:#000}
+#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+#wSent{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;font-size:14px;color:#fff;opacity:0;transition:opacity .4s;z-index:5}
 </style>
 </head>
 <body>
 
 <section class="scr on" id="intro">
   <div class="eyebrow">Türchen 21</div>
-  <h1>Unsere Reise-Bucketlist</h1>
-  <p class="sub">24 Länder. Du entscheidest, wo wir zusammen hinfliegen.</p>
+  <h1 id="iTitle">Unsere virtuelle Reise-Bucketlist</h1>
+  <p class="sub" id="iSub">24 Länder. Du wählst, ich hab auch gewählt – am Ende siehst du, wo wir zusammen hinfliegen.</p>
   <div class="mosaic" id="mosaic"></div>
-  <div class="steps"><div><i>1</i><b>Smash or Pass</b><span>Wischen</span></div><div><i>2</i><b>Ranken</b><span>Top 5</span></div><div><i>3</i><b>Abflug</b><span>Weltreise</span></div></div>
+  <div class="steps">
+   <div><svg viewBox="0 0 24 24" class="g" fill="none" stroke="#30d158" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg><b>Smash</b><span>nach rechts</span></div>
+   <div><svg viewBox="0 0 24 24" class="g" fill="none" stroke="#8e8e93" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><b>Pass</b><span>nach links</span></div>
+   <div class="sup"><svg viewBox="0 0 24 24" class="g"><path fill="#0a84ff" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg><b>Super-Like</b><span>nach oben</span></div>
+  </div>
   <button class="btn" id="go">Los geht’s</button>
 </section>
 
@@ -99,6 +144,7 @@ h2{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-t
   <div id="deck"></div>
   <div class="acts">
     <button class="round" id="bNo" aria-label="Pass"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="round s" id="bSup" aria-label="Super-Like"><svg viewBox="0 0 24 24"><path fill="#0a84ff" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button>
     <button class="round" id="bYes" aria-label="Smash"><svg viewBox="0 0 24 24"><path fill="#ff2d55" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
   </div>
 </section>
@@ -118,11 +164,16 @@ h2{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-t
   <div id="final">
     <h2 style="font-size:26px" id="fTitle">Unsere Reisen</h2>
     <ol id="fList"></ol>
-    <div id="sent">Maxi hat deine Liste bekommen.</div>
-    <div class="two"><button class="btn ghost" id="again">Nochmal</button><button class="btn red" id="send">An Maxi schicken</button></div>
+    
+    <div class="two"><button class="btn ghost" id="again">Nochmal</button><button class="btn red" id="toWrap">Unser Reise-Wrapped</button></div>
   </div>
 </section>
 
+<section class="scr" id="wrap" style="padding:0">
+  <div id="wBars"></div>
+  <div id="wStage"></div>
+  <canvas id="conf"></canvas>
+</section>
 <script>
 const U=id=>`https://images.unsplash.com/${id.includes('/')?id:'photo-'+id}?auto=format&fit=crop&w=900&h=1200&q=72`;
 const D=[
@@ -164,10 +215,10 @@ D.forEach(d=>{const i=new Image();i.src=d.img;});
 $('go').onclick=()=>{show('swipe');renderDeck();};
 
 /* ---------- Swipe ---------- */
-let pos=0;const yes=[];
+let pos=0;const yes=[],sup=new Set();
 function cardEl(d){
   const c=document.createElement('div');c.className='card';
-  c.innerHTML=`<img src="${d.img}" alt="" onerror="this.style.opacity=0"><div class="shade"></div><div class="txt"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8">${d.c}</span><b>${d.n}</b><span>${d.t}</span></div><div class="stamp yes">SMASH</div><div class="stamp no">PASS</div>`;
+  c.innerHTML=`<img src="${d.img}" alt="" onerror="this.style.opacity=0"><div class="shade"></div><div class="txt"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8">${d.c}</span><b>${d.n}</b><span>${d.t}</span></div><div class="stamp yes">SMASH</div><div class="stamp no">PASS</div><div class="stamp sup">SUPER LIKE</div>`;
   return c;
 }
 function renderDeck(){
@@ -178,37 +229,42 @@ function renderDeck(){
   const c=cardEl(D[pos]);dk.append(c);bindDrag(c);
 }
 let busy=false;
-function decide(c,ok){
+function decide(c,ok,up){
   if(busy)return;busy=true;
-  if(ok)yes.push(D[pos]);
+  if(ok)yes.push(D[pos]);if(up)sup.add(D[pos].n);
   const w=innerWidth*1.4*(ok?1:-1);
   c.style.transition='transform .45s cubic-bezier(.3,.6,.4,1)';
-  c.querySelector(ok?'.yes':'.no').style.opacity=1;
-  c.style.transform=`translate(${w}px,-40px) rotate(${ok?24:-24}deg)`;
+  c.querySelector(up?'.sup':ok?'.yes':'.no').style.opacity=1;
+  c.style.transform=up?`translate(0,${-innerHeight*1.2}px) rotate(-4deg) scale(.9)`:`translate(${w}px,-40px) rotate(${ok?24:-24}deg)`;
+  if(up)burst();
   const b=c.previousElementSibling;if(b)b.style.transform='none';
   if(navigator.vibrate)navigator.vibrate(12);
   setTimeout(()=>{pos++;busy=false;renderDeck();},320);
 }
 function bindDrag(c){
   let x0=0,y0=0,dx=0,dy=0,on=false,t0=0;
-  const yesS=c.querySelector('.yes'),noS=c.querySelector('.no');
+  const yesS=c.querySelector('.yes'),noS=c.querySelector('.no'),supS=c.querySelector('.sup');
   c.addEventListener('pointerdown',e=>{if(busy)return;on=true;x0=e.clientX;y0=e.clientY;t0=performance.now();c.setPointerCapture(e.pointerId);c.style.transition='none';});
   c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;
     c.style.transform=`translate(${dx}px,${dy*.4}px) rotate(${dx/18}deg)`;
-    yesS.style.opacity=Math.max(0,Math.min(1,dx/90));noS.style.opacity=Math.max(0,Math.min(1,-dx/90));});
+    const upw=-dy>Math.abs(dx)*1.2;c.style.transform=`translate(${dx}px,${upw?dy:dy*.4}px) rotate(${dx/18}deg)`;supS.style.opacity=upw?Math.max(0,Math.min(1,-dy/110)):0;
+    yesS.style.opacity=upw?0:Math.max(0,Math.min(1,dx/90));noS.style.opacity=upw?0:Math.max(0,Math.min(1,-dx/90));});
   const end=()=>{if(!on)return;on=false;const v=Math.abs(dx)/(performance.now()-t0);
-    if(Math.abs(dx)>110||(Math.abs(dx)>40&&v>.6))decide(c,dx>0);
-    else{c.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';c.style.transform='';yesS.style.opacity=0;noS.style.opacity=0;}
+    const vy=-dy/(performance.now()-t0);
+    if(-dy>Math.abs(dx)*1.2&&(-dy>130||(-dy>50&&vy>.6)))decide(c,true,true);
+    else if(Math.abs(dx)>110||(Math.abs(dx)>40&&v>.6))decide(c,dx>0);
+    else{c.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';c.style.transform='';yesS.style.opacity=0;noS.style.opacity=0;supS.style.opacity=0;}
     dx=dy=0;};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
+$('bSup').onclick=()=>{const c=$('deck').lastElementChild;if(c&&pos<D.length)decide(c,true,true);};
 $('bYes').onclick=()=>{const c=$('deck').lastElementChild;if(c&&pos<D.length)decide(c,true);};
 $('bNo').onclick=()=>{const c=$('deck').lastElementChild;if(c&&pos<D.length)decide(c,false);};
 
 /* ---------- Rank ---------- */
 let order=[],nope=[];const tier=i=>i<5?0:i<10?1:2;const TN=['Auf jeden Fall','Ja, geht so','Irgendwann'];
 function toRank(){
-  order=yes.length?yes.slice():D.slice(0,5);nope=D.filter(d=>!order.includes(d));
+  order=yes.length?[...yes.filter(d=>sup.has(d.n)),...yes.filter(d=>!sup.has(d.n))]:D.slice(0,5);nope=D.filter(d=>!order.includes(d));
   if(order.length<2){startGlobe();return;}
   show('rank');drawList();
 }
@@ -217,7 +273,7 @@ function drawList(){
   const L=$('list');L.innerHTML='';
   order.forEach((d,i)=>{
     const r=document.createElement('div');r.className='row';
-    r.innerHTML=`<div class="n">${i+1}</div><img src="${d.img}" alt="" onerror="this.style.opacity=0"><div class="t"><b>${d.n}</b><span class="pill p${tier(i)}">${TN[tier(i)]}</span></div><div class="handle"><svg viewBox="0 0 24 24" stroke="#aeaeb2" stroke-width="2.4" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></div>`;
+    r.innerHTML=`<div class="n">${i+1}</div><img src="${d.img}" alt="" onerror="this.style.opacity=0"><div class="t"><b>${d.n}${sup.has(d.n)?' <svg viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><path fill="#0a84ff" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>':''}</b><span class="pill p${tier(i)}">${TN[tier(i)]}</span></div><div class="handle"><svg viewBox="0 0 24 24" stroke="#aeaeb2" stroke-width="2.4" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></div>`;
     L.append(r);bindRow(r,i);
   });
   if(nope.length){const n=document.createElement('div');n.className='nope';n.innerHTML=`<b>Nee</b><span>${nope.map(d=>d.n).join(' · ')}</span>`;L.append(n);}
@@ -340,12 +396,97 @@ function finish(){
   setTimeout(()=>$('final').classList.add('on'),400);
   try{localStorage.setItem('bucket21-v1',JSON.stringify(order.map(d=>d.n)));}catch{}
 }
+$('toWrap').onclick=()=>{$('final').classList.remove('on');setTimeout(startWrap,250);};
 $('again').onclick=()=>{$('final').classList.remove('on');setTimeout(startGlobe,300);};
-$('send').onclick=async()=>{
+
+/* ---------- Maxis Auswahl (fest eingebaut) ---------- */
+const MAXI=null; // {order:[...gerankte Smash-Länder],sup:[...]}
+const IS_MAXI=new URLSearchParams(location.search).has('maxi');
+if(IS_MAXI){$('iTitle').textContent='Maxi, deine Bucketlist';$('iSub').textContent='Mach deine Auswahl – sie wird für Angelinas Auswertung eingebaut.';}
+const byN=n=>D.find(d=>d.n===n);
+function stats(){
+  const her={order:order.map(d=>d.n),sup:[...sup]};
+  const me=MAXI;const r={her,me};
+  if(!me)return r;
+  const hs=new Set(her.order),ms=new Set(me.order);
+  r.both=her.order.filter(n=>ms.has(n));
+  r.onlyHer=her.order.filter(n=>!ms.has(n));
+  r.onlyMe=me.order.filter(n=>!hs.has(n));
+  const uni=new Set([...hs,...ms]).size;r.pct=uni?Math.round(r.both.length/uni*100):0;
+  const sc=(lst,sp,n)=>{const i=lst.indexOf(n);return i<0?0:(1-i/Math.max(lst.length,1))+(sp.includes(n)?.35:0);};
+  r.rank=D.map(d=>({n:d.n,s:sc(her.order,her.sup,d.n)+sc(me.order,me.sup,d.n),b:hs.has(d.n)&&ms.has(d.n)})).sort((a,b)=>(b.b-a.b)||(b.s-a.s));
+  r.top=r.rank.filter(x=>x.b).slice(0,3).map(x=>x.n);
+  r.next=(r.top[0])||r.rank[0].n;
+  r.dblSup=her.sup.filter(n=>me.sup.includes(n));
+  return r;
+}
+const chip=n=>{const d=byN(n);return `<span class="chip"><img src="${d.img}" alt="" onerror="this.style.opacity=0">${n}</span>`;};
+const GR=['linear-gradient(160deg,#ff2d55,#ff9f0a)','linear-gradient(160deg,#5e5ce6,#0a84ff)','linear-gradient(160deg,#30d158,#0a84ff)','linear-gradient(160deg,#ff375f,#bf5af2)','linear-gradient(160deg,#ff9f0a,#ff2d55)','linear-gradient(160deg,#0a84ff,#64d2ff)','#000'];
+let wi=0,wt=0,wTimer=0,SL=[];
+function startWrap(){
+  const r=stats();SL=[];
+  SL.push({bg:'#000',h:`<div class="k a">TÜRCHEN 21</div><h3 class="a" style="--i:1;font-size:48px">Unser Reise-Wrapped</h3><div class="note a" style="--i:2">${D.length} Länder. ${order.length} Smashes. ${sup.size} Super-Likes.</div><div class="big a" style="--i:3;font-size:96px;background:linear-gradient(90deg,#ff2d55,#ff9f0a,#0a84ff);-webkit-background-clip:text;color:transparent">2027+</div>`});
+  if(r.me){
+    SL.push({bg:GR[0],h:`<div class="k a">EUER MATCH</div><h3 class="a" style="--i:1">So ähnlich wollen wir die Welt sehen</h3><div class="big a" style="--i:2"><span class="cnt" data-to="${r.pct}">0</span>%</div><div class="note a" style="--i:3">${r.both.length} Länder wollen wir beide.</div>`});
+    if(r.both.length)SL.push({bg:GR[1],h:`<div class="k a">BEIDE SMASH</div><h3 class="a" style="--i:1">Hier sind wir uns einig</h3><div class="chips a" style="--i:2">${r.both.map(chip).join('')}</div>`});
+    SL.push({bg:GR[3],h:`<div class="k a">NUR DU</div><h3 class="a" style="--i:1">${r.onlyHer.length?'Da musst du mich noch überzeugen':'Alles, was du willst, will ich auch'}</h3><div class="chips a" style="--i:2">${r.onlyHer.map(chip).join('')}</div>`});
+    SL.push({bg:GR[2],h:`<div class="k a">NUR MAXI</div><h3 class="a" style="--i:1">${r.onlyMe.length?'Und da will ich dich noch hinbringen':'Ich hab nichts, was du nicht auch willst'}</h3><div class="chips a" style="--i:2">${r.onlyMe.map(chip).join('')}</div>`});
+    if(r.dblSup.length)SL.push({bg:GR[5],h:`<div class="k a">DOPPEL-SUPER-LIKE</div><h3 class="a" style="--i:1">Wir beide: Stern vergeben</h3><div class="chips a" style="--i:2">${r.dblSup.map(chip).join('')}</div>`});
+    if(r.top.length>=2){const t=r.top;const p=[t[1],t[0],t[2]];SL.push({bg:GR[4],h:`<div class="k a">GEMEINSAM AM HÖCHSTEN</div><h3 class="a" style="--i:1">Unsere Top ${t.length}</h3><div class="pod">${p.map((n,k)=>n?`<div><img src="${byN(n).img}" alt="" onerror="this.style.opacity=0"><b>${n}</b><em>${[2,1,3][k]}</em></div>`:'<div style="visibility:hidden"></div>').join('')}</div>`});}
+  }else{
+    SL.push({bg:GR[4],h:`<div class="k a">DEINE TOP 3</div><h3 class="a" style="--i:1">Da willst du am meisten hin</h3><div class="chips a" style="--i:2">${order.slice(0,3).map(d=>chip(d.n)).join('')}</div>`});
+  }
+  const nx=byN(r.me?r.next:order[0].n);
+  SL.push({bg:'#000',fin:1,h:`<div class="reveal"><img src="${nx.img.replace('w=900&h=1200','w=1200&h=1700')}" alt="" onerror="this.style.opacity=0"><div class="sh"></div><div class="txt"><div class="k">${r.me?'UNSER NÄCHSTES REISEZIEL':'DEIN NÄCHSTES REISEZIEL'}</div><div class="nm">${nx.n}</div><div class="note" style="margin-top:8px">${nx.c} · ${nx.t}</div></div></div><div class="drum" id="drum"></div><div id="wSent">Maxi hat alles bekommen.</div><div class="wbtns"><button class="btn ghost" id="wAgain" style="background:#fff3;color:#fff">Nochmal</button><button class="btn white" id="send">An Maxi schicken</button></div>`});
+  $('wBars').innerHTML=SL.map(()=>'<i><b></b></i>').join('');
+  $('wStage').innerHTML=SL.map(x=>`<div class="sl" style="background:${x.bg}">${x.h}</div>`).join('');
+  show('wrap');wi=-1;goW(0);
+  $('send').onclick=sendAll;$('wAgain').onclick=e=>{e.stopPropagation();goW(0);};
+  $('send').addEventListener('click',e=>e.stopPropagation());
+}
+function goW(i){
+  if(i<0)i=0;if(i>=SL.length)return;
+  wi=i;clearTimeout(wTimer);
+  [...$('wStage').children].forEach((el,k)=>{el.classList.toggle('on',k===i);});
+  [...$('wBars').children].forEach((el,k)=>{const b=el.firstChild;b.style.transition='none';b.style.width=k<i?'100%':'0';});
+  const el=$('wStage').children[i];
+  el.querySelectorAll('.cnt').forEach(c=>{const to=+c.dataset.to,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/1400);c.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);};setTimeout(()=>requestAnimationFrame(f),450);});
+  if(SL[i].fin){finalReveal(el);return;}
+  const bar=$('wBars').children[i].firstChild;requestAnimationFrame(()=>{bar.style.transition='width 6s linear';bar.style.width='100%';});
+  wTimer=setTimeout(()=>goW(i+1),6000);
+}
+$('wStage').addEventListener('click',e=>{if(SL[wi]&&SL[wi].fin)return;if(e.clientX<innerWidth*.3)goW(wi-1);else goW(wi+1);});
+function finalReveal(el){
+  $('wBars').lastChild.firstChild.style.width='100%';
+  const rv=el.querySelector('.reveal'),dr=el.querySelector('#drum');rv.classList.remove('go');
+  const w=['Und unser','Und unser nächstes','Und unser nächstes Reiseziel …'];let k=0;dr.style.opacity=1;dr.textContent='';
+  const step=()=>{dr.textContent=w[k++];if(navigator.vibrate)navigator.vibrate(15);if(k<w.length)setTimeout(step,700);else setTimeout(()=>{dr.style.transition='opacity .4s';dr.style.opacity=0;rv.classList.add('go');el.querySelector('.wbtns').classList.add('show');setTimeout(confetti,600);if(navigator.vibrate)navigator.vibrate([20,40,60]);},900);};
+  setTimeout(step,300);
+}
+/* Konfetti + Super-Like-Sterne */
+const cf=$('conf'),cc=cf.getContext('2d');let parts=[],cRaf=0;
+function confetti(n=160,star=false,ox,oy){
+  cf.width=innerWidth*Math.min(devicePixelRatio,2);cf.height=innerHeight*Math.min(devicePixelRatio,2);
+  const col=star?['#0a84ff','#64d2ff','#fff']:['#ff2d55','#ff9f0a','#30d158','#0a84ff','#fff','#bf5af2'];
+  for(let i=0;i<n;i++){const a=star?Math.random()*Math.PI*2:-Math.PI/2+(Math.random()-.5)*1.6,v=star?4+Math.random()*7:9+Math.random()*10;
+    parts.push({x:ox??innerWidth/2,y:oy??innerHeight*.75,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:col[i%col.length],s:star?6+Math.random()*6:5+Math.random()*5,st:star,l:1});}
+  if(!cRaf)cRaf=requestAnimationFrame(cLoop);
+}
+function cLoop(){
+  const k=Math.min(devicePixelRatio,2);cc.setTransform(k,0,0,k,0,0);cc.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.l>0&&p.y<innerHeight+40);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.st?.12:.32;p.vx*=.985;p.r+=p.vr;p.l-=p.st?.016:.004;
+    cc.save();cc.translate(p.x,p.y);cc.rotate(p.r);cc.globalAlpha=Math.max(0,Math.min(1,p.l*1.5));cc.fillStyle=p.c;
+    if(p.st){cc.beginPath();for(let j=0;j<10;j++){const rr=j%2?p.s*.45:p.s,an=j*Math.PI/5;cc.lineTo(Math.sin(an)*rr,-Math.cos(an)*rr);}cc.fill();}else cc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cc.restore();}
+  cRaf=parts.length?requestAnimationFrame(cLoop):0;
+}
+function burst(){const host=$('conf');const sw=$('swipe');if(host.parentNode!==sw)sw.append(host);confetti(40,true,innerWidth/2,innerHeight*.45);setTimeout(()=>{$('wrap').append(host);},1400);}
+async function sendAll(){
   const b=$('send');b.disabled=true;b.textContent='Sende …';
-  const txt='Angelinas Bucketlist\n\nAuf jeden Fall:\n'+order.slice(0,5).map((d,i)=>`${i+1}. ${d.n} (${d.c})`).join('\n')+'\n\nJa, geht so: '+(order.slice(5,10).map(d=>d.n).join(', ')||'–')+'\nIrgendwann: '+(order.slice(10).map(d=>d.n).join(', ')||'–')+'\nNee: '+(nope.map(d=>d.n).join(', ')||'–');
-  try{await fetch('https://ntfy.sh/maxis-koffer-angelina-2512',{method:'POST',body:txt,headers:{Title:'Tuerchen 21: Bucketlist'}});$('sent').classList.add('on');b.textContent='Gesendet';}
+  const r=stats();
+  const txt=(IS_MAXI?'MAXI-AUSWAHL (zum Einbauen)\n':'Angelinas Bucketlist\n')+'\nRanking: '+order.map((d,i)=>`${i+1}. ${d.n}`).join(', ')+'\nSuper-Likes: '+([...sup].join(', ')||'–')+'\nNee: '+(nope.map(d=>d.n).join(', ')||'–')+(r.me?`\n\nMatch: ${r.pct}%\nBeide: ${r.both.join(', ')}\nNur sie: ${r.onlyHer.join(', ')||'–'}\nNur Maxi: ${r.onlyMe.join(', ')||'–'}\nNächstes Ziel: ${r.next}`:'')+'\n\nCODE:'+JSON.stringify({order:order.map(d=>d.n),sup:[...sup]});
+  try{await fetch('https://ntfy.sh/maxis-koffer-angelina-2512',{method:'POST',body:txt,headers:{Title:IS_MAXI?'Tuerchen 21: Maxis Auswahl':'Tuerchen 21: Bucketlist'}});$('wSent').style.opacity=1;b.textContent='Gesendet';}
   catch{b.disabled=false;b.textContent='Nochmal senden';}
-};
+}
 </script>
 </body></html>
