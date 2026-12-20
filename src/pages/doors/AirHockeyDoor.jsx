@@ -26,7 +26,7 @@ export default function AirHockeyDoor() {
           <X className="h-[16px] w-[16px]" strokeWidth={2.4} />
         </button>
       </div>
-      <iframe src="./media/door20/airhockey/index.html?v=1" title="Air Hockey" allow="autoplay; fullscreen" className="block min-h-0 w-full flex-1 border-0" />
+      <iframe src="./media/door20/airhockey/index.html?v=3" title="Air Hockey" allow="autoplay; fullscreen" className="block min-h-0 w-full flex-1 border-0" />
     </div>
   )
 }

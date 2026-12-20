@@ -175,11 +175,33 @@ body{background:#fff}
 @keyframes coach{0%,100%{transform:translate(-18px,10px)}50%{transform:translate(18px,-26px)}}
 #intro.overlay{overflow-y:auto}
 @media(max-height:760px){.kick{display:none}.intro-stack{padding:14px 14px 12px}.intro-stack h1{font-size:30px;margin:0 0 8px}.vs img{width:40px!important;height:40px!important}.vs b{font-size:15px}.vs small{font-size:10px}.rules{font-size:12px;gap:4px;padding:7px 9px;margin-bottom:8px}.rules b{width:17px;height:17px}.cabinet-settings{margin-bottom:4px}.levels{margin-bottom:8px}.levels button{min-height:34px;font-size:13px}.action{min-height:44px;font-size:17px}}
+
+/* ── Runde 2: schlichter, einheitlich ── */
+#game{padding-inline:10px}
+.scoreboard{grid-template-columns:1fr auto 1fr;min-height:56px;border:0;border-radius:0;padding:6px 0 8px;background:#fff}
+.home,.away{background:#fff!important;border:0!important;padding:0 4px}
+.home{justify-content:flex-start}.away{justify-content:flex-end}
+.home .score-name{color:#1d5ea8}.away .score-name{color:#c40500}
+.scoreboard strong{font-size:clamp(28px,10cqw,44px);margin-inline:6px}
+.home strong{margin-left:auto}.away strong{margin-right:auto}
+.score-center{padding:0 6px}.score-center span{font-size:11px;color:#1c1c1e;letter-spacing:.1em}.score-center b{font-size:10px}
+.av{width:34px;height:34px}
+.rink{border-radius:22px;box-shadow:0 14px 36px #0002}
+.toolbar{border:0;border-radius:0;background:#fff;padding:8px 0 0;grid-template-columns:auto 1fr auto}
+.toolbar button{width:44px;padding:0}.toolbar button span{display:none}
+#footerText{letter-spacing:.06em}
+.oneline{margin:0 0 12px!important;font-size:14px;line-height:1.35;color:#3a3a3c!important}
+.oneline em{font-style:normal;font-weight:800}.oneline .b{color:#1d5ea8}.oneline .r{color:#c40500}
+.opening{background:#000}
+.opening.out video{animation:vidzoom .7s cubic-bezier(.5,0,.8,.4) both}
+@keyframes vidzoom{to{transform:scale(2.2);opacity:0;filter:brightness(1.6)}}
+.rink.zoomin img,.rink.zoomin canvas{animation:zoomin 1.2s cubic-bezier(.15,.85,.25,1) both}
+@keyframes zoomin{from{transform:scale(2.4);filter:brightness(1.7)}60%{filter:brightness(1.05)}to{transform:none;filter:none}}
 </style></head>
 <body><!-- Optional intro: set data-intro-src on #game to intro.mp4 and put the MP4 beside this HTML. --><main id="game" data-mode="intro" data-intro-src="intro.mp4">
  <header class="scoreboard" aria-label="Spielstand">
   <div class="home"><img class="av" src="../../ranking/angelina.png" alt=""><span class="score-name">Angelina</span><strong id="youScore">0</strong></div>
-  <div class="score-center"><span>NYC AIR ARENA</span><b id="period">BIS 3 TORE</b></div>
+  <div class="score-center"><span>BIS 3</span><b id="period">TORE</b></div>
   <div class="away"><strong id="cpuScore">0</strong><span class="score-name">Maxi</span><img class="av" src="../../ranking/maxi.png" alt=""></div>
  </header>
  <section class="rink" id="arena" aria-label="Air-Hockey-Tisch">
@@ -189,20 +211,19 @@ body{background:#fff}
   <div id="coach" class="coach" hidden aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M24 50V22a5 5 0 0 1 10 0v14l9 2a6 6 0 0 1 5 7l-2 9H26z" fill="#fff" stroke="#1c1c1e" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Zieh mich!</span></div><div id="goalFlash" class="goalflash" hidden></div><div id="event" class="event" hidden><span id="eventSmall"></span><strong id="eventMain"></strong><small id="eventScore" hidden></small></div>
   <section id="intro" class="overlay">
    <div class="intro-stack">
-    <p class="kick">Türchen 20 · NYC Air Arena</p>
-    <h1>AIR HOCKEY</h1>
+        <h1>AIR HOCKEY</h1>
     <div class="vs" aria-label="Angelina gegen Maxi">
      <figure class="me"><img src="../../ranking/angelina.png" alt=""><b>Angelina</b><small>Du · unten · Blau</small></figure>
      <span class="vsx">VS</span>
      <figure class="cpu"><img src="../../ranking/maxi.png" alt=""><b>Maxi</b><small>Computer · oben · Rot</small></figure>
     </div>
-    <ol class="rules"><li><b>1</b><span>Zieh deinen <em class="b">blauen Schläger</em> mit dem Finger.</span></li><li><b>2</b><span>Schieß den Puck ins <em class="r">rote Tor</em> oben.</span></li><li><b>3</b><span>Wer zuerst <strong>3 Tore</strong> hat, gewinnt.</span></li></ol>
+    <p class="oneline">Zieh deinen <em class="b">blauen</em> Schläger und schieß ins <em class="r">rote Tor</em>. Wer zuerst <strong>3 Tore</strong> hat, gewinnt.</p>
     <div class="cabinet-settings">Wie stark spielt Maxi?</div><div class="levels" role="group" aria-label="Schwierigkeit"><button data-level="easy" type="button" aria-pressed="true">Locker</button><button data-level="normal" type="button" aria-pressed="false">Normal</button><button data-level="hard" type="button" aria-pressed="false">Profi</button></div>
     <button id="start" type="button" class="action">Anpfiff</button>
    </div>
   </section>
   <section id="opening" class="opening" hidden aria-label="Match-Intro">
-    <video id="introVideo" playsinline preload="metadata" hidden></video>
+    <video id="introVideo" playsinline muted preload="auto" poster="intro-poster.jpg" hidden></video>
     <div id="openingTitle" class="opening-title"><span>NEW YORK · WINTER CLASSIC</span><strong>Angelina</strong><small>gegen</small><strong>Maxi</strong><b>WER ZUERST 3 TORE SCHIESST</b></div><div id="openingTag" class="opening-tag" hidden><b>Angelina</b><i>vs</i><b>Maxi</b></div>
     <button id="skipIntro" class="skip" type="button">Überspringen</button>
   </section>
@@ -219,7 +240,7 @@ body{background:#fff}
 </main><script>
 'use strict';
 const Air = (() => {
- const C={W:1152,H:2048,L:109,R:1043,T:123,B:1931,M:1024,X:576,G0:377,G1:775,pr:43,mr:93,step:1/240,win:3,serveSpeed:247,serveDepth:360};
+ const C={W:1152,H:2048,L:109,R:1043,T:123,B:1931,M:1024,X:576,G0:377,G1:775,pr:43,mr:112,step:1/240,win:3,serveSpeed:247,serveDepth:360};
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
  const hypot=Math.hypot;
  const difficulty={easy:{speed:480,react:.30,jitter:126,reach:660,swing:1.55,lead:.04},normal:{speed:710,react:.20,jitter:94,reach:750,swing:1.63,lead:.14},hard:{speed:1170,react:.12,jitter:52,reach:856,swing:1.73,lead:.30}};
@@ -581,13 +602,14 @@ const RinkAudio=(()=>{
   clipSeen=true;setMode('opening');
   const src=main.dataset.introSrc.trim();
   if(!src){fallbackIntro();return;}
-  $('openingTitle').hidden=false;video.hidden=true;video.muted=muted;video.src=src;
+  $('openingTitle').hidden=true;video.hidden=false;video.muted=true;if(!video.getAttribute('src'))video.src=src;
   // Playback is initiated by the same tap as Start; failure never delays the match.
-  clipPending=true;clipTimer=setTimeout(fallbackIntro,2200);
-  video.play().then(()=>{if(mode!=='opening'||!clipPending)return;clipPending=false;clearTimeout(clipTimer);clipTimer=setTimeout(zoomIn,20000);video.hidden=false;$('openingTitle').hidden=true;$('openingTag').hidden=false;}).catch(()=>{if(clipPending)fallbackIntro();});
+  clipPending=true;clipTimer=setTimeout(fallbackIntro,9000);
+  video.play().then(()=>{if(mode!=='opening'||!clipPending){video.pause();return;}clipPending=false;clearTimeout(clipTimer);clipTimer=setTimeout(zoomIn,20000);video.hidden=false;$('openingTitle').hidden=true;$('openingTag').hidden=false;}).catch(()=>{if(clipPending)fallbackIntro();});
  }
  video.addEventListener('ended',()=>{if(mode==='opening')zoomIn();});
- function zoomIn(){const ar=$('arena');ar.classList.remove('zoomin');void ar.offsetWidth;ar.classList.add('zoomin');kickoff();}
+ let zooming=false;
+ function zoomIn(){if(zooming)return;zooming=true;opening.classList.add('out');setTimeout(()=>{zooming=false;opening.classList.remove('out');const ar=$('arena');ar.classList.remove('zoomin');void ar.offsetWidth;ar.classList.add('zoomin');kickoff();},reduced?0:620);}
  video.addEventListener('error',()=>{if(mode==='opening'&&(clipPending||!video.hidden))fallbackIntro();});
  $('skipIntro').onclick=zoomIn;
  function goal(who){
@@ -692,8 +714,9 @@ const RinkAudio=(()=>{
   for(const b of main.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b===e));
  };
  $('start').onclick=start;$('rematch').onclick=()=>{audioOn();kickoff();};$('choose').onclick=resetHome;$('backHome').onclick=resetHome;$('pause').onclick=pause;$('resume').onclick=pause;
- $('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Ton und Musik an':'Ton und Musik aus');$('sound').querySelector('span').textContent=muted?'Stumm':'Ton';video.muted=muted;audio.mute(muted);if(!muted){audioOn();audio.music(['count','play','goal'].includes(mode));audio.count();}};
+ $('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Ton und Musik an':'Ton und Musik aus');$('sound').querySelector('span').textContent=muted?'Stumm':'Ton';audio.mute(muted);if(!muted){audioOn();audio.music(['count','play','goal'].includes(mode));audio.count();}};
  setServe(field);fit();setMode('intro');
+ {const src=main.dataset.introSrc.trim();if(src){video.src=src;try{video.load()}catch{}}}
 })();
 
 </script></body></html>
