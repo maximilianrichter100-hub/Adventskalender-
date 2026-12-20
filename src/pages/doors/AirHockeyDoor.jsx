@@ -19,14 +19,11 @@ export default function AirHockeyDoor() {
   }, [])
   const top = isTestMode ? 44 : 0
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[70] flex flex-col bg-white" style={{ top }}>
-      <div className="flex h-11 shrink-0 items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
-        <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#8e8e93]">Türchen 20</span>
-        <button type="button" aria-label="Schließen" onClick={() => navigate('/')} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f5f7] text-[#1c1c1e]">
-          <X className="h-[16px] w-[16px]" strokeWidth={2.4} />
-        </button>
-      </div>
-      <iframe src="./media/door20/airhockey/index.html?v=3" title="Air Hockey" allow="autoplay; fullscreen" className="block min-h-0 w-full flex-1 border-0" />
+    <div className="fixed inset-x-0 bottom-0 z-[70] bg-[#0c1420]" style={{ top }}>
+      <iframe src="./media/door20/airhockey/index.html?v=4" title="Air Hockey" allow="autoplay; fullscreen" className="block h-full w-full border-0" />
+      <button type="button" aria-label="Schließen" onClick={() => navigate('/')} className="absolute right-2.5 top-[max(10px,env(safe-area-inset-top))] flex h-[42px] w-[42px] items-center justify-center rounded-full bg-white/90 text-[#1c1c1e] shadow-[0_4px_14px_rgba(0,0,0,.2)]">
+        <X className="h-[18px] w-[18px]" strokeWidth={2.4} />
+      </button>
     </div>
   )
 }

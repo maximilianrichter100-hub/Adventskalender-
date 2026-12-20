@@ -197,6 +197,24 @@ body{background:#fff}
 @keyframes vidzoom{to{transform:scale(2.2);opacity:0;filter:brightness(1.6)}}
 .rink.zoomin img,.rink.zoomin canvas{animation:zoomin 1.2s cubic-bezier(.15,.85,.25,1) both}
 @keyframes zoomin{from{transform:scale(2.4);filter:brightness(1.7)}60%{filter:brightness(1.05)}to{transform:none;filter:none}}
+
+/* ── Vollbild: Feld füllt den ganzen Schirm, Anzeigen schweben darüber ── */
+html,body{height:100%;overflow:hidden;background:#0c1420}
+#game{position:fixed;inset:0;width:auto;min-height:0;padding:0;display:block;margin:0}
+.rink{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,100dvh * 9 / 16);height:auto;aspect-ratio:9/16;border-radius:0;box-shadow:none}
+.rink.shake{animation:shake2 .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake2{10%,90%{transform:translate(calc(-50% - 2px),calc(-50% + 1px))}20%,80%{transform:translate(calc(-50% + 4px),calc(-50% - 2px))}30%,50%,70%{transform:translate(calc(-50% - 7px),calc(-50% + 3px))}40%,60%{transform:translate(calc(-50% + 7px),calc(-50% - 3px))}}
+.scoreboard{position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top));left:10px;right:58px;display:flex;justify-content:space-between;background:none;padding:0;min-height:0;pointer-events:none}
+.score-center{display:none}
+.home,.away{height:42px;padding:0 10px 0 4px;border-radius:999px!important;background:rgba(255,255,255,.88)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px #0003;gap:6px}
+.away{padding:0 4px 0 10px}
+.home .score-name,.away .score-name{font-size:13px}
+.scoreboard strong{font-size:26px;margin:0!important}
+.av{width:32px;height:32px}
+.toolbar{position:fixed;z-index:6;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));background:none;padding:0;min-height:0;display:flex;justify-content:space-between;pointer-events:none}
+.toolbar button{pointer-events:auto;width:44px;height:44px;min-height:44px;border-radius:50%;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px #0003}
+#footerText{display:none}
+.opening video{object-fit:cover}
 </style></head>
 <body><!-- Optional intro: set data-intro-src on #game to intro.mp4 and put the MP4 beside this HTML. --><main id="game" data-mode="intro" data-intro-src="intro.mp4">
  <header class="scoreboard" aria-label="Spielstand">
@@ -414,6 +432,13 @@ const RinkAudio=(()=>{
   if(!ac)return;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(master);
   [233.1,277.2,349.2].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.97,t);o.frequency.linearRampToValueAtTime(f,t+.08);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.04);g.gain.setValueAtTime(.07,t+d-.12);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.02);});
  }
+ function whistle(){
+  if(!ac||ac.state!=='running'||muted)return;
+  const t=ac.currentTime+.02,bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=3000;bp.Q.value=2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+.22);g.gain.exponentialRampToValueAtTime(.05,t+.28);g.gain.exponentialRampToValueAtTime(.18,t+.34);g.gain.setValueAtTime(.18,t+.85);g.gain.exponentialRampToValueAtTime(.0001,t+1);
+  bp.connect(g);g.connect(master);
+  for(const f of [2850,2950]){const o=ac.createOscillator(),lfo=ac.createOscillator(),lg=ac.createGain();o.type='square';o.frequency.value=f;lfo.frequency.value=26;lg.gain.value=140;lfo.connect(lg);lg.connect(o.frequency);o.connect(bp);o.start(t);lfo.start(t);o.stop(t+1.02);lfo.stop(t+1.02);}
+  tick(t,.9,.05,2800,'bandpass');
+ }
  function hit(kind,force){
   if(!ac||ac.state!=='running'||muted)return;
   const t=ac.currentTime+.005,g=Math.min(1,Math.max(.25,force/1700));
@@ -440,7 +465,7 @@ const RinkAudio=(()=>{
   if(player){horn(t+.02,final?1.6:1.1);crowd(t,final?3.2:2.2,.22);}else{crowd(t,1.4,.07);synth(330,220,t+.05,.5,.06,'triangle');synth(262,175,t+.3,.6,.06,'triangle');}
   if(final&&player)[60,64,67,72,76,79].forEach((v,j)=>{const f=hz(v);synth(f,f,t+.5+j*.11,.45,.06,'triangle');});
  }
- return {ready,music,mute,count,hit,cue,crowd:(d,v)=>{if(ac&&!muted)crowd(ac.currentTime+.01,d,v)}};
+ return {ready,music,mute,count,hit,cue,whistle,crowd:(d,v)=>{if(ac&&!muted)crowd(ac.currentTime+.01,d,v)}};
 })();
 
 </script><script>
@@ -596,8 +621,13 @@ const RinkAudio=(()=>{
   clearTimeout(clipTimer);clipPending=false;video.hidden=true;video.pause();$('openingTitle').hidden=false;
   clipTimer=setTimeout(kickoff,reduced?650:1680);
  }
+ function speak(){
+  try{const u=new SpeechSynthesisUtterance('Angelina gegen Maxi! Mal sehen, ob du mich schlagen kannst.');u.lang='de-DE';u.rate=1.02;u.pitch=.9;u.volume=1;
+   const v=speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang)&&/Markus|Yannick|Anna|Google/i.test(x.name))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;
+   speechSynthesis.cancel();if(!muted)speechSynthesis.speak(u);}catch{}
+ }
  function start(){
-  audioOn();
+  audioOn();if(!clipSeen)speak();
   if(clipSeen){kickoff();return;}
   clipSeen=true;setMode('opening');
   const src=main.dataset.introSrc.trim();
@@ -609,7 +639,7 @@ const RinkAudio=(()=>{
  }
  video.addEventListener('ended',()=>{if(mode==='opening')zoomIn();});
  let zooming=false;
- function zoomIn(){if(zooming)return;zooming=true;opening.classList.add('out');setTimeout(()=>{zooming=false;opening.classList.remove('out');const ar=$('arena');ar.classList.remove('zoomin');void ar.offsetWidth;ar.classList.add('zoomin');kickoff();},reduced?0:620);}
+ function zoomIn(){if(zooming)return;zooming=true;opening.classList.add('out');setTimeout(()=>{zooming=false;opening.classList.remove('out');const ar=$('arena');ar.classList.remove('zoomin');void ar.offsetWidth;ar.classList.add('zoomin');kickoff();setTimeout(()=>audio.whistle(),reduced?0:900);},reduced?0:620);}
  video.addEventListener('error',()=>{if(mode==='opening'&&(clipPending||!video.hidden))fallbackIntro();});
  $('skipIntro').onclick=zoomIn;
  function goal(who){
@@ -658,7 +688,7 @@ const RinkAudio=(()=>{
   if(mode==='count'){
    positionPlayer(field,dt||C.step);
    const left=phaseEnd-clock;
-   if(left<=0){launch(field);$('period').textContent=field.dir===1?'ANGELINAS ANSTOSS':'MAXIS ANSTOSS';setMode('play');acc=0;audio.count(true);}
+   if(left<=0){launch(field);$('period').textContent=field.dir===1?'ANGELINAS ANSTOSS':'MAXIS ANSTOSS';setMode('play');acc=0;audio.whistle();}
    else{
     const n=Math.ceil(left/.73),label=String(Math.min(3,n));
     if(lastTick!==label+(field.dir===1?'ANGELINAS ANSTOSS':'MAXIS ANSTOSS')){banner(label,field.dir===1?'ANGELINAS ANSTOSS':'MAXIS ANSTOSS');audio.count();}
