@@ -31,7 +31,42 @@ h2{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-
 @keyframes dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 .m.cta{cursor:pointer;animation:mIn .35s cubic-bezier(.2,1.4,.4,1) both,ring 1.6s 1s infinite}
 @keyframes ring{0%{box-shadow:0 0 0 0 #25d36699}70%{box-shadow:0 0 0 14px #25d36600}100%{box-shadow:0 0 0 0 #25d36600}}
-#tapHint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);text-align:center;font-size:13px;font-weight:600;color:#54656f;opacity:0;transition:opacity .5s}
+#tapHint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 70px);text-align:center;font-size:13px;font-weight:600;color:#54656f;opacity:0;transition:opacity .5s}
+#lock{background:radial-gradient(120% 70% at 30% 10%,#3b2a6b,#14102a 55%,#05050c);color:#fff;align-items:center;touch-action:none}
+.lk-t{margin-top:calc(env(safe-area-inset-top) + 70px);font-size:92px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.lk-d{font-size:19px;font-weight:500;opacity:.9;margin-top:6px}
+.note-c{width:calc(100% - 28px);margin-top:auto;margin-bottom:28px;background:#ffffff38;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border-radius:22px;padding:12px 14px;opacity:0;transform:translateY(-20px) scale(.95);transition:all .6s cubic-bezier(.2,1.3,.4,1)}
+.note-c.on{opacity:1;transform:none}
+.nh{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;opacity:.8}.nh i{margin-left:auto;font-style:normal;font-weight:400}
+.wa{width:20px;height:20px;border-radius:6px;background:#25d366;display:grid;place-items:center}.wa svg{width:16px;height:16px}
+.note-c b{display:block;font-size:15px;margin-top:6px}.note-c p{font-size:15px;line-height:1.3;opacity:.95}
+.lk-u{font-size:14px;font-weight:500;opacity:.75;margin-bottom:12px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.lk-bar{width:134px;height:5px;border-radius:3px;background:#fff;margin-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+#inp{display:flex;align-items:center;gap:8px;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);background:#f6f6f6}
+#inp .f{flex:1;min-height:36px;border-radius:18px;background:#fff;border:1px solid #0000001a;padding:8px 14px;font-size:16px;line-height:1.25;color:#111b21}
+#inp .f:empty::before{content:"Nachricht";color:#8696a0}
+#inp .f.typ::after{content:"";display:inline-block;width:2px;height:18px;background:#25d366;vertical-align:-3px;margin-left:1px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#inp .snd{width:36px;height:36px;border-radius:50%;background:#25d366;display:grid;place-items:center;transition:transform .15s}
+#inp .snd svg{width:18px;height:18px}#inp .snd.p{transform:scale(.82)}
+.endc{margin-top:auto;text-align:center;font-size:14px;opacity:.7}
+.bp{margin:auto 0;background:#fff;color:#1d1d1f;border-radius:24px;overflow:hidden;box-shadow:0 30px 60px #0008;transform:translateY(-120%);opacity:0}
+.sl.on .bp{animation:bpIn 1.3s cubic-bezier(.2,1,.3,1) .5s forwards}
+@keyframes bpIn{to{transform:none;opacity:1}}
+.bp .hd{background:#ff2d55;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.08em}
+.bp .rt{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+.bp .rt b{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1}.bp .rt span{display:block;font-size:12px;color:#8e8e93;margin-top:4px}
+.bp .rt svg{width:34px;height:34px}
+.bp .gr{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;padding:12px 20px 16px;border-bottom:2px dashed #e5e5ea}
+.bp .gr div{font-size:11px;color:#8e8e93;font-weight:600;letter-spacing:.05em}.bp .gr div b{display:block;font-size:16px;color:#1d1d1f;letter-spacing:0;margin-top:2px}
+.bp .bc{height:56px;margin:14px 20px 18px;background:repeating-linear-gradient(90deg,#1d1d1f 0 2px,#fff 2px 4px,#1d1d1f 4px 7px,#fff 7px 8px,#1d1d1f 8px 9px,#fff 9px 12px)}
+.stampOk{position:absolute;right:40px;top:64%;border:4px solid #30d158;color:#30d158;background:#fffe;font-size:26px;font-weight:900;padding:4px 12px;border-radius:12px;transform:rotate(-12deg) scale(2.5);opacity:0}
+.sl.on .stampOk{animation:stp .5s cubic-bezier(.3,1.6,.5,1) 2.2s forwards}
+@keyframes stp{to{transform:rotate(-12deg) scale(1);opacity:1}}
+.swh{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 20px);text-align:center;font-size:14px;font-weight:600;opacity:0;transition:opacity .6s}
+.swh.on{opacity:.8}
+.code{user-select:text;-webkit-user-select:text;font-size:11px;background:#fff2;border-radius:10px;padding:8px;margin-top:10px;word-break:break-all}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50;transition:opacity .45s}
 
 /* Swipe */
@@ -129,13 +164,20 @@ h2{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-
 </head>
 <body>
 
-<section class="scr on" id="chat">
+<section class="scr on" id="lock">
+  <div class="lk-t" id="lkT">21:00</div><div class="lk-d" id="lkD">Montag, 21. Dezember</div>
+  <div class="note-c" id="lkN"><div class="nh"><span class="wa"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z"/><path fill="#25d366" d="M9.3 7.6c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.5l-.5.6c-.1.1-.2.3 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.1-.2.3-.2.5-.1l1.6.8c.2.1.3.2.3.4 0 .5-.2 1.3-1 1.7-.7.4-1.7.4-3.4-.4-1.9-.9-3.4-2.7-3.9-3.8-.5-1.1-.2-2.2.3-2.7.2-.3.3-.3.4-.3z"/></svg></span>WHATSAPP<i>jetzt</i></div><b>Maxi</b><p>Weißt du noch, was du mir geschrieben hast?</p></div>
+  <div class="lk-u">Zum Öffnen nach oben wischen</div><div class="lk-bar"></div>
+</section>
+
+<section class="scr" id="chat">
   <div class="bar">
     <svg viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="#007aff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <img src="../ranking/maxi.png" alt=""><div><b>Maxi</b><span id="cStat">online</span></div>
   </div>
   <div id="msgs"></div>
   <div id="tapHint">Tipp auf meine Nachricht</div>
+  <div id="inp"><div class="f" id="fld"></div><div class="snd" id="snd"><svg viewBox="0 0 24 24"><path fill="#fff" d="M3.4 20.4l17.4-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.4-1.2 1.1L4 11l9 1-9 1-1.8 6.3c-.2.7.5 1.4 1.2 1.1z"/></svg></div></div>
 </section>
 
 <section class="scr" id="swipe">
@@ -162,7 +204,7 @@ h2{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-
   <canvas id="cv"></canvas>
   <div id="cap" class="out"><div class="eyebrow" id="capE"></div><h2 id="capH"></h2><p id="capP"></p></div>
   <div id="leg"><div class="n" id="legN">1</div><img id="legI" alt=""><div><b id="legT"></b><span id="legS"></span></div></div>
-  <div id="up"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg>Nach oben wischen für unser Reise-Wrapped</div>
+  <div id="up"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg>Nach oben wischen zur Auswertung</div>
 </section>
 
 <section class="scr" id="wrap">
@@ -180,30 +222,30 @@ h2{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-
 const $=id=>document.getElementById(id);
 const U=id=>`https://images.unsplash.com/${id.includes('/')?id:'photo-'+id}?auto=format&fit=crop&w=900&h=1200&q=72`;
 const D=[
- {n:'Brasilien',c:'Rio de Janeiro',t:'Zuckerhut, Copacabana und Caipirinha',id:'1544989164-31dc3c645987',la:-22.95,lo:-43.2,iso:'076'},
- {n:'Japan',c:'Tokio & Kyoto',t:'Neon-Nächte, Ramen und Tempel',id:'1601042879364-f3947d3f9c16',la:35.68,lo:139.69,iso:'392'},
- {n:'Norwegen',c:'Lofoten',t:'Fjorde, rote Hütten, Polarlichter',id:'1602836948295-14b195efa63d',la:68.2,lo:13.6,iso:'578'},
- {n:'Ägypten',c:'Gizeh & Nil',t:'Pyramiden, Sphinx, Nilkreuzfahrt',id:'1568322445389-f64ac2515020',la:29.98,lo:31.13,iso:'818'},
- {n:'Griechenland',c:'Santorini',t:'Sonnenuntergang in Oia',id:'1613395877344-13d4a8e0d49e',la:36.46,lo:25.38,iso:'300'},
- {n:'Thailand',c:'Phi Phi & Bangkok',t:'Longtail-Boote und Streetfood',id:'1673407437172-a8d36d97b838',la:7.74,lo:98.77,iso:'764'},
- {n:'Island',c:'Ringstraße',t:'Wasserfälle, Gletscher, Blue Lagoon',id:'1513883524931-aaab83bcb19b',la:64.15,lo:-21.94,iso:'352'},
- {n:'Russland',c:'Moskau',t:'Roter Platz und Basilius-Kathedrale',id:'1513326738677-b964603b136d',la:55.75,lo:37.62,iso:'643'},
- {n:'Malediven',c:'Atolle',t:'Bungalow direkt überm Wasser',id:'1758717152007-6a2eb7299409',la:3.2,lo:73.22,iso:'462'},
- {n:'Südkorea',c:'Seoul',t:'Paläste, K-Food und Karaoke',id:'1599033769063-fcd3ef816810',la:37.57,lo:126.98,iso:'410'},
- {n:'Kroatien',c:'Dubrovnik',t:'Altstadt, Adria und Inselhopping',id:'1603551664565-1b3c3dd61075',la:42.65,lo:18.09,iso:'191'},
- {n:'Mexiko',c:'Tulum & Yucatán',t:'Cenoten, Maya-Ruinen, Tacos',id:'1605216663980-b7ca6e9f2451',la:20.21,lo:-87.46,iso:'484'},
- {n:'China',c:'Peking',t:'Auf der Chinesischen Mauer laufen',id:'flagged/photo-1552553030-837c9c2b0fac',la:40.43,lo:116.57,iso:'156'},
- {n:'Italien',c:'Amalfiküste',t:'Pasta, Limoncello, Meerblick',id:'1561956021-947f09ae0101',la:40.63,lo:14.48,iso:'380'},
- {n:'Australien',c:'Sydney',t:'Opera House, Surfen, Kängurus',id:'1549180030-48bf079fb38a',la:-33.86,lo:151.21,iso:'036'},
- {n:'Finnland',c:'Lappland',t:'Schneehütte und Rentiere',id:'1770281151839-51fcd6c94439',la:66.5,lo:25.7,iso:'246'},
- {n:'Indonesien',c:'Bali',t:'Reisterrassen, Dschungel, Strand',id:'1559628233-eb1b1a45564b',la:-8.41,lo:115.19,iso:'360'},
- {n:'Frankreich',c:'Paris',t:'Croissants am Eiffelturm',id:'1511739001486-6bfe10ce785f',la:48.86,lo:2.35,iso:'250'},
- {n:'Peru',c:'Machu Picchu',t:'Inka-Ruinen über den Wolken',id:'1664387518989-bb1d8574f078',la:-13.16,lo:-72.55,iso:'604'},
- {n:'Marokko',c:'Marrakesch',t:'Souks, Riads und Wüstennacht',id:'1569440703456-29b9c31765ca',la:31.63,lo:-7.99,iso:'504'},
- {n:'Neuseeland',c:'Milford Sound',t:'Fjorde und Herr-der-Ringe-Kulisse',id:'1584877161648-bb58a3cf4e13',la:-44.67,lo:167.93,iso:'554'},
- {n:'Schweiz',c:'Zermatt',t:'Hütte unterm Matterhorn',id:'1571274834067-3a24675547b4',la:46.02,lo:7.75,iso:'756'},
- {n:'Südafrika',c:'Kapstadt',t:'Tafelberg, Safari, Pinguine',id:'1672705989209-942e15c1c485',la:-33.92,lo:18.42,iso:'710'},
- {n:'Kanada',c:'Banff',t:'Türkiser Bergsee in den Rockies',id:'1579455997916-663bf4d63e93',la:51.32,lo:-116.18,iso:'124'}
+ {n:'Brasilien',ap:'GIG',c:'Rio de Janeiro',t:'Zuckerhut, Copacabana und Caipirinha',id:'1544989164-31dc3c645987',la:-22.95,lo:-43.2,iso:'076'},
+ {n:'Japan',ap:'HND',c:'Tokio & Kyoto',t:'Neon-Nächte, Ramen und Tempel',id:'1601042879364-f3947d3f9c16',la:35.68,lo:139.69,iso:'392'},
+ {n:'Norwegen',ap:'BOO',c:'Lofoten',t:'Fjorde, rote Hütten, Polarlichter',id:'1602836948295-14b195efa63d',la:68.2,lo:13.6,iso:'578'},
+ {n:'Ägypten',ap:'CAI',c:'Gizeh & Nil',t:'Pyramiden, Sphinx, Nilkreuzfahrt',id:'1568322445389-f64ac2515020',la:29.98,lo:31.13,iso:'818'},
+ {n:'Griechenland',ap:'JTR',c:'Santorini',t:'Sonnenuntergang in Oia',id:'1613395877344-13d4a8e0d49e',la:36.46,lo:25.38,iso:'300'},
+ {n:'Thailand',ap:'BKK',c:'Phi Phi & Bangkok',t:'Longtail-Boote und Streetfood',id:'1673407437172-a8d36d97b838',la:7.74,lo:98.77,iso:'764'},
+ {n:'Island',ap:'KEF',c:'Ringstraße',t:'Wasserfälle, Gletscher, Blue Lagoon',id:'1513883524931-aaab83bcb19b',la:64.15,lo:-21.94,iso:'352'},
+ {n:'Russland',ap:'SVO',c:'Moskau',t:'Roter Platz und Basilius-Kathedrale',id:'1513326738677-b964603b136d',la:55.75,lo:37.62,iso:'643'},
+ {n:'Malediven',ap:'MLE',c:'Atolle',t:'Bungalow direkt überm Wasser',id:'1758717152007-6a2eb7299409',la:3.2,lo:73.22,iso:'462'},
+ {n:'Südkorea',ap:'ICN',c:'Seoul',t:'Paläste, K-Food und Karaoke',id:'1599033769063-fcd3ef816810',la:37.57,lo:126.98,iso:'410'},
+ {n:'Kroatien',ap:'DBV',c:'Dubrovnik',t:'Altstadt, Adria und Inselhopping',id:'1603551664565-1b3c3dd61075',la:42.65,lo:18.09,iso:'191'},
+ {n:'Mexiko',ap:'CUN',c:'Tulum & Yucatán',t:'Cenoten, Maya-Ruinen, Tacos',id:'1605216663980-b7ca6e9f2451',la:20.21,lo:-87.46,iso:'484'},
+ {n:'China',ap:'PEK',c:'Peking',t:'Auf der Chinesischen Mauer laufen',id:'flagged/photo-1552553030-837c9c2b0fac',la:40.43,lo:116.57,iso:'156'},
+ {n:'Italien',ap:'NAP',c:'Amalfiküste',t:'Pasta, Limoncello, Meerblick',id:'1561956021-947f09ae0101',la:40.63,lo:14.48,iso:'380'},
+ {n:'Australien',ap:'SYD',c:'Sydney',t:'Opera House, Surfen, Kängurus',id:'1549180030-48bf079fb38a',la:-33.86,lo:151.21,iso:'036'},
+ {n:'Finnland',ap:'RVN',c:'Lappland',t:'Schneehütte und Rentiere',id:'1770281151839-51fcd6c94439',la:66.5,lo:25.7,iso:'246'},
+ {n:'Indonesien',ap:'DPS',c:'Bali',t:'Reisterrassen, Dschungel, Strand',id:'1559628233-eb1b1a45564b',la:-8.41,lo:115.19,iso:'360'},
+ {n:'Frankreich',ap:'CDG',c:'Paris',t:'Croissants am Eiffelturm',id:'1511739001486-6bfe10ce785f',la:48.86,lo:2.35,iso:'250'},
+ {n:'Peru',ap:'CUZ',c:'Machu Picchu',t:'Inka-Ruinen über den Wolken',id:'1664387518989-bb1d8574f078',la:-13.16,lo:-72.55,iso:'604'},
+ {n:'Marokko',ap:'RAK',c:'Marrakesch',t:'Souks, Riads und Wüstennacht',id:'1569440703456-29b9c31765ca',la:31.63,lo:-7.99,iso:'504'},
+ {n:'Neuseeland',ap:'ZQN',c:'Milford Sound',t:'Fjorde und Herr-der-Ringe-Kulisse',id:'1584877161648-bb58a3cf4e13',la:-44.67,lo:167.93,iso:'554'},
+ {n:'Schweiz',ap:'ZRH',c:'Zermatt',t:'Hütte unterm Matterhorn',id:'1571274834067-3a24675547b4',la:46.02,lo:7.75,iso:'756'},
+ {n:'Südafrika',ap:'CPT',c:'Kapstadt',t:'Tafelberg, Safari, Pinguine',id:'1672705989209-942e15c1c485',la:-33.92,lo:18.42,iso:'710'},
+ {n:'Kanada',ap:'YYC',c:'Banff',t:'Türkiser Bergsee in den Rockies',id:'1579455997916-663bf4d63e93',la:51.32,lo:-116.18,iso:'124'}
 ];
 D.forEach(d=>{d.img=U(d.id);});
 const byN=n=>D.find(d=>d.n===n);
@@ -232,21 +274,43 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const bgm=$('bgm');function music(){try{bgm.volume=1;const p=bgm.play();p&&p.catch(()=>{});}catch{}}
 
+/* Sounds */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch{}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f1,f2,d,v,type='sine',delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
+function click(){const a=ac();if(!a)return;const t=a.currentTime,n=a.createBufferSource(),b=a.createBuffer(1,Math.floor(a.sampleRate*.03),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);n.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=1800+Math.random()*900;const g=a.createGain();g.gain.value=.22;n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);}
+const sSend=()=>{tone(600,1250,.12,.16);};
+const sRecv=()=>{tone(1320,1320,.09,.13);tone(990,990,.16,.11,'sine',.09);};
+/* Lockscreen */
+(()=>{const n=new Date();$('lkT').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  $('lkD').textContent=n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  setTimeout(()=>{$('lkN').classList.add('on');vib([8,40,8]);},900);
+  let y0=null,done=false;const L=$('lock');
+  L.addEventListener('pointerdown',e=>{y0=e.clientY;ac();try{bgm.muted=true;const p=bgm.play();p&&p.then(()=>{bgm.pause();bgm.currentTime=0;bgm.muted=false;}).catch(()=>{bgm.muted=false;});}catch{}});
+  L.addEventListener('pointerup',e=>{if(!done&&y0!==null&&y0-e.clientY>50){done=true;ac();sRecv();L.style.transition='transform .5s cubic-bezier(.5,0,.2,1),opacity .5s';L.style.transform='translateY(-100%)';setTimeout(()=>{show('chat');runChat();},450);}y0=null;});
+})();
 /* Chat */
-function runChat(){
-  const box=$('msgs');box.innerHTML='';let i=0;
-  const next=()=>{
-    if(i>=CHAT.length){$('tapHint').style.opacity=1;return;}
-    const m=CHAT[i++];
-    if(m.day){const d=document.createElement('div');d.className='day';d.textContent=m.day;box.append(d);setTimeout(next,900);return;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runChat(){
+  const box=$('msgs');box.innerHTML='';const fld=$('fld');
+  await sleep(900);
+  for(const m of CHAT){
+    if(m.day){await sleep(900);const d=document.createElement('div');d.className='day';d.textContent=m.day;box.append(d);await sleep(1300);continue;}
     if(m.cta&&!m.h){const n=new Date();m.h=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
-    const add=()=>{const el=document.createElement('div');el.className='m '+m.f+(m.cta?' cta':'');el.innerHTML=`${m.t}<small>${m.h}</small>`;box.append(el);
-      if(m.cta)el.addEventListener('click',()=>openApp(el),{once:true});vib(6);setTimeout(next,m.f==='r'?650:900);};
-    if(m.f==='l'){$('cStat').textContent='schreibt …';const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';box.append(ty);
-      setTimeout(()=>{ty.remove();$('cStat').textContent='online';add();},Math.min(1800,600+m.t.length*14));}
-    else add();
-  };
-  setTimeout(next,500);
+    const el=document.createElement('div');el.className='m '+m.f+(m.cta?' cta':'');el.innerHTML=`${m.t}<small>${m.h}</small>`;
+    if(m.f==='r'){
+      fld.classList.add('typ');const chars=[...m.t];const per=Math.max(28,Math.min(60,1900/chars.length));
+      for(let k=0;k<chars.length;k++){fld.textContent=chars.slice(0,k+1).join('');if(k%2===0)click();await sleep(per*(0.6+Math.random()*.8));}
+      await sleep(350);$('snd').classList.add('p');setTimeout(()=>$('snd').classList.remove('p'),150);
+      fld.classList.remove('typ');fld.textContent='';sSend();box.append(el);vib(6);
+      await sleep(1100+m.t.length*12);
+    }else{
+      $('cStat').textContent='schreibt …';const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';box.append(ty);
+      await sleep(Math.min(3200,1200+m.t.length*25));ty.remove();$('cStat').textContent='online';sRecv();box.append(el);vib(8);
+      if(m.cta){el.addEventListener('click',()=>openApp(el),{once:true});$('tapHint').style.opacity=1;}
+      await sleep(1300+m.t.length*14);
+    }
+  }
 }
 function openApp(el){
   music();vib([10,30,10]);const f=$('flash');
@@ -456,7 +520,7 @@ function plane(x,y,a,s){cx.save();cx.translate(x,y);cx.rotate(a);cx.scale(s,s);c
   cx.lineTo(-12.5,5);cx.lineTo(-10.5,5);cx.lineTo(-8,1.6);cx.lineTo(-2.5,1.6);cx.lineTo(-6,10);cx.lineTo(-3,10);cx.lineTo(2,1.6);cx.lineTo(9,1.6);cx.quadraticCurveTo(13,1.6,12,0);cx.fill();cx.restore();}
 function finish(){
   const c=$('cap');c.classList.add('out');
-  setTimeout(()=>{$('capE').textContent=acts.length>1?'Einmal um die Welt':'Bucketlist';$('capH').textContent=acts.length>1?'Das war unsere Reise':'Deine Reise';$('capP').textContent='';c.classList.remove('out');$('up').style.opacity=1;finale=true;},500);
+  setTimeout(()=>{$('capE').textContent='Unsere Bucketlist';$('capH').textContent=acts.length>1?'So könnte unsere Weltreise aussehen':'So könnte deine Weltreise aussehen';$('capP').textContent='';c.classList.remove('out');$('up').style.opacity=1;finale=true;},500);
 }
 (()=>{let y0=null;const g=$('globe');
   g.addEventListener('pointerdown',e=>{y0=finale?e.clientY:null;});
@@ -464,11 +528,11 @@ function finish(){
 
 /* Wrapped */
 const chip=n=>{const d=byN(n);return `<span class="chip"><img src="${d.img}" alt="" onerror="this.style.opacity=0">${n}</span>`;};
-const GR=['linear-gradient(160deg,#ff2d55,#ff9f0a)','linear-gradient(160deg,#5e5ce6,#0a84ff)','linear-gradient(160deg,#30d158,#0a84ff)','linear-gradient(160deg,#ff375f,#bf5af2)','linear-gradient(160deg,#ff9f0a,#ff2d55)','linear-gradient(160deg,#0a84ff,#64d2ff)'];
+const GR6='linear-gradient(160deg,#1c1c1e,#000)';const GR=['linear-gradient(160deg,#ff2d55,#ff9f0a)','linear-gradient(160deg,#5e5ce6,#0a84ff)','linear-gradient(160deg,#30d158,#0a84ff)','linear-gradient(160deg,#ff375f,#bf5af2)','linear-gradient(160deg,#ff9f0a,#ff2d55)','linear-gradient(160deg,#0a84ff,#64d2ff)'];
 let wi=0,wTimer=0,SL=[];
 function startWrap(){
   const r=stats();SL=[];
-  SL.push({bg:'#000',h:`<div class="k a">TÜRCHEN 21</div><h3 class="a" style="--i:1;font-size:50px">Unser Reise-Wrapped</h3><div class="note a" style="--i:2">${D.length} Länder angeschaut. ${order.length} Smashes. ${sup.size} Super-Likes.</div><div class="big a" style="--i:3;font-size:100px;background:linear-gradient(90deg,#ff2d55,#ff9f0a,#0a84ff);-webkit-background-clip:text;background-clip:text;color:transparent">2027+</div>`});
+  SL.push({bg:'#000',h:`<div class="k a">TÜRCHEN 21</div><h3 class="a" style="--i:1;font-size:50px">Unsere Auswertung</h3><div class="note a" style="--i:2">Wo wollen wir hin – und wo sind wir uns einig?</div><div class="big a" style="--i:3;background:linear-gradient(90deg,#ff2d55,#ff9f0a,#0a84ff);-webkit-background-clip:text;background-clip:text;color:transparent">${order.length}</div><div class="note a" style="--i:4;margin-top:4px">von ${D.length} Ländern hast du gesmasht${sup.size?", "+sup.size+" davon mit Super-Like":""}.</div>`});
   if(r.me){
     SL.push({bg:GR[0],h:`<div class="k a">EUER MATCH</div><h3 class="a" style="--i:1">So ähnlich wollen wir die Welt sehen</h3><div class="big a" style="--i:2"><span class="cnt" data-to="${r.pct}">0</span>%</div><div class="note a" style="--i:3">${r.both.length} Länder wollen wir beide.</div>`});
     if(r.both.length)SL.push({bg:GR[1],h:`<div class="k a">BEIDE SMASH</div><h3 class="a" style="--i:1">Hier sind wir uns einig</h3><div class="chips a" style="--i:2">${r.both.map(chip).join('')}</div>`});
@@ -478,7 +542,8 @@ function startWrap(){
     if(r.top.length>=2){const t=r.top,p=[t[1],t[0],t[2]];SL.push({bg:GR[4],h:`<div class="k a">GEMEINSAM AM HÖCHSTEN</div><h3 class="a" style="--i:1">Unsere Top ${t.length}</h3><div class="pod">${p.map((n,k)=>n?`<div><img src="${byN(n).img}" alt="" onerror="this.style.opacity=0"><b>${n}</b><em>${[2,1,3][k]}</em></div>`:'<div style="visibility:hidden"></div>').join('')}</div>`});}
   }else SL.push({bg:GR[4],h:`<div class="k a">DEINE TOP 3</div><h3 class="a" style="--i:1">Da willst du am meisten hin</h3><div class="chips a" style="--i:2">${order.slice(0,3).map(d=>chip(d.n)).join('')}</div>`});
   const nx=byN(r.me?r.next:order[0].n);
-  SL.push({bg:'#000',fin:1,h:`<div class="reveal"><img src="${nx.img.replace('w=900&h=1200','w=1200&h=1700')}" alt="" onerror="this.style.opacity=0"><div class="sh"></div><div class="txt"><div class="k">${r.me?'UNSER NÄCHSTES REISEZIEL':'DEIN NÄCHSTES REISEZIEL'}</div><div class="nm">${nx.n}</div><div class="note" style="margin-top:8px">${nx.c} · ${nx.t}</div><div id="sent">An Maxi geschickt.</div></div></div><div class="drum" id="drum"></div>`});
+  SL.push({bg:'#000',fin:1,h:`<div class="reveal"><img src="${nx.img.replace('w=900&h=1200','w=1200&h=1700')}" alt="" onerror="this.style.opacity=0"><div class="sh"></div><div class="txt"><div class="k">${r.me?'UNSER ERSTES GROSSES REISEZIEL':'DEIN ERSTES GROSSES REISEZIEL'}</div><div class="nm">${nx.n}</div><div class="note" style="margin-top:8px">${nx.c} · ${nx.t}</div><div class="note" style="margin-top:10px;font-weight:700">${r.me?'Das steht bei uns beiden ganz oben. Also geht’s da zuerst hin.':''}</div><div id="sent">An Maxi geschickt.</div>${IS_MAXI?'<div class="code" id="mcode"></div>':''}</div></div><div class="drum" id="drum"></div><div class="swh" id="swh">Weiterwischen</div>`});
+  SL.push({bg:GR6,end:1,h:`<div class="k a">DEAL?</div><h3 class="a" style="--i:1;font-size:30px">„Ja kannst du ja und in drei Jahren legen wir los“</h3><div class="note a" style="--i:2">Hast du geschrieben. Ich nehm dich beim Wort.</div><div class="bp"><div class="hd"><span>BOARDING PASS</span><span>IN 3 JAHREN</span></div><div class="rt"><div><b>FRA</b><span>Frankfurt</span></div><svg viewBox="0 0 24 24"><path fill="#ff2d55" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg><div style="text-align:right"><b>${nx.ap}</b><span>${nx.c}</span></div></div><div class="gr"><div>PASSAGIERE<b>Angelina & Maxi</b></div><div>ZIEL<b>${nx.n}</b></div><div>ABFLUG<b>${new Date().getFullYear()+3}</b></div><div>SITZ<b>21A · 21B</b></div></div><div class="bc"></div></div><div class="stampOk">BESTÄTIGT</div><div class="endc a" style="--i:6">Ende. Wisch zurück, um alles nochmal zu sehen.</div>`});
   $('wBars').innerHTML=SL.map(()=>'<i><b></b></i>').join('');
   $('wStage').innerHTML=SL.map(x=>`<div class="sl" style="background:${x.bg}">${x.h}</div>`).join('');
   show('wrap');wi=-1;goW(0);
@@ -491,20 +556,21 @@ function goW(i){
   const el=$('wStage').children[i];
   el.querySelectorAll('.cnt').forEach(c=>{const to=+c.dataset.to,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/1500);c.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);};setTimeout(()=>requestAnimationFrame(f),500);});
   if(SL[i].fin){finalReveal(el);return;}
+  if(SL[i].end){$('wBars').children[i].firstChild.style.width='100%';setTimeout(()=>{if(wi!==i)return;confetti(140);vib([20,40,60]);tone(523,523,.18,.12);tone(659,659,.18,.12,'sine',.12);tone(784,784,.45,.12,'sine',.24);},2300);return;}
   const bar=$('wBars').children[i].firstChild;requestAnimationFrame(()=>{bar.style.transition='width 6.5s linear';bar.style.width='100%';});
   wTimer=setTimeout(()=>goW(i+1),6500);
 }
 (()=>{let x0=null,y0=0;const s=$('wStage');
   s.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;});
   s.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
-    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))goW(dx<0?wi+1:wi-1);
-    else if(Math.abs(dx)<10&&Math.abs(dy)<10&&!(SL[wi]&&SL[wi].fin))goW(e.clientX<innerWidth*.3?wi-1:wi+1);});})();
-let sentOnce=false;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0&&SL[wi]&&SL[wi].fin&&!revDone)return;goW(dx<0?wi+1:wi-1);}
+    else if(Math.abs(dx)<10&&Math.abs(dy)<10&&!(SL[wi]&&(SL[wi].end||(SL[wi].fin&&!revDone))))goW(e.clientX<innerWidth*.3?wi-1:wi+1);});})();
+let sentOnce=false,revDone=false;
 function finalReveal(el){
-  $('wBars').lastChild.firstChild.style.width='100%';
+  $('wBars').children[wi].firstChild.style.width='100%';
   const rv=el.querySelector('.reveal'),dr=el.querySelector('#drum');rv.classList.remove('go');
   const w=['Und unser','Und unser nächstes','Und unser nächstes Reiseziel …'];let k=0;dr.style.transition='none';dr.style.opacity=1;dr.textContent='';
-  const step=()=>{dr.textContent=w[k++];vib(15);if(k<w.length)setTimeout(step,750);else setTimeout(()=>{dr.style.transition='opacity .4s';dr.style.opacity=0;rv.classList.add('go');setTimeout(()=>confetti(170),650);vib([20,40,60]);if(!sentOnce){sentOnce=true;sendAll();}},950);};
+  const step=()=>{dr.textContent=w[k++];vib(15);if(k<w.length)setTimeout(step,750);else setTimeout(()=>{dr.style.transition='opacity .4s';dr.style.opacity=0;rv.classList.add('go');setTimeout(()=>{revDone=true;const h=el.querySelector('#swh');if(h)h.classList.add('on');},2600);setTimeout(()=>confetti(170),650);vib([20,40,60]);if(!sentOnce){sentOnce=true;sendAll();}},950);};
   setTimeout(step,350);
 }
 /* Konfetti */
@@ -528,10 +594,10 @@ async function sendAll(){
   const r=stats();
   const txt=(IS_MAXI?'MAXI-AUSWAHL (zum Einbauen)\n':'Angelinas Bucketlist\n')+'\nRanking: '+order.map((d,i)=>`${i+1}. ${d.n}`).join(', ')+'\nSuper-Likes: '+([...sup].join(', ')||'–')+'\nNee: '+(nope.map(d=>d.n).join(', ')||'–')+(r.me?`\n\nMatch: ${r.pct}%\nBeide: ${r.both.join(', ')||'–'}\nNur sie: ${r.onlyHer.join(', ')||'–'}\nNur Maxi: ${r.onlyMe.join(', ')||'–'}\nNächstes Ziel: ${r.next}`:'')+'\n\nCODE:'+JSON.stringify({order:order.map(d=>d.n),sup:[...sup]});
   try{await fetch('https://ntfy.sh/maxis-koffer-angelina-2512',{method:'POST',body:txt,headers:{Title:IS_MAXI?'Tuerchen 21: Maxis Auswahl':'Tuerchen 21: Bucketlist'}});const s=$('sent');if(s)s.style.opacity=.8;}catch{}
+  const mc=$('mcode');if(mc)mc.textContent='CODE:'+JSON.stringify({order:order.map(d=>d.n),sup:[...sup]});
 }
 
 /* Start */
 if(IS_MAXI){show('swipe');renderDeck(true);$('swE').textContent='Maxis Auswahl';}
-else runChat();
 </script>
 </body></html>
