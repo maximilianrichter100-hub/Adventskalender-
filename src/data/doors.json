@@ -57,7 +57,7 @@
   {"day": 17, "locationId": "home", "slot": 8, "type": "whoofus", "title": "Wer von uns beiden?"},
   {"day": 18, "locationId": "newyork", "slot": 8, "type": "lovenote", "title": "Türchen 18"},
   {"day": 19, "locationId": "newyork", "slot": 9, "type": "flowershop", "title": "Blumen für dich"},
-  {"day": 20, "locationId": "home", "slot": 10, "type": "comingsoon", "title": "Türchen 20", "text": "Hier wartet bald etwas für dich."},
+  {"day": 20, "locationId": "home", "slot": 10, "type": "airhockey", "title": "Air Hockey"},
   {"day": 21, "locationId": "home", "slot": 11, "type": "comingsoon", "title": "Türchen 21", "text": "Hier wartet bald etwas für dich."},
   {"day": 22, "locationId": "newyork", "slot": 10, "type": "comingsoon", "title": "Türchen 22", "text": "Hier wartet bald etwas für dich."},
   {"day": 23, "locationId": "newyork", "slot": 11, "type": "comingsoon", "title": "Fast geschafft", "text": "Hier wartet bald etwas für dich."},
