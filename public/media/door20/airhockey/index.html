@@ -215,8 +215,25 @@ html,body{height:100%;overflow:hidden;background:#0c1420}
 .toolbar button{pointer-events:auto;width:44px;height:44px;min-height:44px;border-radius:50%;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px #0003}
 #footerText{display:none}
 .opening video{object-fit:cover}
+
+/* ── Türchen geht auf ── */
+#doorOpen{position:fixed;inset:0;z-index:60;perspective:1400px;pointer-events:none;display:flex}
+#doorOpen .leaf{flex:1;position:relative;background:#e10600;overflow:hidden;box-shadow:inset 0 0 0 10px #fff,inset 0 0 0 13px #e10600,inset 0 0 0 15px #fff8;backface-visibility:hidden}
+#doorOpen .l{transform-origin:left center;animation:dl 1.25s cubic-bezier(.6,0,.25,1) .95s forwards}
+#doorOpen .r{transform-origin:right center;animation:dr 1.25s cubic-bezier(.6,0,.25,1) .95s forwards}
+#doorOpen .leaf::before{content:"";position:absolute;top:0;bottom:0;width:26px;background:#fff;box-shadow:0 0 0 3px #ffd6d3}
+#doorOpen .l::before{right:-13px}#doorOpen .r::before{left:-13px}
+#doorOpen .leaf::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 13px);height:26px;background:#fff;box-shadow:0 0 0 3px #ffd6d3}
+#doorOpen .num{position:absolute;top:50%;left:50%;z-index:2;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;background:#fff;color:#e10600;display:grid;place-items:center;font:400 64px/1 RinkSeven,system-ui;box-shadow:0 10px 30px #0004;animation:dn .9s cubic-bezier(.5,0,.2,1) .55s forwards}
+#doorOpen .num small{display:block;font:700 11px/1 system-ui;letter-spacing:.2em;margin-top:-26px}
+#doorOpen::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0,#fff0 60%);opacity:0;animation:dg 1.2s ease .95s}
+@keyframes dl{to{transform:rotateY(-105deg);filter:brightness(.6)}}
+@keyframes dr{to{transform:rotateY(105deg);filter:brightness(.6)}}
+@keyframes dn{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+@keyframes dg{40%{opacity:.9}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#doorOpen{display:none}}
 </style></head>
-<body><!-- Optional intro: set data-intro-src on #game to intro.mp4 and put the MP4 beside this HTML. --><main id="game" data-mode="intro" data-intro-src="intro.mp4">
+<body><div id="doorOpen" aria-hidden="true"><div class="leaf l"></div><div class="leaf r"></div><div class="num"><span><small>TÜRCHEN</small>20</span></div></div><!-- Optional intro: set data-intro-src on #game to intro.mp4 and put the MP4 beside this HTML. --><main id="game" data-mode="intro" data-intro-src="intro.mp4">
  <header class="scoreboard" aria-label="Spielstand">
   <div class="home"><img class="av" src="../../ranking/angelina.png" alt=""><span class="score-name">Angelina</span><strong id="youScore">0</strong></div>
   <div class="score-center"><span>BIS 3</span><b id="period">TORE</b></div>
@@ -241,7 +258,7 @@ html,body{height:100%;overflow:hidden;background:#0c1420}
    </div>
   </section>
   <section id="opening" class="opening" hidden aria-label="Match-Intro">
-    <video id="introVideo" playsinline muted preload="auto" poster="intro-poster.jpg" hidden></video>
+    <video id="introVideo" playsinline preload="auto" poster="intro-poster.jpg" hidden></video>
     <div id="openingTitle" class="opening-title"><span>NEW YORK · WINTER CLASSIC</span><strong>Angelina</strong><small>gegen</small><strong>Maxi</strong><b>WER ZUERST 3 TORE SCHIESST</b></div><div id="openingTag" class="opening-tag" hidden><b>Angelina</b><i>vs</i><b>Maxi</b></div>
     <button id="skipIntro" class="skip" type="button">Überspringen</button>
   </section>
@@ -627,15 +644,15 @@ const RinkAudio=(()=>{
    speechSynthesis.cancel();if(!muted)speechSynthesis.speak(u);}catch{}
  }
  function start(){
-  audioOn();if(!clipSeen)speak();
+  audioOn();
   if(clipSeen){kickoff();return;}
   clipSeen=true;setMode('opening');
   const src=main.dataset.introSrc.trim();
   if(!src){fallbackIntro();return;}
-  $('openingTitle').hidden=true;video.hidden=false;video.muted=true;if(!video.getAttribute('src'))video.src=src;
+  $('openingTitle').hidden=true;video.hidden=false;video.muted=muted;video.volume=1;if(!video.getAttribute('src'))video.src=src;
   // Playback is initiated by the same tap as Start; failure never delays the match.
   clipPending=true;clipTimer=setTimeout(fallbackIntro,9000);
-  video.play().then(()=>{if(mode!=='opening'||!clipPending){video.pause();return;}clipPending=false;clearTimeout(clipTimer);clipTimer=setTimeout(zoomIn,20000);video.hidden=false;$('openingTitle').hidden=true;$('openingTag').hidden=false;}).catch(()=>{if(clipPending)fallbackIntro();});
+  video.play().then(()=>{if(mode!=='opening'||!clipPending){video.pause();return;}clipPending=false;clearTimeout(clipTimer);clipTimer=setTimeout(zoomIn,20000);video.hidden=false;$('openingTitle').hidden=true;$('openingTag').hidden=false;}).catch(()=>{if(!clipPending)return;video.muted=true;video.play().then(()=>{if(mode!=='opening'||!clipPending){video.pause();return;}clipPending=false;clearTimeout(clipTimer);clipTimer=setTimeout(zoomIn,20000);}).catch(()=>{if(clipPending)fallbackIntro();});});
  }
  video.addEventListener('ended',()=>{if(mode==='opening')zoomIn();});
  let zooming=false;
@@ -744,7 +761,8 @@ const RinkAudio=(()=>{
   for(const b of main.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b===e));
  };
  $('start').onclick=start;$('rematch').onclick=()=>{audioOn();kickoff();};$('choose').onclick=resetHome;$('backHome').onclick=resetHome;$('pause').onclick=pause;$('resume').onclick=pause;
- $('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Ton und Musik an':'Ton und Musik aus');$('sound').querySelector('span').textContent=muted?'Stumm':'Ton';audio.mute(muted);if(!muted){audioOn();audio.music(['count','play','goal'].includes(mode));audio.count();}};
+ setTimeout(()=>{const d=document.getElementById('doorOpen');if(d)d.remove();},2600);
+$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Ton und Musik an':'Ton und Musik aus');$('sound').querySelector('span').textContent=muted?'Stumm':'Ton';audio.mute(muted);if(!muted){audioOn();audio.music(['count','play','goal'].includes(mode));audio.count();}};
  setServe(field);fit();setMode('intro');
  {const src=main.dataset.introSrc.trim();if(src){video.src=src;try{video.load()}catch{}}}
 })();
