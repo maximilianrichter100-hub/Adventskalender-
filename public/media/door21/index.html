@@ -32,6 +32,14 @@ h2{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-
 .m.cta{cursor:pointer;animation:mIn .35s cubic-bezier(.2,1.4,.4,1) both,ring 1.6s 1s infinite}
 @keyframes ring{0%{box-shadow:0 0 0 0 #25d36699}70%{box-shadow:0 0 0 14px #25d36600}100%{box-shadow:0 0 0 0 #25d36600}}
 #tapHint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 70px);text-align:center;font-size:13px;font-weight:600;color:#54656f;opacity:0;transition:opacity .5s}
+#sound{background:radial-gradient(120% 70% at 50% 30%,#2b2350,#0b0a18 60%,#05050c);color:#fff;align-items:center;touch-action:none;text-align:center;padding:0 30px}
+#sound h2{color:#fff;font-size:34px;margin-top:22px}#sound p{font-size:17px;opacity:.8;margin-top:8px;line-height:1.35}
+.spk{margin-top:calc(env(safe-area-inset-top) + 150px);width:120px;height:120px;border-radius:50%;background:#ffffff1f;display:grid;place-items:center}
+.spk svg{width:70px;height:70px}.spk .w1,.spk .w2{opacity:.35}
+.spk.play{animation:spk .5s ease 3}.spk.play .w1{animation:wv1 .5s 3}.spk.play .w2{animation:wv1 .5s .1s 3}
+@keyframes spk{50%{transform:scale(1.12);background:#30d15855}}
+@keyframes wv1{50%{opacity:1}}
+#sound .lk-u{margin-top:auto}
 #lock{background:radial-gradient(120% 70% at 30% 10%,#3b2a6b,#14102a 55%,#05050c);color:#fff;align-items:center;touch-action:none}
 .lk-t{margin-top:calc(env(safe-area-inset-top) + 70px);font-size:92px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .lk-d{font-size:19px;font-weight:500;opacity:.9;margin-top:6px}
@@ -205,7 +213,15 @@ h2{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-
 </head>
 <body>
 
-<section class="scr on" id="lock">
+<section class="scr on" id="sound">
+  <div class="spk" id="spk"><svg viewBox="0 0 64 64"><path fill="#fff" d="M10 24h10l14-12v40L20 40H10z"/><path class="w1" d="M42 24a11 11 0 0 1 0 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path class="w2" d="M48 17a20 20 0 0 1 0 30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+  <h2 id="sdH">Ton an?</h2>
+  <p id="sdP">Mach lauter und schalt den Stummschalter aus.</p>
+  <div class="lk-u" id="sdU">Nach oben wischen für den Soundcheck</div><div class="lk-bar"></div>
+</section>
+<audio id="tst" src="test.mp3" preload="auto"></audio>
+
+<section class="scr" id="lock">
   <div class="lk-t" id="lkT">21:00</div><div class="lk-d" id="lkD">Montag, 21. Dezember</div>
   <div class="note-c" id="lkN"><div class="nh"><span class="wa"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z"/><path fill="#25d366" d="M9.3 7.6c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.5l-.5.6c-.1.1-.2.3 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.1-.2.3-.2.5-.1l1.6.8c.2.1.3.2.3.4 0 .5-.2 1.3-1 1.7-.7.4-1.7.4-3.4-.4-1.9-.9-3.4-2.7-3.9-3.8-.5-1.1-.2-2.2.3-2.7.2-.3.3-.3.4-.3z"/></svg></span>WHATSAPP<i>jetzt</i></div><b>Maxi</b><p>Weißt du noch, was du mir geschrieben hast?</p></div>
   <div class="lk-u">Zum Öffnen nach oben wischen</div><div class="lk-bar"></div>
@@ -322,10 +338,19 @@ function tone(f1,f2,d,v,type='sine',delay=0){const a=ac();if(!a)return;const t=a
 function click(){const a=ac();if(!a)return;const t=a.currentTime,n=a.createBufferSource(),b=a.createBuffer(1,Math.floor(a.sampleRate*.03),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);n.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=1800+Math.random()*900;const g=a.createGain();g.gain.value=.22;n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);}
 const sSend=()=>{tone(600,1250,.12,.16);};
 const sRecv=()=>{tone(1320,1320,.09,.13);tone(990,990,.16,.11,'sine',.09);};
+/* Soundcheck */
+(()=>{const S=$('sound'),tst=$('tst');let y0=null,step=0;
+  const play=()=>{try{tst.currentTime=0;const p=tst.play();p&&p.catch(()=>{});}catch{}ac();const k=$('spk');k.classList.remove('play');void k.offsetWidth;k.classList.add('play');vib([20,30,20]);};
+  $('spk').addEventListener('click',play);
+  S.addEventListener('pointerdown',e=>{y0=e.clientY;});
+  S.addEventListener('pointerup',e=>{if(y0===null)return;const up=y0-e.clientY>50;y0=null;if(!up)return;
+    if(step===0){step=1;play();setTimeout(()=>{$('sdH').textContent='Hörst du das?';$('sdP').textContent='Wenn nicht: lauter machen und auf den Lautsprecher tippen.';$('sdU').textContent='Gehört? Dann nochmal nach oben wischen';},500);}
+    else{step=2;S.style.transition='transform .5s cubic-bezier(.5,0,.2,1),opacity .5s';S.style.transform='translateY(-100%)';setTimeout(()=>{show('lock');},450);}});
+})();
 /* Lockscreen */
 (()=>{const n=new Date();$('lkT').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   $('lkD').textContent=n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-  setTimeout(()=>{$('lkN').classList.add('on');vib([8,40,8]);},900);
+  const lkObs=new MutationObserver(()=>{if($('lock').classList.contains('on')){lkObs.disconnect();setTimeout(()=>{$('lkN').classList.add('on');vib([8,40,8]);sRecv();},900);}});lkObs.observe($('lock'),{attributes:true});
   let y0=null,done=false;const L=$('lock');
   L.addEventListener('pointerdown',e=>{y0=e.clientY;ac();try{bgm.muted=true;const p=bgm.play();p&&p.then(()=>{bgm.pause();bgm.currentTime=0;bgm.muted=false;}).catch(()=>{bgm.muted=false;});}catch{}});
   L.addEventListener('pointerup',e=>{if(!done&&y0!==null&&y0-e.clientY>50){done=true;ac();sRecv();L.style.transition='transform .5s cubic-bezier(.5,0,.2,1),opacity .5s';L.style.transform='translateY(-100%)';setTimeout(()=>{show('chat');runChat();},450);}y0=null;});
@@ -691,6 +716,6 @@ async function sendAll(){
 }
 
 /* Start */
-if(IS_MAXI){show('swipe');renderDeck(true);$('swE').textContent='Maxis Auswahl';}
+if(IS_MAXI){$('sound').classList.remove('on');show('swipe');renderDeck(true);$('swE').textContent='Maxis Auswahl';}
 </script>
 </body></html>
