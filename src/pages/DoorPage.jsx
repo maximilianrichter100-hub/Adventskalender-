@@ -27,6 +27,7 @@ import LoveNoteDoor from './doors/LoveNoteDoor'
 import CarePackageDoor from './doors/CarePackageDoor'
 import FlowerShopDoor from './doors/FlowerShopDoor'
 import AirHockeyDoor from './doors/AirHockeyDoor'
+import BucketListDoor from './doors/BucketListDoor'
 import { ComingSoonPage, MemoryPage, TicketPage } from './doors/TemplatePages'
 
 // Seiten nach Typ (aus doors.json)
@@ -52,6 +53,7 @@ const BY_TYPE = {
   carepackage: CarePackageDoor,
   flowershop: FlowerShopDoor,
   airhockey: AirHockeyDoor,
+  bucketlist: BucketListDoor,
   ticket: TicketPage,
   memory: MemoryPage,
   comingsoon: ComingSoonPage,
