@@ -199,9 +199,9 @@ body{background:#fff}
 @keyframes zoomin{from{transform:scale(2.4);filter:brightness(1.7)}60%{filter:brightness(1.05)}to{transform:none;filter:none}}
 
 /* ── Vollbild: Feld füllt den ganzen Schirm, Anzeigen schweben darüber ── */
-html,body{height:100%;overflow:hidden;background:#0c1420}
+html,body{height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 40%,#1b2a40,#0a111c)}
 #game{position:fixed;inset:0;width:auto;min-height:0;padding:0;display:block;margin:0}
-.rink{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,100dvh * 9 / 16);height:auto;aspect-ratio:9/16;border-radius:0;box-shadow:none}
+.rink{position:absolute;left:50%;top:calc(50% + 14px);transform:translate(-50%,-50%);width:min(100vw - 20px,(100dvh - 84px) * 9 / 16);height:auto;aspect-ratio:9/16;border-radius:22px;box-shadow:0 18px 50px #0007,0 0 0 1px #fff2}
 .rink.shake{animation:shake2 .5s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake2{10%,90%{transform:translate(calc(-50% - 2px),calc(-50% + 1px))}20%,80%{transform:translate(calc(-50% + 4px),calc(-50% - 2px))}30%,50%,70%{transform:translate(calc(-50% - 7px),calc(-50% + 3px))}40%,60%{transform:translate(calc(-50% + 7px),calc(-50% - 3px))}}
 .scoreboard{position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top));left:10px;right:58px;display:flex;justify-content:space-between;background:none;padding:0;min-height:0;pointer-events:none}
@@ -227,13 +227,23 @@ html,body{height:100%;overflow:hidden;background:#0c1420}
 #doorOpen .num{position:absolute;top:50%;left:50%;z-index:2;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;background:#fff;color:#e10600;display:grid;place-items:center;font:400 64px/1 RinkSeven,system-ui;box-shadow:0 10px 30px #0004;animation:dn .9s cubic-bezier(.5,0,.2,1) .55s forwards}
 #doorOpen .num small{display:block;font:700 11px/1 system-ui;letter-spacing:.2em;margin-top:-26px}
 #doorOpen::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0,#fff0 60%);opacity:0;animation:dg 1.2s ease .95s}
+#doorOpen .leaf{transition:none}
+#doorOpen .l,#doorOpen .r{animation-delay:1.55s!important;animation-duration:1.15s!important}
+#doorOpen .num{animation:dpop .55s cubic-bezier(.2,1.6,.4,1) .15s both,dwig .5s ease-in-out .8s,dn .7s cubic-bezier(.5,0,.2,1) 1.3s forwards!important}
+#doorOpen .shine{position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#fff7 48%,#fff0 60%);background-size:250% 100%;background-position:120% 0;animation:dsh 1s ease .45s forwards}
+#doorOpen::after{animation:dg 1.3s ease 1.55s!important}
+#doorOpen i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;background:var(--c);opacity:0;z-index:3;animation:dsp 1.1s cubic-bezier(.15,.7,.3,1) 1.45s forwards}
+@keyframes dpop{from{transform:translate(-50%,-50%) scale(0) rotate(-30deg)}}
+@keyframes dwig{25%{transform:translate(-50%,-50%) rotate(-9deg)}50%{transform:translate(-50%,-50%) rotate(8deg)}75%{transform:translate(-50%,-50%) rotate(-4deg)}}
+@keyframes dsh{to{background-position:-60% 0}}
+@keyframes dsp{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(.6)}}
 @keyframes dl{to{transform:rotateY(-105deg);filter:brightness(.6)}}
 @keyframes dr{to{transform:rotateY(105deg);filter:brightness(.6)}}
 @keyframes dn{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-50%) scale(.2);opacity:0}}
 @keyframes dg{40%{opacity:.9}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#doorOpen{display:none}}
 </style></head>
-<body><div id="doorOpen" aria-hidden="true"><div class="leaf l"></div><div class="leaf r"></div><div class="num"><span><small>TÜRCHEN</small>20</span></div></div><!-- Optional intro: set data-intro-src on #game to intro.mp4 and put the MP4 beside this HTML. --><main id="game" data-mode="intro" data-intro-src="intro.mp4">
+<body><div id="doorOpen" aria-hidden="true"><div class="leaf l"><div class="shine"></div></div><div class="leaf r"><div class="shine"></div></div><i style="--x:-150px;--y:-190px;--r:200deg;--c:#fff"></i><i style="--x:160px;--y:-170px;--r:-160deg;--c:#ffc9c4"></i><i style="--x:-190px;--y:40px;--r:140deg;--c:#fff"></i><i style="--x:200px;--y:80px;--r:-220deg;--c:#ff8a80"></i><i style="--x:-90px;--y:210px;--r:260deg;--c:#ffc9c4"></i><i style="--x:110px;--y:230px;--r:-120deg;--c:#fff"></i><i style="--x:-40px;--y:-250px;--r:180deg;--c:#ff8a80"></i><i style="--x:30px;--y:260px;--r:300deg;--c:#fff"></i><i style="--x:-230px;--y:-60px;--r:-200deg;--c:#ffc9c4"></i><i style="--x:240px;--y:-30px;--r:170deg;--c:#fff"></i><i style="--x:-160px;--y:150px;--r:90deg;--c:#fff"></i><i style="--x:150px;--y:-260px;--r:-80deg;--c:#ffc9c4"></i><div class="num"><span><small>TÜRCHEN</small>20</span></div></div><!-- Optional intro: set data-intro-src on #game to intro.mp4 and put the MP4 beside this HTML. --><main id="game" data-mode="intro" data-intro-src="intro.mp4">
  <header class="scoreboard" aria-label="Spielstand">
   <div class="home"><img class="av" src="../../ranking/angelina.png" alt=""><span class="score-name">Angelina</span><strong id="youScore">0</strong></div>
   <div class="score-center"><span>BIS 3</span><b id="period">TORE</b></div>
@@ -405,13 +415,15 @@ const RinkAudio=(()=>{
    sync();return true;
   }catch{return false;}
  }
+ let pf=1;const lastV={};
+ function pick(k,n){let v;do{v=Math.floor(Math.random()*n)}while(n>1&&v===lastV[k]);lastV[k]=v;return v;}
  function synth(f,to,t,d,v,type='sine',bus=master,atk=.008){
-  if(!ac||!bus)return;
+  if(!ac||!bus)return;if(bus!==bed){f*=pf;to*=pf;}
   const g=ac.createGain(),o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.016);
  }
  function tick(t,d,v,f,type='highpass',bus=master){
   if(!ac||!noise||!bus)return;
-  const s=ac.createBufferSource(),g=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;q.type=type;q.frequency.value=f;
+  const s=ac.createBufferSource(),g=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;q.type=type;q.frequency.value=bus===bed?f:f*pf;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(g);g.connect(bus);s.start(t);s.stop(t+d+.008);
  }
  function scheduler(){
@@ -435,7 +447,7 @@ const RinkAudio=(()=>{
  }
  function mute(v){muted=v;sync();}
  function count(go=false){
-  if(!ac||ac.state!=='running'||muted)return;
+  if(!ac||ac.state!=='running'||muted)return;pf=go?1:[1,1.26,1.5][(lastV.c=((lastV.c??-1)+1)%3)];setTimeout(()=>pf=1,0);
   const t=ac.currentTime+.01;if(go){synth(720,580,t,.19,.09,'triangle');synth(1060,880,t+.027,.14,.026);}
   else synth(370,332,t,.082,.070,'sine');
  }
@@ -458,6 +470,9 @@ const RinkAudio=(()=>{
  }
  function hit(kind,force){
   if(!ac||ac.state!=='running'||muted)return;
+  pf=[1,.84,1.19,.92,1.08][pick(kind,5)];try{hit0(kind,force);}finally{pf=1;}
+ }
+ function hit0(kind,force){
   const t=ac.currentTime+.005,g=Math.min(1,Math.max(.25,force/1700));
   if(kind==='hit'){
    // knackiger Plastik-Klack: kurzer Klick + Resonanz + Bauch
@@ -474,7 +489,8 @@ const RinkAudio=(()=>{
   if(go){synth(1046,1046,t,.32,.12,'square');synth(1568,1568,t,.32,.05,'sine');tick(t,.06,.12,4000,'highpass');}
   else{synth(523,523,t,.13,.09,'square');}
  }
- function cue(player,final=false){
+ function cue(player,final=false){pf=[1,1.12,.9][pick('cue',3)];try{cue0(player,final);}finally{pf=1;}}
+ function cue0(player,final=false){
   if(!ac||ac.state!=='running'||muted)return;
   const t=ac.currentTime+.01;
   bed.gain.cancelScheduledValues(t);bed.gain.setTargetAtTime(.06,t,.03);if(!final)bed.gain.setTargetAtTime(.32,t+1.6,.3);
@@ -761,7 +777,7 @@ const RinkAudio=(()=>{
   for(const b of main.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b===e));
  };
  $('start').onclick=start;$('rematch').onclick=()=>{audioOn();kickoff();};$('choose').onclick=resetHome;$('backHome').onclick=resetHome;$('pause').onclick=pause;$('resume').onclick=pause;
- setTimeout(()=>{const d=document.getElementById('doorOpen');if(d)d.remove();},2600);
+ setTimeout(()=>{const d=document.getElementById('doorOpen');if(d)d.remove();},3200);
 $('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Ton und Musik an':'Ton und Musik aus');$('sound').querySelector('span').textContent=muted?'Stumm':'Ton';audio.mute(muted);if(!muted){audioOn();audio.music(['count','play','goal'].includes(mode));audio.count();}};
  setServe(field);fit();setMode('intro');
  {const src=main.dataset.introSrc.trim();if(src){video.src=src;try{video.load()}catch{}}}
