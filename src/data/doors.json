@@ -59,7 +59,7 @@
   {"day": 19, "locationId": "newyork", "slot": 9, "type": "flowershop", "title": "Blumen für dich"},
   {"day": 20, "locationId": "home", "slot": 10, "type": "airhockey", "title": "Air Hockey"},
   {"day": 21, "locationId": "home", "slot": 11, "type": "bucketlist", "title": "Bucketlist"},
-  {"day": 22, "locationId": "newyork", "slot": 10, "type": "comingsoon", "title": "Türchen 22", "text": "Hier wartet bald etwas für dich."},
+  {"day": 22, "locationId": "newyork", "slot": 10, "type": "vlog", "title": "Wir in drei Tagen", "video": "./media/day22.mp4", "thumb": "./media/photos/day22.jpg", "badge": "Noch 3 Tage • USA", "description": "Ein kleiner Film über uns zwei ♥"},
   {"day": 23, "locationId": "newyork", "slot": 11, "type": "comingsoon", "title": "Fast geschafft", "text": "Hier wartet bald etwas für dich."},
   {"day": 24, "locationId": "home", "slot": 9, "type": "ticket", "title": "Das große Finale", "ticket": {"from": "DE", "to": "USA", "label": "Boarding Pass", "detail": "Flug zu Angelina", "seat": "Sitz: direkt neben dir", "date": "25. Dezember 2026"}, "text": "Morgen ist es so weit. Ich steig in den Flieger – und dann bin ich endlich bei dir. Frohe Weihnachten!"}
 ]
