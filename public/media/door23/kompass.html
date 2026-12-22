@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kompass</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center}
+#deg{margin-top:calc(env(safe-area-inset-top) + 64px);font-size:76px;font-weight:200;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+#deg small{font-size:30px;font-weight:300;margin-left:10px;letter-spacing:0}
+#loc{font-size:15px;color:#ffffff99;margin-top:10px;text-align:center;line-height:1.45;padding:0 30px}
+#dialBox{position:relative;width:min(88vw,380px);aspect-ratio:1;margin-top:auto;margin-bottom:auto}
+#dial{position:absolute;inset:0;width:100%;height:100%}
+#fix{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#msg{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 36px);text-align:center;padding:0 28px;min-height:110px}
+#msg .a{font-family:"New York","Iowan Old Style",Georgia,serif;font-size:28px;line-height:1.2;opacity:0;transform:translateY(8px);transition:all .9s}
+#msg .b{font-size:15px;color:#ffffffa0;margin-top:10px;line-height:1.45;opacity:0;transition:opacity .9s .3s}
+#msg.on .a{opacity:1;transform:none}#msg.on .b{opacity:1}
+#start{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px;transition:opacity .8s;z-index:5}
+#start .a{font-family:"New York","Iowan Old Style",Georgia,serif;font-size:34px;line-height:1.15}
+#start .b{font-size:15px;color:#ffffffa0;margin-top:14px;line-height:1.5}
+#start .c{margin-top:34px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;animation:pl 2s infinite}
+@keyframes pl{50%{opacity:.35}}
+.hide{opacity:0!important;pointer-events:none!important}
+#pulse{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ff3b3040,#0000 60%);opacity:0}
+#pulse.beat{animation:beat 1s ease-out}
+@keyframes beat{0%{opacity:0}12%{opacity:1}30%{opacity:.2}42%{opacity:.8}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="deg">0°<small>N</small></div>
+  <div id="loc">Dreh dich langsam einmal um</div>
+  <div id="dialBox"><svg id="dial" viewBox="-200 -200 400 400"></svg><svg id="fix" viewBox="-200 -200 400 400"></svg></div>
+</div>
+<div id="pulse"></div>
+<div id="msg"><div class="a" id="ma"></div><div class="b" id="mb"></div></div>
+<div id="start"><div class="a">Wo bin ich gerade?</div><div class="b">Dein Handy wird zum Kompass.<br>Er zeigt dir, in welcher Richtung ich bin.</div><div class="c">Tippen</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch{}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function thump(dl=0){const a=ac();if(!a)return;const t=a.currentTime+dl;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3);}
+function tick(){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.value=2400;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.04);}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+const MAXI={lat:48.168,lon:8.627,name:'Rottweil'};
+let me={lat:40.71,lon:-74.0,known:false};
+const rad=Math.PI/180;
+function bearing(a,b){const p1=a.lat*rad,p2=b.lat*rad,dl=(b.lon-a.lon)*rad;const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return (Math.atan2(y,x)/rad+360)%360;}
+function dist(a,b){const p1=a.lat*rad,p2=b.lat*rad,dp=p2-p1,dl=(b.lon-a.lon)*rad;const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 6371*2*Math.asin(Math.sqrt(h));}
+const DIRS=['N','NO','O','SO','S','SW','W','NW'];const dname=d=>DIRS[Math.round(d/45)%8];
+// Zifferblatt wie die iPhone-Kompass-App
+function buildDial(){let h='';for(let d=0;d<360;d+=2){const long=d%30===0,mid=d%10===0;const r1=172,r2=long?150:mid?156:162;const a=(d-90)*rad;
+  h+=`<line x1="${Math.cos(a)*r1}" y1="${Math.sin(a)*r1}" x2="${Math.cos(a)*r2}" y2="${Math.sin(a)*r2}" stroke="${d===0?'#ff3b30':'#fff'}" stroke-opacity="${long?1:mid?.7:.4}" stroke-width="${long?2.2:1.2}"/>`;}
+  for(let d=0;d<360;d+=30){const a=(d-90)*rad;h+=`<text class="num" data-d="${d}" x="${Math.cos(a)*192}" y="${Math.sin(a)*192}" fill="#fff" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">${d}</text>`;}
+  [['N',0],['O',90],['S',180],['W',270]].forEach(([l,d])=>{const a=(d-90)*rad;h+=`<text class="num" data-d="${d}" x="${Math.cos(a)*126}" y="${Math.sin(a)*126}" fill="#fff" font-size="26" font-weight="300" text-anchor="middle" dominant-baseline="central">${l}</text>`;});
+  h+=`<g id="mx"><circle r="9" fill="#ff3b30"/><circle r="17" fill="none" stroke="#ff3b30" stroke-opacity=".5"><animate attributeName="r" values="9;24" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".7;0" dur="1.6s" repeatCount="indefinite"/></circle><text id="mxT" y="-26" fill="#ff3b30" font-size="13" font-weight="600" text-anchor="middle">Maxi</text></g>`;
+  h+=`<line x1="-28" y1="0" x2="28" y2="0" stroke="#fff" stroke-opacity=".35"/><line x1="0" y1="-28" x2="0" y2="28" stroke="#fff" stroke-opacity=".35"/>`;
+  $('dial').innerHTML=h;
+  $('fix').innerHTML=`<line x1="0" y1="-200" x2="0" y2="-150" stroke="#fff" stroke-width="3" stroke-linecap="round" id="ind"/>`;}
+buildDial();
+let heading=0,shown=0,target=0,haveCompass=false,found=false,onT=0,lastTick=0,dragA=null,km=0;
+function setHeading(h){heading=(h%360+360)%360;}
+function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h!=null){haveCompass=true;setHeading(h);}}
+function loop(now){requestAnimationFrame(loop);
+  let d=((heading-shown+540)%360)-180;shown=(shown+d*.18+360)%360;
+  $('dial').style.transform=`rotate(${-shown}deg)`;
+  document.querySelectorAll('.num').forEach(t=>t.setAttribute('transform',`rotate(${shown} ${t.getAttribute('x')} ${t.getAttribute('y')})`));
+  const a=(target-90)*rad;const mx=$('mx');mx.setAttribute('transform',`translate(${Math.cos(a)*126*0},${0})`);
+  mx.setAttribute('transform',`translate(${Math.cos(a)*100},${Math.sin(a)*100})`);$('mxT').setAttribute('transform',`rotate(${shown})`);
+  const H=Math.round(shown)%360;$('deg').innerHTML=`${H}°<small>${dname(H)}</small>`;
+  if(Math.abs(H-lastTick)>=3){lastTick=H;tick();}
+  const off=Math.abs(((target-shown+540)%360)-180);
+  $('ind').setAttribute('stroke',off<8?'#ff3b30':'#fff');
+  if(!found&&started){if(off<8){onT+=1/60;if(onT>1.1)foundMe();}else onT=0;}
+}
+let started=false;
+function foundMe(){found=true;[0,.32,1.1,1.42,2.2,2.52].forEach((d,i)=>thump(d));vib([60,120,60,500,60,120,60]);
+  $('pulse').classList.remove('beat');void $('pulse').offsetWidth;$('pulse').classList.add('beat');setTimeout(()=>{$('pulse').classList.remove('beat');void $('pulse').offsetWidth;$('pulse').classList.add('beat');},1100);
+  const m=$('msg');m.classList.remove('on');setTimeout(()=>{$('ma').textContent='Da bin ich.';$('mb').textContent=`Genau in diese Richtung, ${km.toLocaleString('de-DE')} km von dir. In zwei Tagen kommt dieser Punkt zu dir.`;m.classList.add('on');},400);
+  $('loc').textContent=`Du schaust gerade zu mir`;}
+$('start').addEventListener('click',async()=>{ac();thump();
+  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r==='granted')addEventListener('deviceorientation',onOri,true);}else{addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);}}catch(e){}
+  $('start').classList.add('hide');started=true;
+  const fin=()=>{target=bearing(me,MAXI);km=Math.round(dist(me,MAXI)/10)*10;$('loc').innerHTML=`Irgendwo da draußen bin ich.<br>Dreh dich langsam, bis du mich findest.`;
+    setTimeout(()=>{if(!haveCompass){$('loc').innerHTML='Kein Kompass gefunden – zieh das Rad mit dem Finger';}},2500);};
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude,known:true};fin();},()=>fin(),{timeout:7000,maximumAge:600000});}else fin();
+  requestAnimationFrame(loop);
+});
+// Finger-Drehen als Ersatz
+const box=$('dialBox');box.addEventListener('pointerdown',e=>{if(haveCompass)return;const r=box.getBoundingClientRect();dragA={cx:r.left+r.width/2,cy:r.top+r.height/2,a:Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2)),h:heading};box.setPointerCapture(e.pointerId);});
+box.addEventListener('pointermove',e=>{if(!dragA)return;const a=Math.atan2(e.clientY-dragA.cy,e.clientX-dragA.cx);setHeading(dragA.h-(a-dragA.a)/rad);});
+box.addEventListener('pointerup',()=>dragA=null);
+</script>
+</body></html>

@@ -16,7 +16,7 @@ export default function StarsDoor() {
   const top = isTestMode ? 44 : 0
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] bg-[#02030a]" style={{ top }}>
-      <iframe src="./media/door23/schnee.html?v=1" allow="autoplay; camera; microphone; accelerometer; gyroscope" title="Es schneit bei dir" className="block h-full w-full border-0" />
+      <iframe src="./media/door23/kompass.html?v=1" allow="autoplay; geolocation; accelerometer; gyroscope; magnetometer" title="Wo bin ich" className="block h-full w-full border-0" />
       <button type="button" aria-label="Schließen" onClick={() => navigate('/')} className="absolute right-4 top-[max(14px,env(safe-area-inset-top))] flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white/15 text-white">
         <X className="h-[17px] w-[17px]" strokeWidth={2.4} />
       </button>
