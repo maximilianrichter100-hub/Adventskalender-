@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Unser Himmel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#02030a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.scr{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .8s}
+.scr.on{opacity:1;pointer-events:auto}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.cap{position:absolute;left:22px;right:70px;top:calc(env(safe-area-inset-top) + 58px);pointer-events:none}
+.k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffd98a}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-top:6px}
+.sub{font-size:15px;color:#fffa;margin-top:6px}
+#hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;font-size:15px;font-weight:600;color:#fffc;transition:opacity .6s;pointer-events:none}
+#hint svg{display:block;margin:0 auto 6px;width:26px;height:26px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+#card{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#12152acc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #ffffff22;border-radius:22px;padding:16px 18px;transform:translateY(160%);transition:transform .7s cubic-bezier(.2,1.1,.3,1);pointer-events:none}
+#card.on{transform:none}
+#card b{display:block;font-size:20px;font-weight:700;margin-top:4px}
+#card p{font-size:15px;line-height:1.4;color:#fffc;margin-top:6px}
+#fade{position:fixed;inset:0;background:#000;z-index:20;pointer-events:none;transition:opacity 1.4s}
+
+/* Horoskop */
+#horo{background:radial-gradient(120% 60% at 50% 0%,#2b2050,#0b0a1c 60%,#05050c);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 58px) 22px calc(env(safe-area-inset-bottom) + 40px)}
+#horo .k{color:#c9b8ff}
+.sign{width:100%;height:150px;margin:18px 0 4px}
+.sign line{stroke:#c9b8ff88;stroke-width:1.4;stroke-dasharray:120;stroke-dashoffset:120}
+.on .sign line{animation:dl 1.4s ease forwards;animation-delay:calc(var(--i)*.12s + .3s)}
+@keyframes dl{to{stroke-dashoffset:0}}
+.sign circle{fill:#fff;opacity:0}
+.on .sign circle{animation:sp .5s ease forwards;animation-delay:calc(var(--i)*.12s + .2s)}
+@keyframes sp{0%{opacity:0;r:0}60%{opacity:1;r:5}100%{opacity:1}}
+.box{background:#ffffff12;border:1px solid #ffffff18;border-radius:20px;padding:15px 16px;margin-top:12px;opacity:0;transform:translateY(24px)}
+.on .box{animation:in .7s cubic-bezier(.2,1.1,.3,1) forwards;animation-delay:calc(var(--i)*.18s + 1.2s)}
+@keyframes in{to{opacity:1;transform:none}}
+.box .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c9b8ff}
+.box p{font-size:16px;line-height:1.4;margin-top:6px}
+.stars{display:flex;gap:3px}.stars svg{width:15px;height:15px}
+.comp{text-align:center;padding:22px 16px}
+.comp .vs{font-size:15px;color:#fffb}
+.comp .pct{font-size:76px;font-weight:900;letter-spacing:-.05em;line-height:1;margin-top:10px;position:relative;display:inline-block}
+.comp .pct.cross::after{content:"";position:absolute;left:-8px;right:-8px;top:52%;height:6px;border-radius:3px;background:#ff375f;transform:rotate(-8deg) scaleX(0);transform-origin:left;animation:cr .5s ease forwards}
+@keyframes cr{to{transform:rotate(-8deg) scaleX(1)}}
+.comp .us{font-size:22px;font-weight:800;margin-top:14px;opacity:0;transition:opacity .6s}
+.comp .us.on2{opacity:1}
+.comp .us span{background:linear-gradient(90deg,#ffd98a,#ff8ab3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.end{text-align:center;font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:28px;opacity:0}
+.on .end{animation:in .8s ease forwards 3.4s}
+.end small{display:block;font-size:14px;font-weight:600;color:#fff9;margin-top:6px;letter-spacing:0}
+</style>
+</head>
+<body>
+<section class="scr on" id="sky">
+  <canvas id="cv"></canvas>
+  <div class="cap" id="cap"><div class="k">Der Himmel an unserem Jahrestag</div><h1>Unser Himmel</h1><div class="sub">Über Rottweil · 2. November 2024 · 22 Uhr</div></div>
+  <div id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-.5a1.5 1.5 0 0 1 3 0V13m0-.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L5 17.5a1.6 1.6 0 0 1 2.4-2L8 16"/></svg><span id="hintT">Zieh den Himmel mit dem Finger – irgendwo ist dein Stern</span></div>
+  <div id="card"><div class="k" id="cardK">Gefunden</div><b id="cardB">Das ist dein Stern</b><p id="cardP">An diesem Abend stand er genau über uns. Ab heute heißt er Angelina.</p></div>
+</section>
+
+<section class="scr" id="horo">
+  <div class="k">Mittwoch, 23. Dezember</div>
+  <h1>Dein Tageshoroskop</h1>
+  <div class="sub">Steinbock</div>
+  <svg class="sign" viewBox="0 0 300 150">
+    <line x1="40" y1="40" x2="95" y2="62" style="--i:0"/><line x1="95" y1="62" x2="150" y2="70" style="--i:1"/><line x1="150" y1="70" x2="205" y2="60" style="--i:2"/><line x1="205" y1="60" x2="262" y2="30" style="--i:3"/><line x1="262" y1="30" x2="240" y2="96" style="--i:4"/><line x1="240" y1="96" x2="170" y2="122" style="--i:5"/><line x1="170" y1="122" x2="110" y2="110" style="--i:6"/><line x1="110" y1="110" x2="40" y2="40" style="--i:7"/>
+    <circle cx="40" cy="40" r="3" style="--i:0"/><circle cx="95" cy="62" r="2.5" style="--i:1"/><circle cx="150" cy="70" r="2" style="--i:2"/><circle cx="205" cy="60" r="2.5" style="--i:3"/><circle cx="262" cy="30" r="3.5" style="--i:4"/><circle cx="240" cy="96" r="2.5" style="--i:5"/><circle cx="170" cy="122" r="3" style="--i:6"/><circle cx="110" cy="110" r="2" style="--i:7"/>
+  </svg>
+  <div class="box" style="--i:0"><div class="t">Liebe<span class="stars" data-n="5"></span></div><p>Ein Zwilling ist bereits im Anflug. Halt dir den 25. frei – und die Tage danach auch.</p></div>
+  <div class="box" style="--i:1"><div class="t">Reise<span class="stars" data-n="5"></span></div><p>Der Mond steht günstig für Umarmungen in der Ankunftshalle. Nicht verpassen.</p></div>
+  <div class="box" style="--i:2"><div class="t">Glück<span class="stars" data-n="4"></span></div><p>Glückszahl: 25. Glücksfarbe: Rot. Glücksort: direkt neben ihm.</p></div>
+  <div class="box" style="--i:3"><div class="t">Warnung<span class="stars" data-n="2"></span></div><p>Merkur meldet: Ab Freitag gibt’s weniger Bettdecke für dich.</p></div>
+  <div class="box comp" style="--i:4"><div class="vs">Steinbock × Zwilling · laut Astrologie</div><div class="pct" id="pct">0 %</div><div class="us" id="us">Laut uns: <span>100 %</span></div></div>
+  <div class="end">Noch 2 Tage.<small>Dann stehen wir wieder unter demselben Himmel.</small></div>
+</section>
+<div id="fade"></div>
+
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch{}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function bell(f,d=1.6,v=.12,dl=0){const a=ac();if(!a)return;const t=a.currentTime+dl;[1,2.01,3.02].forEach((m,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v/(i+1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d/(i*.6+1));o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d);});}
+
+/* Himmel */
+const cv=$('cv'),cx=cv.getContext('2d');let W,H,DPR,K;
+let view={az:20,alt:32},vel={az:0,alt:0},SKY=null;
+const STAR={az:131.6,alt:58.07}; // Hamal – „Angelina“
+const proj=d3.geoStereographic().clipAngle(120).precision(.5),gp=d3.geoPath(proj,cx);
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);K=Math.max(W,H*.62)/(4*Math.tan(22.5*Math.PI/180));}
+addEventListener('resize',size);size();
+fetch('sky.json').then(r=>r.json()).then(j=>{SKY=j;SKY.s.forEach(s=>s.ph=Math.random()*6.28);requestAnimationFrame(loop);});
+const col=bv=>bv<0?'#cfe0ff':bv<.4?'#f2f5ff':bv<.8?'#fff6e0':bv<1.2?'#ffe2b8':'#ffc9a0';
+// Sternbild aus Initialen A + Herz + M (Offsets in Grad um ihren Stern, rechts unten)
+const LET=[
+ {p:[[0,0],[3,9],[6,0],[1.3,4],[4.7,4]],e:[[0,1],[1,2],[3,4]]},
+ {p:[[10.5,1],[8,4.5],[8,7],[9.2,8.4],[10.5,7.2],[11.8,8.4],[13,7],[13,4.5]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0]]},
+ {p:[[15,0],[15,9],[18,4],[21,9],[21,0]],e:[[0,1],[1,2],[2,3],[3,4]]}
+];
+const SC=1.9,OX=-10.5*SC,OY=-24-4.5*SC; // Lage relativ zum Stern (az-Grad, alt-Grad)
+let found=false,cons=false,consT=0,drag=null,t0=performance.now();
+function P(az,alt){return proj([az,alt]);}
+function vis(az,alt){const d=d3.geoDistance([az,alt],[view.az,view.alt]);return d<Math.PI/1.6;}
+function loop(now){
+  requestAnimationFrame(loop);
+  if(!drag){view.az+=vel.az;view.alt+=vel.alt;vel.az*=.93;vel.alt*=.93;}
+  view.alt=Math.max(4,Math.min(86,view.alt));
+  proj.scale(K).translate([W/2,H*.52]).rotate([-view.az,-view.alt]);
+  // Himmel
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02030a');g.addColorStop(.7,'#071028');g.addColorStop(1,'#10204a');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  if(!SKY)return;
+  const tw=now/1000;
+  // Sternbildlinien
+  cx.strokeStyle='rgba(150,180,255,.12)';cx.lineWidth=.8;cx.beginPath();gp({type:'MultiLineString',coordinates:SKY.l});cx.stroke();
+  // Sterne
+  for(const s of SKY.s){if(!vis(s[0],s[1]))continue;const p=P(s[0],s[1]);if(!p||p[0]<-10||p[0]>W+10||p[1]<-10||p[1]>H+10)continue;
+    const m=s[2],r=Math.max(.45,2.9-.48*m);cx.globalAlpha=Math.min(1,.35+(6-m)*.16)*(.82+.18*Math.sin(tw*2.3+s.ph));cx.fillStyle=col(s[3]);cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();}
+  cx.globalAlpha=1;
+  // Horizont
+  cx.fillStyle='#020309';cx.beginPath();gp(d3.geoCircle().center([0,-90]).radius(90)());cx.fill();
+  const hz=[];for(let a=0;a<=360;a+=3)hz.push([a,0]);
+  cx.strokeStyle='rgba(120,160,255,.35)';cx.lineWidth=1.2;cx.beginPath();gp({type:'LineString',coordinates:hz});cx.stroke();
+  cx.font='600 13px -apple-system,Helvetica';cx.textAlign='center';cx.fillStyle='rgba(255,255,255,.55)';
+  [['N',0],['O',90],['S',180],['W',270]].forEach(([l,a])=>{if(vis(a,0)){const p=P(a,2.5);if(p)cx.fillText(l,p[0],p[1]);}});
+  // ihr Stern
+  const sp=vis(STAR.az,STAR.alt)?P(STAR.az,STAR.alt):null;
+  const pulse=.5+.5*Math.sin(tw*3);
+  if(sp){
+    const R=found?26+pulse*8:10+pulse*6;const gg=cx.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],R*2.4);gg.addColorStop(0,'rgba(255,225,150,.9)');gg.addColorStop(.25,'rgba(255,200,120,.35)');gg.addColorStop(1,'rgba(255,200,120,0)');
+    cx.fillStyle=gg;cx.beginPath();cx.arc(sp[0],sp[1],R*2.4,0,7);cx.fill();
+    cx.strokeStyle='rgba(255,230,170,.9)';cx.lineWidth=1.2;const L=found?16+pulse*4:8;cx.beginPath();cx.moveTo(sp[0]-L,sp[1]);cx.lineTo(sp[0]+L,sp[1]);cx.moveTo(sp[0],sp[1]-L);cx.lineTo(sp[0],sp[1]+L);cx.stroke();
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(sp[0],sp[1],3.2,0,7);cx.fill();
+    if(found){cx.font='700 17px -apple-system,Helvetica';cx.fillStyle='#ffe3a3';cx.fillText('Angelina',sp[0],sp[1]-30);}
+    const inC=Math.abs(sp[0]-W/2)<W*.3&&Math.abs(sp[1]-H*.5)<H*.25;
+    if(inC&&!found)onFound();
+  }
+  if(!found&&(!sp||sp[0]<0||sp[0]>W||sp[1]<0||sp[1]>H))arrow();
+  // Initialen-Sternbild
+  if(cons){const age=(now-consT)/1000;let k=0;cx.lineCap='round';
+    for(const l of LET){const pts=l.p.map(([x,y])=>P(STAR.az+(OX+x*SC)/Math.cos((STAR.alt+OY+y*SC)*Math.PI/180),STAR.alt+OY+y*SC));
+      pts.forEach((p,i)=>{const a=Math.min(1,Math.max(0,(age-(k+i)*.12)*3));if(!p||a<=0)return;const g2=cx.createRadialGradient(p[0],p[1],0,p[0],p[1],10);g2.addColorStop(0,`rgba(255,220,160,${.8*a})`);g2.addColorStop(1,'rgba(255,200,140,0)');cx.fillStyle=g2;cx.beginPath();cx.arc(p[0],p[1],10,0,7);cx.fill();cx.fillStyle=`rgba(255,255,255,${a})`;cx.beginPath();cx.arc(p[0],p[1],2.4,0,7);cx.fill();});
+      l.e.forEach(([a,b],i)=>{const tt=Math.min(1,Math.max(0,(age-.9-(k+i)*.14)*2));if(tt<=0||!pts[a]||!pts[b])return;cx.strokeStyle=`rgba(255,215,150,${.75})`;cx.lineWidth=2;cx.beginPath();cx.moveTo(pts[a][0],pts[a][1]);cx.lineTo(pts[a][0]+(pts[b][0]-pts[a][0])*tt,pts[a][1]+(pts[b][1]-pts[a][1])*tt);cx.stroke();});
+      k+=l.p.length;}
+  }
+}
+function arrow(){
+  // Richtung zum Stern in Bildschirmkoordinaten über einen Zwischenpunkt
+  const d=d3.geoInterpolate([view.az,view.alt],[STAR.az,STAR.alt]);const q=P(...d(.25));if(!q)return;
+  let ang=Math.atan2(q[1]-H*.52,q[0]-W/2);const r=Math.min(W,H)*.38;const x=W/2+Math.cos(ang)*r,y=H*.52+Math.sin(ang)*r;
+  const pu=.6+.4*Math.sin(performance.now()/300);cx.save();cx.translate(x,y);cx.rotate(ang);cx.globalAlpha=pu;cx.fillStyle='#ffe3a3';cx.beginPath();cx.moveTo(14,0);cx.lineTo(-6,-9);cx.lineTo(-2,0);cx.lineTo(-6,9);cx.closePath();cx.fill();cx.restore();cx.globalAlpha=1;
+}
+function onFound(){
+  found=true;vib([20,40,20]);bell(880);bell(1320,1.8,.08,.18);
+  $('hint').style.opacity=0;$('card').classList.add('on');
+  setTimeout(()=>{$('hintT').textContent='Tipp auf deinen Stern';$('hint').style.opacity=1;},1800);
+}
+function onTap(x,y){
+  const sp=P(STAR.az,STAR.alt);if(!sp)return;
+  if(found&&!cons&&Math.hypot(x-sp[0],y-sp[1])<70){
+    cons=true;consT=performance.now();vib([10,30,10,30,40]);[660,784,988,1318].forEach((f,i)=>bell(f,1.4,.07,i*.22));
+    $('card').classList.remove('on');$('hint').style.opacity=0;
+    // Kamera so drehen, dass das Sternbild gut im Bild ist
+    const tgt={az:STAR.az,alt:STAR.alt-15};const st={...view},T0=performance.now();
+    const mv=n=>{const p=Math.min(1,(n-T0)/1200),e=1-Math.pow(1-p,3);view.az=st.az+(tgt.az-st.az)*e;view.alt=st.alt+(tgt.alt-st.alt)*e;if(p<1)requestAnimationFrame(mv);};requestAnimationFrame(mv);
+    setTimeout(()=>{$('cardK').textContent='Ein neues Sternbild';$('cardB').textContent='A + M';$('cardP').textContent='Steht ab heute neben deinem Stern. Für immer.';$('card').classList.add('on');},3600);
+    setTimeout(()=>{$('hintT').textContent='Nach oben wischen für dein Horoskop';$('card').classList.remove('on');$('hint').style.opacity=1;upOK=true;},8200);
+  }
+}
+let upOK=false;
+cv.addEventListener('pointerdown',e=>{ac();drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()};cv.setPointerCapture(e.pointerId);vel={az:0,alt:0};});
+cv.addEventListener('pointermove',e=>{if(!drag||cons)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;const f=(180/Math.PI)/K*1.0;
+  view.az-=dx*f/Math.max(.35,Math.cos(view.alt*Math.PI/180));view.alt+=dy*f;vel={az:-dx*f*.6,alt:dy*f*.6};});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(Math.hypot(dx,dy)<10)onTap(e.clientX,e.clientY);
+  else if(upOK&&dy<-70&&Math.abs(dy)>Math.abs(dx)){goHoro();}
+  drag=null;});
+function goHoro(){upOK=false;const f=$('fade');f.style.opacity=1;bell(523,2,.06);setTimeout(()=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='horo'));f.style.opacity=0;startHoro();},1300);}
+const STARSVG=on=>`<svg viewBox="0 0 24 24"><path fill="${on?'#ffd98a':'#ffffff30'}" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>`;
+document.querySelectorAll('.stars').forEach(el=>{const n=+el.dataset.n;el.innerHTML=[0,1,2,3,4].map(i=>STARSVG(i<n)).join('');});
+function startHoro(){
+  setTimeout(()=>{const el=$('pct'),t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/1300);el.textContent=Math.round(38*(1-Math.pow(1-p,3)))+' %';if(p<1)requestAnimationFrame(f);else{setTimeout(()=>{el.classList.add('cross');vib(20);setTimeout(()=>{$('us').classList.add('on2');vib([20,40,20]);bell(784);bell(1175,1.6,.08,.15);},600);},500);}};requestAnimationFrame(f);},2600);
+}
+// sanftes Einblenden
+$('fade').style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('fade').style.opacity=0;}));
+</script>
+</body></html>
