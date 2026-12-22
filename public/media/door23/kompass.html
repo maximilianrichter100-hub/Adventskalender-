@@ -37,6 +37,9 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:Int
 #mcard .a{font-family:"Instrument Serif","New York",Georgia,serif;font-weight:400;font-size:27px;line-height:1.25}
 #mcard .b{font-size:15px;color:#ffffffa8;margin-top:10px;line-height:1.5}
 #mcard{bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
+.cdx{margin-top:26px;opacity:0;transition:opacity 1.2s .8s}#mcard.on .cdx{opacity:1}
+.cdn{font-family:"Instrument Serif",Georgia,serif;font-size:46px;line-height:1.05;font-variant-numeric:tabular-nums}
+.cdl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#ffffff80;margin-top:10px}
 .board{margin-top:18px;background:#0b0b0d;border:1px solid #ffffff1f;border-radius:16px;padding:14px 14px 12px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;text-align:left;opacity:0;transform:translateY(30px);transition:all 1s cubic-bezier(.2,1,.3,1) .6s}
 #mcard.on .board{opacity:1;transform:none}
 .bh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.18em;color:#ffcc00;padding-bottom:8px;border-bottom:1px solid #ffffff1a}
@@ -72,14 +75,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:Int
 <canvas id="fx"></canvas>
 <div id="hc"><b id="hcn">0</b><span>Herzen unterwegs zu mir</span></div>
 <div id="map"><canvas id="mc"></canvas><div id="mtop"><div class="k">Herzbrücke</div><div class="t" id="mt">0 km</div></div><div id="mcard"><div class="a" id="mca"></div><div class="b" id="mcb"></div>
-    <div class="board" id="board">
-      <div class="bh"><span>ANKUNFT</span><span>NEW YORK</span></div>
-      <div class="br"><span class="bl">PASSAGIER</span><span class="bv">MAXI</span></div>
-      <div class="br"><span class="bl">LANDUNG</span><span class="bv">25 DEZ · 13:00</span></div>
-      <div class="flips" id="flips"></div>
-      <div class="units"><span>TAGE</span><span>STD</span><span>MIN</span><span>SEK</span></div>
-      <div class="br st"><span class="bl">STATUS</span><span class="bv" id="stat">PLANMÄSSIG</span></div>
-    </div></div></div></div>
+    <div class="cdx"><div class="cdn" id="cdn"></div><div class="cdl">bis ich bei dir lande · 25. Dezember, 13 Uhr New York</div></div></div></div></div></div>
 <div id="msg"><div class="a" id="ma"></div><div class="b" id="mb"></div></div>
 <div id="start"><div class="a">Wo bin ich gerade?</div><div class="b">Dein Handy wird zum Kompass.<br>Er zeigt dir, in welcher Richtung ich bin.</div><div class="c">Tippen</div></div>
 <script>
@@ -131,8 +127,8 @@ let hearts=[],sent=0,GOAL=240,blowing=false,an=null,buf=null,noise=.004,holding=
 function heartPath(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.35);c.bezierCurveTo(x-s*1.1,y-s*.35,x-s*.45,y-s*1.05,x,y-s*.45);c.bezierCurveTo(x+s*.45,y-s*1.05,x+s*1.1,y-s*.35,x,y+s*.35);c.closePath();}
 async function startBlow(){phase='blow';const m=$('msg');m.classList.remove('on');
   {const r=$('dialBox').getBoundingClientRect();const h=$('hc');h.style.top=(r.top+r.height/2-34)+'px';}
-  setTimeout(()=>{$('ma').textContent='Schick mir was rüber.';$('mb').textContent='Puste in meine Richtung – jedes Pusten schickt Herzen. Kein Mikro? Dann halt den Finger aufs Display.';m.classList.add('on');$('hc').classList.add('on');},500);
-  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const a=ac();const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(an);window._st=st;
+  setTimeout(()=>{$('ma').textContent='Schick mir was rüber.';$('mb').textContent='Halt den Finger aufs Display und schau zu mir – solange du hältst, fliegen Herzen zu mir.';m.classList.add('on');$('hc').classList.add('on');},500);
+  try{throw 0;const st=await navigator.mediaDevices.getUserMedia({audio:true});const a=ac();const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(an);window._st=st;
     let n=0,sum=0;const t0=performance.now();await new Promise(res=>{const f=()=>{an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];sum+=Math.sqrt(q/buf.length);n++;if(performance.now()-t0<500)requestAnimationFrame(f);else res();};f();});noise=sum/Math.max(1,n);}catch(e){}
   requestAnimationFrame(fxLoop);}
 addEventListener('pointerdown',()=>{if(phase==='blow')holding=true;});addEventListener('pointerup',()=>holding=false);addEventListener('pointercancel',()=>holding=false);
@@ -179,7 +175,7 @@ function mapRun(){const c=$('mc'),g=c.getContext('2d');const k=Math.min(devicePi
       g.fillStyle='#fff';g.font='600 13px Inter,-apple-system,Helvetica';g.textAlign='center';g.fillText(l,q[0],q[1]-14);});
     if(p>=1&&!done){done=true;const q=P(B.lat,B.lon);for(let i=0;i<70;i++){const a=Math.random()*6.283,v=1.5+Math.random()*4.5;burst.push({x:q[0],y:q[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,s:3+Math.random()*5,a:1});}
       for(let i=0;i<3;i++)thump(i*.32);
-      setTimeout(()=>{$('mca').textContent=`Angekommen. Alle ${sent} Herzen.`;$('mcb').textContent='Ich heb sie gut auf und bring sie dir persönlich zurück.';$('mcard').classList.add('on');buildFlips();tickCd();setInterval(tickCd,1000);},700);}
+      setTimeout(()=>{$('mca').textContent=`Angekommen. Alle ${sent} Herzen.`;$('mcb').textContent='Ich heb sie gut auf und bring sie dir persönlich zurück.';$('mcard').classList.add('on');tickCd();setInterval(tickCd,1000);},700);}
     burst=burst.filter(b=>b.a>0);for(const b of burst){b.x+=b.vx;b.y+=b.vy;b.vy+=.06;b.a-=.012;g.globalAlpha=Math.max(0,b.a);g.fillStyle='#ff3b30';heartPath(g,b.x,b.y,b.s);g.fill();}g.globalAlpha=1;
     $('mt').textContent=Math.round(total*e).toLocaleString('de-DE')+' km';
     requestAnimationFrame(f);};requestAnimationFrame(f);}
@@ -189,15 +185,13 @@ function buildFlips(){const f=$('flips');f.innerHTML=[0,1,2,3].map(i=>`<div clas
 function setDigit(id,v){const el=$(id);if(!el)return;const t=el.querySelector('.t'),b=el.querySelector('.b span');if(t.textContent===v)return;
   const ft=document.createElement('div');ft.className='ft';ft.textContent=t.textContent;el.appendChild(ft);t.textContent=v;requestAnimationFrame(()=>ft.classList.add('go'));setTimeout(()=>{b.textContent=v;ft.remove();},380);}
 function clack(){const a=ac();if(!a)return;const t=a.currentTime,len=a.sampleRate*.02|0,bf=a.createBuffer(1,len,a.sampleRate),d=bf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);const n=a.createBufferSource();n.buffer=bf;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2200;const g=a.createGain();g.gain.value=.25;n.connect(fl);fl.connect(g);g.connect(a.destination);n.start(t);}
-function tickCd(){let sec=Math.max(0,Math.floor((ARR-Date.now())/1000));const d=Math.floor(sec/86400);sec%=86400;const h=Math.floor(sec/3600);sec%=3600;const m=Math.floor(sec/60);const ss=sec%60;
-  const parts=[d,h,m,ss].map(x=>String(Math.min(99,x)).padStart(2,'0'));const str=parts.join('');if(str!==prev){clack();prev=str;}
-  parts.forEach((p,i)=>{setDigit(`d${i}0`,p[0]);setDigit(`d${i}1`,p[1]);});
-  if(ARR-Date.now()<=0)$('stat').textContent='GELANDET';else if(ARR-Date.now()<9*3600e3)$('stat').textContent='IN DER LUFT';}
+function tickCd(){let sec=Math.max(0,Math.floor((ARR-Date.now())/1000));if(sec===0){$('cdn').textContent='Ich bin da.';return;}const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
+  $('cdn').innerHTML=`${h} Std ${String(m).padStart(2,'0')} Min<br><span style="font-size:24px;color:#ffffff90">${String(ss).padStart(2,'0')} Sekunden</span>`;}
 $('start').addEventListener('click',async()=>{ac();thump();
   try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r==='granted')addEventListener('deviceorientation',onOri,true);}else{addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);}}catch(e){}
   $('start').classList.add('hide');started=true;
   const fin=()=>{target=bearing(me,MAXI);km=Math.round(dist(me,MAXI)/10)*10;$('loc').innerHTML=`Irgendwo da draußen bin ich.<br>Dreh dich langsam, bis du mich findest.`;
-    setTimeout(()=>{if(!haveCompass){$('loc').innerHTML='Kein Kompass gefunden – zieh das Rad mit dem Finger';}},2500);};
+    setTimeout(()=>{if(!haveCompass){$('loc').innerHTML='Dreh das Rad mit dem Finger, bis der rote Punkt oben steht';}},3000);};
   if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude,known:true};fin();},()=>fin(),{timeout:7000,maximumAge:600000});}else fin();
   requestAnimationFrame(loop);
 });
