@@ -25,7 +25,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
 @keyframes pl{50%{opacity:.35}}
 .hide{opacity:0!important;pointer-events:none!important}
 #hc{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);text-align:center;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .6s;pointer-events:none}
-#hc b{font-size:44px;font-weight:200;color:#fff;text-shadow:0 0 18px #ff3b30}#hc span{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#ffffff90;margin-top:4px}
+#hc b{font-size:44px;font-weight:200;color:#fff;text-shadow:0 0 18px #ff3b30}#hc span{display:block;font-size:13px;color:#ffffff90;margin-top:0}
 #hc.on{opacity:1}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #map{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s}
@@ -44,6 +44,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
 .eta{text-align:center;padding-top:16px}
 .hup{text-align:center;font-size:13px;font-weight:600;color:#ffffffb0;margin-top:16px;opacity:0;transition:opacity .8s}.hup.on{opacity:1}.hup svg{display:block;width:22px;height:22px;margin:0 auto 2px;animation:bob 1.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 .cdn{font-size:40px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.cdn small{font-size:15px;font-weight:600;color:#ffffff80;margin:0 4px 0 3px;letter-spacing:0}
 .cdl{font-size:13px;color:#ffffff90;margin-top:6px}
 #mcard{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 30px);text-align:center;opacity:0;transform:translateY(14px);transition:all 1s}
 #mcard.on{opacity:1;transform:none}
@@ -101,7 +102,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
 </div>
 <div id="pulse"></div>
 <canvas id="fx"></canvas>
-<div id="hc"><b id="hcn">0</b><span>Herzen unterwegs zu mir</span></div>
+<div id="hc"><b id="hcn">0</b><span>Herzen</span></div>
 <div id="map"><canvas id="mc"></canvas><div id="sheet"><div class="grab"></div>
     <div class="who"><img src="../ranking/maxi.png" alt=""><div><b>Maxi</b><span id="wloc">Rottweil, Deutschland</span></div><div class="km" id="mt">0 km</div></div>
     <div class="row"><svg viewBox="0 0 24 24"><path fill="#ff3b30" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><div><b id="hb">0 Herzen</b><span id="hs">unterwegs …</span></div></div>
@@ -112,14 +113,15 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
 <div id="msg"><div class="a" id="ma"></div><div class="b" id="mb"></div></div>
 <div id="horo"><div class="hz">
   <div class="hd"><span>Mittwoch, 23. Dezember</span><h1>Steinbock</h1><p>Dein Tageshoroskop</p></div>
-  <div class="grp"><div class="gl">Heute</div><div class="cell txt">Bei den Weihnachtsvorbereitungen überschätzt du heute leicht, wie viel Kraft du noch hast. Konzentrier dich auf das, was dir an Weihnachten wirklich wichtig ist.</div></div>
-  <div class="grp"><div class="cell"><i style="background:#ff375f"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 20s-7-4.3-9-8.6C1.6 8.1 3.6 4.5 7 4.5c2 0 3.4 1.1 4 2.2h2c.6-1.1 2-2.2 4-2.2 3.4 0 5.4 3.6 4 6.9C19 15.7 12 20 12 20z"/></svg></i><div><b>Liebe</b><span>Saturn im Widder: In der Familie bis zum Schluss zuhören kostet heute etwas Geduld.</span></div></div>
-    <div class="cell"><i style="background:#30d158"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M5 20l4-8 3 4 3-7 4 11"/></svg></i><div><b>Kraft</b><span>Nach der ersten größeren Aufgabe eine Runde um den Block – dann weißt du, wofür der Schwung noch reicht.</span></div></div>
+  <div class="grp"><div class="gl">Dein Tag</div><div class="cell txt">Du hast heute große Pläne – vielleicht größere, als deine Energie hergibt. Die Sterne raten dir: Teil dir deine Kraft ein und steck sie in das, was dir wirklich etwas bedeutet.</div>
+    <div class="foot"><b style="color:#fff">Warum?</b> Die Sonne ist gerade in dein Zeichen gewandert, das gibt dir Antrieb. Gleichzeitig steht Neptun im Quadrat zu ihr – und Neptun lässt Dinge leichter aussehen, als sie sind.</div></div>
+  <div class="grp"><div class="cell"><i style="background:#ff375f"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 20s-7-4.3-9-8.6C1.6 8.1 3.6 4.5 7 4.5c2 0 3.4 1.1 4 2.2h2c.6-1.1 2-2.2 4-2.2 3.4 0 5.4 3.6 4 6.9C19 15.7 12 20 12 20z"/></svg></i><div><b>Liebe</b><span>Saturn fordert Geduld: Hör bis zum Ende zu, bevor du antwortest – dann kommt an, was du meinst.</span></div></div>
+    <div class="cell"><i style="background:#30d158"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M5 20l4-8 3 4 3-7 4 11"/></svg></i><div><b>Energie</b><span>Nach der ersten großen Aufgabe kurz raus an die Luft. Danach weißt du, wofür der Schwung noch reicht.</span></div></div>
     <div class="cell"><i style="background:#ff9f0a"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></i><div><b>Glückszahl</b><span>39</span></div></div>
-    <div class="cell"><i style="background:#5e5ce6"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="2"/></svg></i><div><b>Tarot-Karte</b><span>Bube der Kelche – unerwartete Hilfe, offen für Neues</span></div></div></div>
+    <div class="cell"><i style="background:#5e5ce6"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="2"/></svg></i><div><b>Tarot-Karte</b><span>Bube der Kelche – steht für Gefühl, Offenheit und kleine schöne Überraschungen</span></div></div></div>
   <div class="grp"><div class="gl">Der Himmel heute</div>
-    <div class="cell kv"><b>Sonne</b><span>1°37′ Steinbock</span></div><div class="cell kv"><b>Mond</b><span>23° Zwillinge</span></div><div class="cell kv"><b>Venus</b><span>15° Skorpion</span></div><div class="cell kv"><b>Neptun</b><span>1° Widder · □ zur Sonne</span></div>
-    <div class="foot">Am 21. Dezember ist die Sonne in dein Zeichen gewechselt. Neptun steht im Quadrat dazu, also 90° entfernt.</div></div>
+    <div class="cell kv"><b>Sonne</b><span>1°37′ Steinbock</span></div><div class="cell kv"><b>Mond</b><span>23° Zwillinge</span></div><div class="cell kv"><b>Neptun</b><span>1° Widder · □ zur Sonne</span></div>
+    <div class="foot"><b style="color:#fff">Was heißt das?</b> Seit dem 21. Dezember steht die Sonne im Steinbock – deine Zeit im Jahr. Ein Quadrat heißt: zwei Planeten stehen 90° auseinander und erzeugen Spannung. Der Mond im Zwilling bringt Neugier und Lust auf Gespräche.</div></div>
   <div class="grp joke"><div class="gl">Transit des Tages</div><div class="cell txt"><b style="display:block;font-size:20px;margin-bottom:6px">Zwilling → Steinbock</b>Der Mond steht heute im Zwilling. Und am Abend des 25. steigt das Sternbild Zwillinge im Osten auf. Die Sterne sind sich einig: Der Zwilling kommt.</div></div>
   <div class="src">Sinngemäß nach schicksal.com, Tageshoroskop Steinbock 23.12.2026</div>
 </div></div>
@@ -142,7 +144,7 @@ function buildDial(){let h='';for(let d=0;d<360;d+=2){const long=d%30===0,mid=d%
   for(let d=0;d<360;d+=30){const a=(d-90)*rad;h+=`<text class="num" data-d="${d}" x="${Math.cos(a)*192}" y="${Math.sin(a)*192}" fill="#fff" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central">${d}</text>`;}
   [['N',0],['O',90],['S',180],['W',270]].forEach(([l,d])=>{const a=(d-90)*rad;h+=`<text class="num" data-d="${d}" x="${Math.cos(a)*126}" y="${Math.sin(a)*126}" fill="#fff" font-size="26" font-weight="300" text-anchor="middle" dominant-baseline="central">${l}</text>`;});
   h+=`<g id="mx"><circle r="9" fill="#ff3b30"/><circle r="17" fill="none" stroke="#ff3b30" stroke-opacity=".5"><animate attributeName="r" values="9;24" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".7;0" dur="1.6s" repeatCount="indefinite"/></circle><text id="mxT" y="-26" fill="#ff3b30" font-size="13" font-weight="600" text-anchor="middle">Maxi</text></g>`;
-  h+=`<line x1="-28" y1="0" x2="28" y2="0" stroke="#fff" stroke-opacity=".35"/><line x1="0" y1="-28" x2="0" y2="28" stroke="#fff" stroke-opacity=".35"/>`;
+  h+=`<g id="cross" style="transition:opacity .4s"><line x1="-28" y1="0" x2="28" y2="0" stroke="#fff" stroke-opacity=".35"/><line x1="0" y1="-28" x2="0" y2="28" stroke="#fff" stroke-opacity=".35"/></g>`;
   $('dial').innerHTML=h;
   $('fix').innerHTML=`<line x1="0" y1="-200" x2="0" y2="-150" stroke="#fff" stroke-width="3" stroke-linecap="round" id="ind"/>`;}
 buildDial();
@@ -171,9 +173,9 @@ function foundMe(){found=true;[0,.32,1.1,1.42,2.2,2.52].forEach((d,i)=>thump(d))
 const fx=$('fx'),fc=fx.getContext('2d');let FW,FH;function fsize(){const k=Math.min(devicePixelRatio||1,2);FW=innerWidth;FH=innerHeight;fx.width=FW*k;fx.height=FH*k;fc.setTransform(k,0,0,k,0,0);}fsize();addEventListener('resize',fsize);
 let hearts=[],sent=0,GOAL=240,blowing=false,an=null,buf=null,noise=.004,holding=false,phase='find';
 function heartPath(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.35);c.bezierCurveTo(x-s*1.1,y-s*.35,x-s*.45,y-s*1.05,x,y-s*.45);c.bezierCurveTo(x+s*.45,y-s*1.05,x+s*1.1,y-s*.35,x,y+s*.35);c.closePath();}
-async function startBlow(){phase='blow';const m=$('msg');m.classList.remove('on');
-  {const r=$('dialBox').getBoundingClientRect();const h=$('hc');h.style.top=(r.top+r.height/2-34)+'px';}
-  setTimeout(()=>{$('ma').textContent=micSt?'Puste mir was rüber.':'Schick mir was rüber.';$('mb').textContent=micSt?'Schau zu mir und puste aufs Handy – oder halt einfach den Finger drauf.':'Halt den Finger aufs Display und schau zu mir – dann fliegen Herzen zu mir.';m.classList.add('on');$('hc').classList.add('on');},500);
+async function startBlow(){phase='blow';const m=$('msg');m.classList.remove('on');const cr=document.getElementById('cross');if(cr)cr.style.opacity=0;
+  {const r=$('dialBox').getBoundingClientRect();const h=$('hc');h.style.top=(r.top+r.height/2-32)+'px';}
+  setTimeout(()=>{$('mb').textContent='';$('ma').textContent='';},450);setTimeout(()=>{$('ma').textContent=micSt?'Puste mir was rüber.':'Schick mir was rüber.';$('mb').textContent=micSt?'Schau zu mir und puste aufs Handy – oder halt einfach den Finger drauf.':'Halt den Finger aufs Display und schau zu mir – dann fliegen Herzen zu mir.';m.classList.add('on');$('hc').classList.add('on');},1300);
   try{if(!micSt)throw 0;const st=micSt;const a=ac();const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(an);window._st=st;
     let n=0,sum=0;const t0=performance.now();await new Promise(res=>{const f=()=>{an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];sum+=Math.sqrt(q/buf.length);n++;if(performance.now()-t0<500)requestAnimationFrame(f);else res();};f();});noise=sum/Math.max(1,n);}catch(e){}
   requestAnimationFrame(fxLoop);}
@@ -238,7 +240,7 @@ function setDigit(id,v){const el=$(id);if(!el)return;const t=el.querySelector('.
   const ft=document.createElement('div');ft.className='ft';ft.textContent=t.textContent;el.appendChild(ft);t.textContent=v;requestAnimationFrame(()=>ft.classList.add('go'));setTimeout(()=>{b.textContent=v;ft.remove();},380);}
 function clack(){const a=ac();if(!a)return;const t=a.currentTime,len=a.sampleRate*.02|0,bf=a.createBuffer(1,len,a.sampleRate),d=bf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);const n=a.createBufferSource();n.buffer=bf;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2200;const g=a.createGain();g.gain.value=.25;n.connect(fl);fl.connect(g);g.connect(a.destination);n.start(t);}
 function tickCd(){let sec=Math.max(0,Math.floor((ARR-Date.now())/1000));if(sec===0){$('cdn').textContent='Ich bin da.';return;}const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
-  $('cdn').textContent=`${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
+  $('cdn').innerHTML=`${h}<small>Std</small> ${String(m).padStart(2,'0')}<small>Min</small> ${String(ss).padStart(2,'0')}<small>Sek</small>`;}
 let micSt=null;
 $('start').addEventListener('click',async()=>{ac();thump();
   try{micSt=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){try{micSt=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){micSt=null;}}
