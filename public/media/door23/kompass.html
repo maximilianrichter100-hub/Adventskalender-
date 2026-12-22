@@ -3,11 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Kompass</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center}
 #deg{margin-top:calc(env(safe-area-inset-top) + 64px);font-size:76px;font-weight:200;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
 #deg small{font-size:30px;font-weight:300;margin-left:10px;letter-spacing:0}
@@ -16,11 +15,11 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:Int
 #dial{position:absolute;inset:0;width:100%;height:100%}
 #fix{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #msg{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 36px);text-align:center;padding:0 28px;min-height:110px}
-#msg .a{font-family:"Instrument Serif","New York",Georgia,serif;font-weight:400;font-size:28px;line-height:1.2;opacity:0;transform:translateY(8px);transition:all .9s}
+#msg .a{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Helvetica,sans-serif;font-weight:600;letter-spacing:-.02em;font-size:28px;line-height:1.2;opacity:0;transform:translateY(8px);transition:all .9s}
 #msg .b{font-size:15px;color:#ffffffa0;margin-top:10px;line-height:1.45;opacity:0;transition:opacity .9s .3s}
 #msg.on .a{opacity:1;transform:none}#msg.on .b{opacity:1}
 #start{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px;transition:opacity .8s;z-index:5}
-#start .a{font-family:"Instrument Serif","New York",Georgia,serif;font-weight:400;font-size:34px;line-height:1.15}
+#start .a{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Helvetica,sans-serif;font-weight:600;letter-spacing:-.02em;font-size:34px;line-height:1.15}
 #start .b{font-size:15px;color:#ffffffa0;margin-top:14px;line-height:1.5}
 #start .c{margin-top:34px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;animation:pl 2s infinite}
 @keyframes pl{50%{opacity:.35}}
@@ -32,13 +31,26 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:Int
 #map{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s}
 #map.on{opacity:1;pointer-events:auto}
 #map canvas{position:absolute;inset:0;width:100%;height:100%}
+ #sheet{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);background:#1c1c1ef2;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border-radius:28px;padding:10px 18px 20px;transform:translateY(110%);transition:transform .8s cubic-bezier(.2,1,.3,1)}
+#sheet.on{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:#ffffff40;margin:0 auto 14px}
+.who{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #ffffff1a}
+.who img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #fff}
+.who b{display:block;font-size:22px;font-weight:700}.who span{font-size:14px;color:#ffffff99}
+.who .km{margin-left:auto;font-size:15px;color:#ffffff99;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #ffffff1a}
+.row svg{width:30px;height:30px;padding:6px;border-radius:9px;background:#ffffff14;flex:none}
+.row b{display:block;font-size:16px;font-weight:600}.row span{font-size:13px;color:#ffffff99}
+.eta{text-align:center;padding-top:16px}
+.cdn{font-size:40px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.cdl{font-size:13px;color:#ffffff90;margin-top:6px}
 #mcard{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 30px);text-align:center;opacity:0;transform:translateY(14px);transition:all 1s}
 #mcard.on{opacity:1;transform:none}
-#mcard .a{font-family:"Instrument Serif","New York",Georgia,serif;font-weight:400;font-size:27px;line-height:1.25}
+#mcard .a{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Helvetica,sans-serif;font-weight:600;letter-spacing:-.02em;font-size:27px;line-height:1.25}
 #mcard .b{font-size:15px;color:#ffffffa8;margin-top:10px;line-height:1.5}
 #mcard{bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
 .cdx{margin-top:26px;opacity:0;transition:opacity 1.2s .8s}#mcard.on .cdx{opacity:1}
-.cdn{font-family:"Instrument Serif",Georgia,serif;font-size:46px;line-height:1.05;font-variant-numeric:tabular-nums}
+.cdn{font-family:-apple-system,"SF Pro Display",Helvetica,sans-serif;font-weight:600;letter-spacing:-.02em;font-size:46px;line-height:1.05;font-variant-numeric:tabular-nums}
 .cdl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#ffffff80;margin-top:10px}
 .board{margin-top:18px;background:#0b0b0d;border:1px solid #ffffff1f;border-radius:16px;padding:14px 14px 12px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;text-align:left;opacity:0;transform:translateY(30px);transition:all 1s cubic-bezier(.2,1,.3,1) .6s}
 #mcard.on .board{opacity:1;transform:none}
@@ -74,8 +86,12 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:Int
 <div id="pulse"></div>
 <canvas id="fx"></canvas>
 <div id="hc"><b id="hcn">0</b><span>Herzen unterwegs zu mir</span></div>
-<div id="map"><canvas id="mc"></canvas><div id="mtop"><div class="k">Herzbrücke</div><div class="t" id="mt">0 km</div></div><div id="mcard"><div class="a" id="mca"></div><div class="b" id="mcb"></div>
-    <div class="cdx"><div class="cdn" id="cdn"></div><div class="cdl">bis ich bei dir lande · 25. Dezember, 13 Uhr New York</div></div></div></div></div></div>
+<div id="map"><canvas id="mc"></canvas><div id="sheet"><div class="grab"></div>
+    <div class="who"><img src="../ranking/maxi.png" alt=""><div><b>Maxi</b><span id="wloc">Rottweil, Deutschland</span></div><div class="km" id="mt">0 km</div></div>
+    <div class="row"><svg viewBox="0 0 24 24"><path fill="#ff3b30" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><div><b id="hb">0 Herzen</b><span id="hs">unterwegs …</span></div></div>
+    <div class="row"><svg viewBox="0 0 24 24"><path fill="#0a84ff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div><b>Ankunft bei dir</b><span>Fr., 25. Dez. um 13:00 · New York</span></div></div>
+    <div class="eta"><div class="cdn" id="cdn"></div><div class="cdl">bis ich bei dir bin</div></div>
+  </div></div></div></div></div>
 <div id="msg"><div class="a" id="ma"></div><div class="b" id="mb"></div></div>
 <div id="start"><div class="a">Wo bin ich gerade?</div><div class="b">Dein Handy wird zum Kompass.<br>Er zeigt dir, in welcher Richtung ich bin.</div><div class="c">Tippen</div></div>
 <script>
@@ -155,10 +171,10 @@ function toMap(){if(window._st)window._st.getTracks().forEach(t=>t.stop());[523,
   mapRun();}
 function mapRun(){const c=$('mc'),g=c.getContext('2d');const k=Math.min(devicePixelRatio||1,2);const MW=innerWidth,MH=innerHeight;c.width=MW*k;c.height=MH*k;g.setTransform(k,0,0,k,0,0);
   const A=me,B=MAXI;const lonMin=Math.min(A.lon,B.lon)-16,lonMax=Math.max(A.lon,B.lon)+16;const latC=(A.lat+B.lat)/2;
-  const sc=MW/(lonMax-lonMin);const P=(la,lo)=>[(lo-lonMin)*sc,MH*.36-(la-latC)*sc*1.25];
+  const sc=MW/(lonMax-lonMin);const P=(la,lo)=>[(lo-lonMin)*sc,MH*.3-(la-latC)*sc*1.25];
   const arc=[];for(let i=0;i<=200;i++){const t=i/200;const la=A.lat+(B.lat-A.lat)*t+Math.sin(Math.PI*t)*Math.min(14,Math.abs(B.lon-A.lon)*.12),lo=A.lon+(B.lon-A.lon)*t;arc.push(P(la,lo));}
   const dots=[];if(DOTS)for(let i=0;i<DOTS.length;i+=2){const la=DOTS[i],lo=DOTS[i+1];if(lo<lonMin||lo>lonMax)continue;const q=P(la,lo);if(q[1]<-5||q[1]>MH*.75)continue;dots.push([q[0],q[1],Math.random()*6.3]);}
-  const t0=performance.now(),dur=5200,total=km;let done=false,burst=[],flow=[];
+  $('sheet').classList.add('on');const t0=performance.now(),dur=5200,total=km;let done=false,burst=[],flow=[];
   const f=n=>{const p=Math.min(1,(n-t0)/dur),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;const z=1.06-.06*e;
     g.setTransform(k,0,0,k,0,0);g.fillStyle='#000';g.fillRect(0,0,MW,MH);g.translate(MW/2,MH*.36);g.scale(z,z);g.translate(-MW/2,-MH*.36);
     for(const d of dots){g.fillStyle=`rgba(255,255,255,${.14+.08*Math.sin(n/900+d[2])})`;g.fillRect(d[0],d[1],1.6,1.6);}
@@ -172,12 +188,12 @@ function mapRun(){const c=$('mc'),g=c.getContext('2d');const k=Math.min(devicePi
     const hq=arc[head];if(p<1){const gg=g.createRadialGradient(hq[0],hq[1],0,hq[0],hq[1],22);gg.addColorStop(0,'rgba(255,90,80,.9)');gg.addColorStop(1,'rgba(255,59,48,0)');g.fillStyle=gg;g.beginPath();g.arc(hq[0],hq[1],22,0,7);g.fill();g.fillStyle='#fff';heartPath(g,hq[0],hq[1],6);g.fill();}
     [[A,'Du'],[B,'Ich']].forEach(([pt,l],i)=>{const q=P(pt.lat,pt.lon);const on=i===0||p>=1;g.fillStyle=on?'#ff3b30':'#fff';g.beginPath();g.arc(q[0],q[1],5,0,7);g.fill();
       if(on&&i===1){for(let r=0;r<3;r++){const ph=((n/1200)+r/3)%1;g.strokeStyle=`rgba(255,59,48,${1-ph})`;g.lineWidth=1.5;g.beginPath();g.arc(q[0],q[1],6+ph*34,0,7);g.stroke();}}
-      g.fillStyle='#fff';g.font='600 13px Inter,-apple-system,Helvetica';g.textAlign='center';g.fillText(l,q[0],q[1]-14);});
+      g.fillStyle='#fff';g.font='600 13px -apple-system,Helvetica';g.textAlign='center';g.fillText(l,q[0],q[1]-14);});
     if(p>=1&&!done){done=true;const q=P(B.lat,B.lon);for(let i=0;i<70;i++){const a=Math.random()*6.283,v=1.5+Math.random()*4.5;burst.push({x:q[0],y:q[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,s:3+Math.random()*5,a:1});}
       for(let i=0;i<3;i++)thump(i*.32);
-      setTimeout(()=>{$('mca').textContent=`Angekommen. Alle ${sent} Herzen.`;$('mcb').textContent='Ich heb sie gut auf und bring sie dir persönlich zurück.';$('mcard').classList.add('on');tickCd();setInterval(tickCd,1000);},700);}
+      setTimeout(()=>{$('hb').textContent=`${sent} Herzen angekommen`;$('hs').textContent='Ich bring sie dir persönlich zurück';tickCd();setInterval(tickCd,1000);},300);}
     burst=burst.filter(b=>b.a>0);for(const b of burst){b.x+=b.vx;b.y+=b.vy;b.vy+=.06;b.a-=.012;g.globalAlpha=Math.max(0,b.a);g.fillStyle='#ff3b30';heartPath(g,b.x,b.y,b.s);g.fill();}g.globalAlpha=1;
-    $('mt').textContent=Math.round(total*e).toLocaleString('de-DE')+' km';
+    $('mt').textContent=Math.round(total*e).toLocaleString('de-DE')+' km';if(!done)$('hb').textContent=Math.round(sent*e)+' Herzen';
     requestAnimationFrame(f);};requestAnimationFrame(f);}
 const ARR=Date.UTC(2026,11,25,18,0,0); // 25.12. 13:00 New York
 let prev='';
@@ -186,7 +202,7 @@ function setDigit(id,v){const el=$(id);if(!el)return;const t=el.querySelector('.
   const ft=document.createElement('div');ft.className='ft';ft.textContent=t.textContent;el.appendChild(ft);t.textContent=v;requestAnimationFrame(()=>ft.classList.add('go'));setTimeout(()=>{b.textContent=v;ft.remove();},380);}
 function clack(){const a=ac();if(!a)return;const t=a.currentTime,len=a.sampleRate*.02|0,bf=a.createBuffer(1,len,a.sampleRate),d=bf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);const n=a.createBufferSource();n.buffer=bf;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2200;const g=a.createGain();g.gain.value=.25;n.connect(fl);fl.connect(g);g.connect(a.destination);n.start(t);}
 function tickCd(){let sec=Math.max(0,Math.floor((ARR-Date.now())/1000));if(sec===0){$('cdn').textContent='Ich bin da.';return;}const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
-  $('cdn').innerHTML=`${h} Std ${String(m).padStart(2,'0')} Min<br><span style="font-size:24px;color:#ffffff90">${String(ss).padStart(2,'0')} Sekunden</span>`;}
+  $('cdn').textContent=`${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
 $('start').addEventListener('click',async()=>{ac();thump();
   try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r==='granted')addEventListener('deviceorientation',onOri,true);}else{addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);}}catch(e){}
   $('start').classList.add('hide');started=true;
