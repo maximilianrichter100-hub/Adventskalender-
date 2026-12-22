@@ -42,6 +42,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
 .row svg{width:30px;height:30px;padding:6px;border-radius:9px;background:#ffffff14;flex:none}
 .row b{display:block;font-size:16px;font-weight:600}.row span{font-size:13px;color:#ffffff99}
 .eta{text-align:center;padding-top:16px}
+.hup{text-align:center;font-size:13px;font-weight:600;color:#ffffffb0;margin-top:16px;opacity:0;transition:opacity .8s}.hup.on{opacity:1}.hup svg{display:block;width:22px;height:22px;margin:0 auto 2px;animation:bob 1.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 .cdn{font-size:40px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
 .cdl{font-size:13px;color:#ffffff90;margin-top:6px}
 #mcard{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 30px);text-align:center;opacity:0;transform:translateY(14px);transition:all 1s}
@@ -72,6 +73,21 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
 #mtop{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);text-align:center}
 #mtop .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#ff3b30}
 #mtop .t{font-size:44px;font-weight:200;margin-top:6px;font-variant-numeric:tabular-nums}
+#horo{position:fixed;inset:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .7s cubic-bezier(.2,1,.3,1);z-index:4}
+#horo.on{transform:none}
+.hz{padding:calc(env(safe-area-inset-top) + 58px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.hd{padding:0 6px 6px}.hd span{font-size:13px;font-weight:600;color:#ffffff80;text-transform:uppercase;letter-spacing:.02em}.hd h1{font-size:40px;font-weight:700;letter-spacing:-.03em;margin-top:2px}.hd p{font-size:15px;color:#ffffff80;margin-top:2px}
+.grp{background:#1c1c1e;border-radius:14px;margin-top:22px;overflow:hidden;opacity:0;transform:translateY(16px);transition:all .7s cubic-bezier(.2,1,.3,1)}
+#horo.on .grp{opacity:1;transform:none}#horo.on .grp:nth-child(3){transition-delay:.12s}#horo.on .grp:nth-child(4){transition-delay:.24s}#horo.on .grp:nth-child(5){transition-delay:.36s}#horo.on .grp:nth-child(6){transition-delay:.48s}
+.gl{font-size:13px;color:#ffffff80;text-transform:uppercase;padding:12px 16px 0}
+.cell{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:.5px solid #ffffff1f}.cell:last-child{border-bottom:0}
+.cell i{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;flex:none}.cell i svg{width:18px;height:18px}
+.cell b{display:block;font-size:16px;font-weight:600}.cell span{font-size:14px;color:#ffffffa0;line-height:1.35}
+.cell.txt{display:block;font-size:17px;line-height:1.45;color:#fff}
+.cell.kv{justify-content:space-between}.cell.kv b{font-weight:400}.cell.kv span{color:#ffffff90}
+.foot{font-size:13px;color:#ffffff80;line-height:1.45;padding:10px 16px 14px}
+.joke{background:linear-gradient(135deg,#2c1a4a,#1c1c1e)}
+.src{font-size:12px;color:#ffffff55;text-align:center;margin-top:22px}
 #pulse{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ff3b3040,#0000 60%);opacity:0}
 #pulse.beat{animation:beat 1s ease-out}
 @keyframes beat{0%{opacity:0}12%{opacity:1}30%{opacity:.2}42%{opacity:.8}100%{opacity:0}}
@@ -91,8 +107,22 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
     <div class="row"><svg viewBox="0 0 24 24"><path fill="#ff3b30" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><div><b id="hb">0 Herzen</b><span id="hs">unterwegs …</span></div></div>
     <div class="row"><svg viewBox="0 0 24 24"><path fill="#0a84ff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div><b>Ankunft bei dir</b><span>Fr., 25. Dez. um 13:00 · New York</span></div></div>
     <div class="eta"><div class="cdn" id="cdn"></div><div class="cdl">bis ich bei dir bin</div></div>
+    <div class="hup" id="hup"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>Nach oben wischen: dein Horoskop für heute</div>
   </div></div></div></div></div>
 <div id="msg"><div class="a" id="ma"></div><div class="b" id="mb"></div></div>
+<div id="horo"><div class="hz">
+  <div class="hd"><span>Mittwoch, 23. Dezember</span><h1>Steinbock</h1><p>Dein Tageshoroskop</p></div>
+  <div class="grp"><div class="gl">Heute</div><div class="cell txt">Bei den Weihnachtsvorbereitungen überschätzt du heute leicht, wie viel Kraft du noch hast. Konzentrier dich auf das, was dir an Weihnachten wirklich wichtig ist.</div></div>
+  <div class="grp"><div class="cell"><i style="background:#ff375f"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 20s-7-4.3-9-8.6C1.6 8.1 3.6 4.5 7 4.5c2 0 3.4 1.1 4 2.2h2c.6-1.1 2-2.2 4-2.2 3.4 0 5.4 3.6 4 6.9C19 15.7 12 20 12 20z"/></svg></i><div><b>Liebe</b><span>Saturn im Widder: In der Familie bis zum Schluss zuhören kostet heute etwas Geduld.</span></div></div>
+    <div class="cell"><i style="background:#30d158"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M5 20l4-8 3 4 3-7 4 11"/></svg></i><div><b>Kraft</b><span>Nach der ersten größeren Aufgabe eine Runde um den Block – dann weißt du, wofür der Schwung noch reicht.</span></div></div>
+    <div class="cell"><i style="background:#ff9f0a"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></i><div><b>Glückszahl</b><span>39</span></div></div>
+    <div class="cell"><i style="background:#5e5ce6"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="2"/></svg></i><div><b>Tarot-Karte</b><span>Bube der Kelche – unerwartete Hilfe, offen für Neues</span></div></div></div>
+  <div class="grp"><div class="gl">Der Himmel heute</div>
+    <div class="cell kv"><b>Sonne</b><span>1°37′ Steinbock</span></div><div class="cell kv"><b>Mond</b><span>23° Zwillinge</span></div><div class="cell kv"><b>Venus</b><span>15° Skorpion</span></div><div class="cell kv"><b>Neptun</b><span>1° Widder · □ zur Sonne</span></div>
+    <div class="foot">Am 21. Dezember ist die Sonne in dein Zeichen gewechselt. Neptun steht im Quadrat dazu, also 90° entfernt.</div></div>
+  <div class="grp joke"><div class="gl">Transit des Tages</div><div class="cell txt"><b style="display:block;font-size:20px;margin-bottom:6px">Zwilling → Steinbock</b>Der Mond steht heute im Zwilling. Und am Abend des 25. steigt das Sternbild Zwillinge im Osten auf. Die Sterne sind sich einig: Der Zwilling kommt.</div></div>
+  <div class="src">Sinngemäß nach schicksal.com, Tageshoroskop Steinbock 23.12.2026</div>
+</div></div>
 <div id="start"><div class="a">Wo bin ich gerade?</div><div class="b">Dein Handy wird zum Kompass.<br>Er zeigt dir, in welcher Richtung ich bin.</div><div class="c">Tippen</div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -143,18 +173,21 @@ let hearts=[],sent=0,GOAL=240,blowing=false,an=null,buf=null,noise=.004,holding=
 function heartPath(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.35);c.bezierCurveTo(x-s*1.1,y-s*.35,x-s*.45,y-s*1.05,x,y-s*.45);c.bezierCurveTo(x+s*.45,y-s*1.05,x+s*1.1,y-s*.35,x,y+s*.35);c.closePath();}
 async function startBlow(){phase='blow';const m=$('msg');m.classList.remove('on');
   {const r=$('dialBox').getBoundingClientRect();const h=$('hc');h.style.top=(r.top+r.height/2-34)+'px';}
-  setTimeout(()=>{$('ma').textContent='Schick mir was rüber.';$('mb').textContent='Halt den Finger aufs Display und schau zu mir – solange du hältst, fliegen Herzen zu mir.';m.classList.add('on');$('hc').classList.add('on');},500);
-  try{throw 0;const st=await navigator.mediaDevices.getUserMedia({audio:true});const a=ac();const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(an);window._st=st;
+  setTimeout(()=>{$('ma').textContent=micSt?'Puste mir was rüber.':'Schick mir was rüber.';$('mb').textContent=micSt?'Schau zu mir und puste aufs Handy – oder halt einfach den Finger drauf.':'Halt den Finger aufs Display und schau zu mir – dann fliegen Herzen zu mir.';m.classList.add('on');$('hc').classList.add('on');},500);
+  try{if(!micSt)throw 0;const st=micSt;const a=ac();const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(an);window._st=st;
     let n=0,sum=0;const t0=performance.now();await new Promise(res=>{const f=()=>{an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];sum+=Math.sqrt(q/buf.length);n++;if(performance.now()-t0<500)requestAnimationFrame(f);else res();};f();});noise=sum/Math.max(1,n);}catch(e){}
   requestAnimationFrame(fxLoop);}
 addEventListener('pointerdown',()=>{if(phase==='blow')holding=true;});addEventListener('pointerup',()=>holding=false);addEventListener('pointercancel',()=>holding=false);
-let lastBeep=0;
+let lastBeep=0,wind=null;
+function windGain(p){const a=ac();if(!a)return;if(!wind){const len=a.sampleRate*2|0,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;n.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.7;const g=a.createGain();g.gain.value=0;n.connect(f);f.connect(g);g.connect(a.destination);n.start();wind={g,f};}
+  wind.g.gain.setTargetAtTime(Math.min(.12,p*.06),a.currentTime,.05);wind.f.frequency.setTargetAtTime(600+p*700,a.currentTime,.1);setTimeout(()=>{if(wind)wind.g.gain.setTargetAtTime(0,a.currentTime+.1,.15);},120);}
 function fxLoop(now){if(phase!=='blow'&&!hearts.length)return;requestAnimationFrame(fxLoop);fc.clearRect(0,0,FW,FH);
-  let lvl=0;if(an){an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];lvl=Math.sqrt(q/buf.length)/Math.max(.03,noise*4);}
+  let lvl=0;if(an){an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];lvl=Math.sqrt(q/buf.length)/Math.max(.018,noise*3.2);}
   const power=phase==='blow'?Math.max(holding?.9:0,Math.min(2,lvl)):0;
   const off=((target-shown+540)%360)-180;const aim=Math.abs(off)<25;
   if(power>.75){const n=Math.min(4,Math.round(power*2));for(let i=0;i<n;i++){hearts.push({x:FW/2+(Math.random()-.5)*60,y:FH*.82,vx:(Math.random()-.5)*1.5+(aim?0:Math.sign(off)*3),vy:-(5+Math.random()*4)*(aim?1:.7),s:6+Math.random()*9,r:(Math.random()-.5)*.6,a:1,c:Math.random()<.2?'#ff8a80':'#ff3b30'});
     if(aim){sent++;}}
+    windGain(power);
     if(now-lastBeep>90){lastBeep=now;const a=ac();if(a){const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.value=700+Math.min(sent,GOAL)/GOAL*700;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.15);}}
     if(!aim)$('loc').textContent='Dreh dich zu mir, sonst fliegen sie daneben';else $('loc').textContent='Genau so – sie fliegen direkt zu mir';}
   $('hcn').textContent=Math.min(sent,9999);
@@ -163,6 +196,9 @@ function fxLoop(now){if(phase!=='blow'&&!hearts.length)return;requestAnimationFr
   const r=$('dialBox').getBoundingClientRect(),cxx=r.left+r.width/2,cyy=r.top+r.height/2,R=r.width/2+6;const p=Math.min(1,sent/GOAL);
   fc.strokeStyle='#ffffff18';fc.lineWidth=3;fc.beginPath();fc.arc(cxx,cyy,R,0,7);fc.stroke();fc.strokeStyle='#ff3b30';fc.lineCap='round';fc.beginPath();fc.arc(cxx,cyy,R,-Math.PI/2,-Math.PI/2+p*Math.PI*2);fc.stroke();
   if(phase==='blow'&&sent>=GOAL){phase='go';setTimeout(toMap,900);}}
+let horoReady=false,hy=null;
+addEventListener('pointerdown',e=>{if(horoReady)hy=e.clientY;});
+addEventListener('pointerup',e=>{if(horoReady&&hy!==null&&hy-e.clientY>60){horoReady=false;$('horo').classList.add('on');[784,988,1175].forEach((f,i)=>{const a=ac();if(!a)return;const t=a.currentTime+i*.12,o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.3);});}hy=null;});
 /* ───── Karte: Herzbrücke ───── */
 let DOTS=null;fetch('dots.json').then(r=>r.json()).then(a=>{DOTS=a;});
 function toMap(){if(window._st)window._st.getTracks().forEach(t=>t.stop());[523,659,784,1047].forEach((f,i)=>{const a=ac();if(!a)return;const t=a.currentTime+i*.16,o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.5);});
@@ -191,7 +227,7 @@ function mapRun(){const c=$('mc'),g=c.getContext('2d');const k=Math.min(devicePi
       g.fillStyle='#fff';g.font='600 13px -apple-system,Helvetica';g.textAlign='center';g.fillText(l,q[0],q[1]-14);});
     if(p>=1&&!done){done=true;const q=P(B.lat,B.lon);for(let i=0;i<70;i++){const a=Math.random()*6.283,v=1.5+Math.random()*4.5;burst.push({x:q[0],y:q[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,s:3+Math.random()*5,a:1});}
       for(let i=0;i<3;i++)thump(i*.32);
-      setTimeout(()=>{$('hb').textContent=`${sent} Herzen angekommen`;$('hs').textContent='Ich bring sie dir persönlich zurück';tickCd();setInterval(tickCd,1000);},300);}
+      setTimeout(()=>{$('hb').textContent=`${sent} Herzen angekommen`;$('hs').textContent='Ich bring sie dir persönlich zurück';tickCd();setInterval(tickCd,1000);setTimeout(()=>{$('hup').classList.add('on');horoReady=true;},2600);},300);}
     burst=burst.filter(b=>b.a>0);for(const b of burst){b.x+=b.vx;b.y+=b.vy;b.vy+=.06;b.a-=.012;g.globalAlpha=Math.max(0,b.a);g.fillStyle='#ff3b30';heartPath(g,b.x,b.y,b.s);g.fill();}g.globalAlpha=1;
     $('mt').textContent=Math.round(total*e).toLocaleString('de-DE')+' km';if(!done)$('hb').textContent=Math.round(sent*e)+' Herzen';
     requestAnimationFrame(f);};requestAnimationFrame(f);}
@@ -203,7 +239,9 @@ function setDigit(id,v){const el=$(id);if(!el)return;const t=el.querySelector('.
 function clack(){const a=ac();if(!a)return;const t=a.currentTime,len=a.sampleRate*.02|0,bf=a.createBuffer(1,len,a.sampleRate),d=bf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);const n=a.createBufferSource();n.buffer=bf;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2200;const g=a.createGain();g.gain.value=.25;n.connect(fl);fl.connect(g);g.connect(a.destination);n.start(t);}
 function tickCd(){let sec=Math.max(0,Math.floor((ARR-Date.now())/1000));if(sec===0){$('cdn').textContent='Ich bin da.';return;}const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
   $('cdn').textContent=`${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
+let micSt=null;
 $('start').addEventListener('click',async()=>{ac();thump();
+  try{micSt=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){try{micSt=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){micSt=null;}}
   try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r==='granted')addEventListener('deviceorientation',onOri,true);}else{addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);}}catch(e){}
   $('start').classList.add('hide');started=true;
   const fin=()=>{target=bearing(me,MAXI);km=Math.round(dist(me,MAXI)/10)*10;$('loc').innerHTML=`Irgendwo da draußen bin ich.<br>Dreh dich langsam, bis du mich findest.`;
