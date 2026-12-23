@@ -1,0 +1,147 @@
+/* Neuer Ablauf: Tage-Zähler → Intro-Film → Rückblick ↔ Achterbahn → Abschalten → Video → Peilsender → Code → Live-Tracker */
+
+/* ---------- Zweite Musik (Roar) über Web Audio ---------- */
+const roar=$('roar');let RG=null,roarSrc=false;
+function roarInit(){const a=ac();if(a&&!roarSrc){try{const s=a.createMediaElementSource(roar);RG=a.createGain();RG.gain.value=0;s.connect(RG);RG.connect(a.destination);roarSrc=true;}catch(e){}}}
+function roarVol(v,s){if(RG&&AC){RG.gain.cancelScheduledValues(AC.currentTime);RG.gain.setTargetAtTime(v,AC.currentTime,s||.25);}else{try{roar.volume=v}catch(e){}}}
+function toRoar(cue){roarInit();try{roar.currentTime=cue;const p=roar.play();if(p)p.catch(()=>{});}catch(e){}roarVol(1,.35);musVol(0,.35);setTimeout(()=>{try{if(MG)mus.pause();}catch(e){}},1600);}
+function toHide(){try{const p=mus.play();if(p)p.catch(()=>{});}catch(e){}musVol(1,.5);roarVol(0,.5);setTimeout(()=>{try{roar.pause()}catch(e){}},2200);}
+
+/* ---------- Auto-Abspielen der eigenen Mini-Animationen ---------- */
+const AUTO={},AUTODUR={4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
+function pe(el,type,x,y){try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'}));}catch(e){}}
+function ctr(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy];}
+async function swipe(el,x0,y0,x1,y1,ms=420,n=12){pe(el,'pointerdown',x0,y0);for(let i=1;i<=n;i++){await wait(ms/n);pe(el,'pointermove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);}pe(el,'pointerup',x1,y1);}
+const clickEl=el=>{if(el)el.click();};
+function runAuto(day,card,alive){const L=document.createElement('div');L.className='act on';L.style.setProperty('--s',Math.min(1.1,card.getBoundingClientRect().width/320).toFixed(3));card.appendChild(L);
+  const h={L,card,media:null,tok:-1,alive,hint(){},done(){}};
+  (day===20?AUTO20:ACTS[day])(h);
+  const at=(ms,fn)=>setTimeout(()=>{if(alive())try{fn();}catch(e){}},ms);
+  AUTO[day](L,at);}
+AUTO[4]=(L,at)=>{at(500,()=>clickEl(L.querySelectorAll('#items>div')[0]));at(1100,()=>clickEl(L.querySelectorAll('#items>div')[1]));};
+AUTO[6]=(L,at)=>{at(700,()=>clickEl(L.querySelector('.door').parentNode.parentNode.children[1]));};
+AUTO[7]=(L,at)=>{at(300,()=>{const c=L.lastElementChild;const r=c.getBoundingClientRect();swipe(c,r.left+20,r.top+40,r.right-20,r.bottom-60,900,20).then(()=>swipe(c,r.right-30,r.top+60,r.left+30,r.bottom-40,900,20));});};
+AUTO[8]=(L,at)=>{at(900,()=>{const st=L.querySelector('.stub');const[x,y]=ctr(st);swipe(st,x,y,x,y+170,450,10);});};
+AUTO[10]=(L,at)=>{at(500,()=>{const w=L.querySelector('.wh').parentNode;const[x,y]=ctr(w,.5,.35);swipe(w,x,y,x,y+170,250,6);});};
+AUTO[11]=(L,at)=>{const ck=()=>L.children[0];at(500,()=>clickEl(ck()));at(800,()=>clickEl(ck()));at(1100,()=>clickEl(ck()));};
+AUTO[14]=(L,at)=>{at(1300,()=>clickEl([...L.querySelectorAll('.op>div')].find(d=>d.textContent==='Pizza')));};
+AUTO[15]=(L,at)=>{const o=i=>L.lastElementChild.children[i];at(500,()=>clickEl(o(0)));at(850,()=>clickEl(o(1)));at(1200,()=>clickEl(o(2)));};
+AUTO[16]=(L,at)=>{at(900,()=>clickEl(L.lastElementChild));};
+AUTO[19]=(L,at)=>{const f=i=>L.lastElementChild.children[i];at(400,()=>clickEl(f(0)));at(700,()=>clickEl(f(1)));at(1000,()=>clickEl(f(2)));};
+AUTO[21]=(L,at)=>{at(1900,()=>{const c=L.lastElementChild;const[x,y]=ctr(c);swipe(c,x,y,x+240,y-20,420,10);});};
+AUTO[23]=(L,at)=>{for(let i=0;i<5;i++)at(500+i*240,()=>clickEl(L.querySelector('[style*="brt"]')));};
+AUTO[20]=()=>{};
+// 20 – kleines Rink: ein Schuss, Tor
+function AUTO20(h){const{L}=h;L.style.background='#e9f2fb';const c=document.createElement('canvas');L.appendChild(c);const r=L.getBoundingClientRect(),k=2,W=r.width,H=r.height;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
+  const GW=W*.38;let pk={x:W*.35,y:H*.8},vx=W*.0042,vy=-H*.0105,mx=W/2,t0=pnow(),goal=false;const av=new Image();av.src='../ranking/maxi.png';const aa=new Image();aa.src='../ranking/angelina.png';
+  const f=()=>{if(!h.alive())return;const t=pnow()-t0;g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(8,8,W-16,H-16);g.strokeStyle='#0a84ff';g.lineWidth=3;g.strokeRect(8,8,W-16,H-16);
+    g.strokeStyle='#ff3b3099';g.lineWidth=2;g.beginPath();g.moveTo(8,H/2);g.lineTo(W-8,H/2);g.stroke();g.beginPath();g.arc(W/2,H/2,34,0,7);g.stroke();g.fillStyle='#1c1c1e';g.fillRect(W/2-GW/2,4,GW,8);
+    mx=W/2+Math.sin(t/260)*GW*.42;const pad=(x,y,im,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,22,0,7);g.fill();g.save();g.beginPath();g.arc(x,y,18,0,7);g.clip();if(im.complete)g.drawImage(im,x-18,y-18,36,36);g.restore();};
+    pad(mx,H*.14,av,'#ff3b30');
+    if(t>700&&!goal){pk.x+=vx;pk.y+=vy;if(pk.x>W-24||pk.x<24){vx*=-1;tone(520,.04,.04,'square');}if(pk.y<14){goal=true;sfx('boom',.5);cheer();confetti(L,90);}}
+    pad(W*.35,H*.86,aa,'#0a84ff');g.fillStyle='#111';g.beginPath();g.arc(pk.x,pk.y,12,0,7);g.fill();
+    if(goal){g.font=`900 ${W*.16}px -apple-system,Helvetica`;g.textAlign='center';g.fillStyle='#0a84ff';g.fillText('TOR!',W/2,H/2+W*.05);}
+    requestAnimationFrame(f);};f();}
+
+/* ---------- Bildschirme ---------- */
+function screen(id){show(id);}
+function tapOnce(el){return new Promise(r=>{const f=()=>{el.removeEventListener('click',f);r();};el.addEventListener('click',f);});}
+
+/* Tage-Zähler */
+async function runCount(){show('count');const n=$('cn'),l=$('cl');n.textContent='1';l.textContent='Tage';l.style.opacity=0;
+  for(let i=1;i<=23;i++){n.textContent=i;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');tone(600+i*28,.05,.04,'square');await wait(i<4?260:Math.max(55,170-i*7));}
+  thunk();l.textContent='Tage sind schon rum.';l.style.opacity=1;await wait(1500);
+  l.style.opacity=0;await wait(250);n.textContent='1';n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');beat();l.textContent='bleibt noch. Und so fing alles an:';l.style.opacity=1;await wait(1800);}
+
+/* Intro-Film: Warum es den Kalender gibt */
+function runIntroFilm(){return new Promise(res=>{show('story');buildBars();$('bars').style.opacity=0;const card=$('card');card.classList.remove('in','go');void card.offsetWidth;
+  card.innerHTML='<div style="position:absolute;inset:0;background:#fdf1f1"></div><video class="m" src="rc/intro.mp4" muted playsinline autoplay preload="auto" style="object-fit:contain;object-position:center"></video>';card.classList.add('in');
+  $('sbg').style.backgroundImage='url(rc/intro_bg.jpg)';
+  const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;cap.innerHTML='<div class="d">1. Dezember</div><div class="h">Warum es diesen Kalender gibt</div><div class="x">So hat alles angefangen.</div>';cap.classList.add('in');
+  const v=card.querySelector('video');let done=false;const fin=()=>{if(done)return;done=true;res();};
+  v.addEventListener('ended',fin);v.play().catch(()=>{});setTimeout(fin,30000);
+  let pd=0;const st=$('story');const down=()=>{pd=pnow();};const up=e=>{if(pnow()-pd<250&&e.clientX>innerWidth*.3){st.removeEventListener('pointerup',up);fin();}};st.addEventListener('pointerdown',down);st.addEventListener('pointerup',up);});}
+
+/* Normale Story-Abschnitte */
+var skipNow=null;
+function slideWait(ms){return new Promise(res=>{let el=0,last=pnow(),fin=false;const end=()=>{if(fin)return;fin=true;skipNow=null;res();};skipNow=end;
+  const f=()=>{if(fin)return;const n=pnow();if(!paused)el+=n-last;last=n;const b=$('bars').children[si];if(b)b.firstChild.style.width=Math.min(100,el/ms*100)+'%';if(el>=ms)return end();requestAnimationFrame(f);};requestAnimationFrame(f);});}
+async function playDays(days){show('story');$('bars').style.opacity=1;for(const day of days){setSlide(day-1);const ms=AUTODUR[day]||(LIVEDUR[day])||3000;await slideWait(ms);$('card').classList.add('go');await wait(170);}}
+// Tippen rechts = weiter, Halten = Pause (für die normalen Abschnitte)
+$('story').addEventListener('pointerdown',()=>{if(!inScene)paused=true;},true);
+$('story').addEventListener('pointerup',e=>{paused=false;},true);
+
+/* Szene als Promise */
+function scene(day,from){return new Promise(res=>{window.onSceneEnd=res;runScene(day,++seqTok,from);});}
+
+/* ---------- Achterbahn ---------- */
+let CO=null;
+const MOTIF={4:{img:'th/t04.jpg',bg:'#ffe4e8',bg2:'#ffb3c1'},5:{img:'../snowglobe.jpg'},6:{img:'th/t06.jpg'},10:{img:'../stickers/s1.png',fit:'contain',bg:'#5b21b6',bg2:'#2e1065'},11:{img:'th/t11.jpg'},12:{img:'th/t12.jpg'},15:{img:'../clay.png',fit:'contain',bg:'#1f3d2b',bg2:'#0b1a12'},16:{img:'../miami/southbeach-hd.webp'}};
+async function coaster(days,cue,label){show('coast');const host=$('coastHost');const ov=$('coastOv');ov.className='on';
+  $('coastT').innerHTML=label;$('coastB').style.display='';$('coastCap').classList.remove('on');
+  if(!CO){try{CO=new window.Coaster(host);}catch(e){console.error(e);CO=null;}}
+  if(!CO){await playDays(days);return;}
+  CO.reset();await CO.setDoors(days.map(n=>({n,title:D[n-1][1],...(MOTIF[n]||{img:`th/t${String(n).padStart(2,'0')}.jpg`})})));
+  await tapOnce($('coastB'));ac();$('coastB').style.display='none';ov.className='';toRoar(cue);
+  const cap=$('coastCap');
+  await new Promise(res=>{CO.ride({onClick:()=>{noise(.03,2500,.05,'highpass');},onDrop:()=>{sfx('whoosh',.8,.7);noise(1.2,600,.25,'lowpass');vib([30,30,30]);},
+    onDoor:d=>{sfx('sparkle',.6);chime();cap.classList.remove('on');void cap.offsetWidth;cap.innerHTML=`<small>Türchen ${d.n}</small><b>${d.title}</b>`;cap.classList.add('on');setTimeout(()=>cap.classList.remove('on'),2800);
+      const b=$('bars').children[d.n-1];if(b)b.firstChild.style.width='100%';},
+    onEnd:()=>res()});});
+  sfx('whoosh',.5,1.3);toHide();}
+
+/* ---------- Ganzer Ablauf ---------- */
+async function runFlow(){
+  await runCount();
+  await runIntroFilm();
+  await playDays([1,2,3]);
+  await coaster([4,5,6],40,'Bereit für eine kleine Fahrt?<br><span>Durch den Himmel – an deinen Türchen vorbei.</span>');
+  await scene(5,5);
+  await playDays([7,8,9]);
+  await coaster([10,11,12],106,'Zweite Runde?<br><span>Diesmal mit mehr Schwung.</span>');
+  await scene(12,12);
+  await playDays([13,14]);
+  await coaster([15,16],168,'Letzte Fahrt.<br><span>Festhalten!</span>');
+  await playDays([17,18,19,20]);
+  await scene(20,20);
+  await playDays([21,22,23]);
+  cleanupCard();runOff();}
+
+/* ---------- Nach dem „Vorbei.“ ---------- */
+async function runAfter(){const c=$('crt');c.style.transition='opacity .6s';c.style.opacity=0;
+  // Video (falls vorhanden)
+  const ok=await fetch('rc/finale.mp4',{method:'HEAD'}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('video')).catch(()=>false);
+  if(ok){show('vid');const v=$('vidEl');v.src='rc/finale.mp4';v.muted=false;try{musVol(0,.2);roarVol(0,.2);await v.play();}catch(e){v.muted=true;v.play().catch(()=>{});}
+    await new Promise(r=>{v.onended=r;$('vidSkip').onclick=r;setTimeout(()=>$('vidSkip').classList.add('on'),4000);});try{v.pause()}catch(e){}}
+  // Peilsender → Rubbellos mit Code → Code eingeben
+  show('story');await scene('last','last');
+  await runScratchCode();
+  await codeLock(true);
+  try{sessionStorage.setItem('am-ok','1')}catch(e){}
+  goHome(true);}
+
+/* Rubbellos: Code A+M */
+function runScratchCode(){return new Promise(res=>{show('code');const box=$('codeBox');box.innerHTML='';$('codeT').textContent='Dein Code für den Live-Tracker';$('codeS').textContent='Rubbel ihn frei und merk ihn dir gut.';
+  const card=el(`<div class="sc"><div class="scv">A<span>+</span>M</div><canvas></canvas></div>`);box.appendChild(card);
+  const cv=card.querySelector('canvas');requestAnimationFrame(()=>{const r=cv.getBoundingClientRect(),k=2;cv.width=r.width*k;cv.height=r.height*k;const g=cv.getContext('2d');g.scale(k,k);
+    const gr=g.createLinearGradient(0,0,r.width,r.height);gr.addColorStop(0,'#b8860b');gr.addColorStop(.3,'#ffd76a');gr.addColorStop(.55,'#c9971c');gr.addColorStop(.8,'#ffe9a3');gr.addColorStop(1,'#a8740a');g.fillStyle=gr;g.fillRect(0,0,r.width,r.height);
+    for(let i=0;i<3000;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.12})`;g.fillRect(Math.random()*r.width,Math.random()*r.height,1,1);}
+    g.fillStyle='#6b4a00';g.textAlign='center';g.font='800 22px -apple-system,Helvetica';g.fillText('Hier rubbeln',r.width/2,r.height/2+8);
+    let n=0,gone=false,lp=null;
+    drag(cv,{down:e=>{const b=cv.getBoundingClientRect();lp={x:e.clientX-b.left,y:e.clientY-b.top};},move:e=>{if(gone)return;const b=cv.getBoundingClientRect();const p={x:e.clientX-b.left,y:e.clientY-b.top};g.globalCompositeOperation='destination-out';g.lineWidth=46;g.lineCap='round';g.beginPath();g.moveTo(lp.x,lp.y);g.lineTo(p.x,p.y);g.stroke();lp=p;
+      if(++n%3===0)noise(.04,3500,.05);
+      if(n%10===0){const d=g.getImageData(0,0,cv.width,cv.height).data;let cl=0,t=0;for(let i=3;i<d.length;i+=4*61){t++;if(d[i]<20)cl++;}if(cl/t>.55){gone=true;cv.style.transition='opacity .6s';cv.style.opacity=0;sfx('star',.8);beat();confetti(box,120,['#ffd60a','#fff','#ff3b30']);
+        $('codeS').textContent='Merk ihn dir: A + M. Den brauchst du gleich.';setTimeout(res,3200);}}}});});});}
+
+/* Code-Sperre im iPhone-Stil */
+function codeLock(first){return new Promise(res=>{show('lock');const dots=[...document.querySelectorAll('#lock .dots i')];let entry=[];const sol=['A','+','M'];
+  $('lockT').textContent=first?'Code eingeben':'Live-Tracker gesperrt';$('lockS').textContent=first?'Gib den Code ein, den du gerade freigerubbelt hast.':'Gib deinen Code ein. Du hast ihn im letzten Türchen freigerubbelt.';
+  const paint=()=>dots.forEach((d,i)=>d.classList.toggle('on',i<entry.length));paint();
+  const keys=document.querySelectorAll('#lock .keys button');keys.forEach(b=>b.onclick=()=>{const k=b.dataset.k;tone(1200,.04,.04);vib(10);
+    if(k==='del'){entry.pop();paint();return;}if(entry.length>=3)return;entry.push(k);paint();
+    if(entry.length===3){if(entry.join('')===sol.join('')){chime();beat();$('lockS').textContent='Entsperrt.';document.querySelector('#lock .dots').classList.add('ok');setTimeout(()=>{document.querySelector('#lock .dots').classList.remove('ok');res();},900);}
+      else{tone(200,.25,.08,'sawtooth');vib([60,40,60]);const ds=document.querySelector('#lock .dots');ds.classList.remove('shake');void ds.offsetWidth;ds.classList.add('shake');setTimeout(()=>{entry=[];paint();},450);}}});});}
+
+/* Beim späteren Öffnen: erst Code */
+window.lockedHome=async()=>{let ok=false;try{ok=sessionStorage.getItem('am-ok')==='1';}catch(e){}if(!ok){await codeLock(false);try{sessionStorage.setItem('am-ok','1')}catch(e){}}goHome(false);};
+window.runAfter=runAfter;

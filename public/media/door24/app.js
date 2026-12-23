@@ -62,7 +62,7 @@ const D=[
  [22,'Wir in drei Tagen','Ein kleiner Film über uns zwei.','v','day22'],
  [23,'Wo bin ich?','Herzen über den Atlantik.','i']
 ];
-const still=d=>`rc/s${String(d[0]).padStart(2,'0')}.jpg`;
+const still=d=>`th/t${String(d[0]).padStart(2,'0')}.jpg`;
 D.forEach(d=>{const i=new Image();i.src=still(d);});
 
 /* ---------- Start ---------- */
@@ -71,7 +71,7 @@ $('start').addEventListener('click',()=>{if(started)return;started=true;
   try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(r=>{motionOK=r==='granted';}).catch(()=>{});}else motionOK=!!window.DeviceMotionEvent;}catch(e){}
   ac();musicInit();loadSfx();tone(880,.4,.05);vib(20);
   try{mus.currentTime=0;musVol(1,.01);const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}
-  runIntro();});
+  runFlow();});
 
 async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];ls.forEach(l=>l.className=l.className.replace(/ ?(on|out)/g,''));
   for(let i=0;i<ls.length;i++){ls[i].classList.add('on');thunk();await wait(1600);ls[i].classList.replace('on','out');await wait(220);}
@@ -88,7 +88,8 @@ function setSlide(i){i=clamp(i,0,D.length-1);si=i;adv=false;const d=D[i];const c
   card.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
   card.classList.remove('in','go');void card.offsetWidth;
   curDur=LIVEDUR[d[0]]||DUR;
-  if(LIVE[d[0]]){card.innerHTML='';try{LIVE[d[0]](card,()=>si===i&&!inScene);}catch(e){console.error(e);card.innerHTML=`<img class="m kb" src="${still(d)}" alt="">`;}}
+  if(typeof AUTO!=='undefined'&&AUTO[d[0]]){card.innerHTML='';try{runAuto(d[0],card,()=>si===i&&!inScene);}catch(e){console.error(e);card.innerHTML=`<img class="m kb" src="${still(d)}" alt="">`;}}
+  else if(LIVE[d[0]]){card.innerHTML='';try{LIVE[d[0]](card,()=>si===i&&!inScene);}catch(e){console.error(e);card.innerHTML=`<img class="m kb" src="${still(d)}" alt="">`;}}
   else card.innerHTML=d[3]==='v'?`<video class="m" poster="${still(d)}" src="rc/${d[4]}.mp4" muted playsinline autoplay loop preload="auto"></video>`:`<img class="m kb" src="${still(d)}" alt="">`;
   card.classList.add('in');$('sbg').style.backgroundImage=`url(${still(d)})`;
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;
@@ -103,7 +104,7 @@ function prev(){if(inScene)return;setSlide(si>0?si-1:0);}
 const sceneDone={};
 let pdT=0,pdX=0;
 $('story').addEventListener('pointerdown',e=>{if(inScene)return;pdT=pnow();pdX=e.clientX;paused=true;});
-$('story').addEventListener('pointerup',e=>{if(inScene||!paused)return;const held=pnow()-pdT;paused=false;stT+=held;if(held<250){if(pdX<innerWidth*.3)prev();else next();}});
+$('story').addEventListener('pointerup',e=>{if(inScene)return;const held=pnow()-pdT;paused=false;if(held<250&&pdX>innerWidth*.3&&window.skipNow)skipNow();});
 function runStories(){show('story');buildBars();setSlide(0);if(!raf)raf=requestAnimationFrame(loop);}
 
 /* Szenen (vollbild, zum Mitmachen) */
@@ -121,7 +122,7 @@ function runScene(day,tok,from){inScene=true;paused=false;adv=false;const sc=$('
   skipT=setTimeout(()=>{if(tok===seqTok&&!fin)$('skip').classList.add('on');},day===20?25000:15000);
   requestAnimationFrame(()=>L.classList.add('on'));
   setTimeout(()=>{if(tok!==seqTok)return;try{ACTS[day](h);}catch(e){console.error(e);h.done();}},700);}
-function endScene(from){stopCam();seqTok++;sceneDone[from]=1;clearTimeout(skipT);$('skip').classList.remove('on');const sc=$('scene');sc.classList.remove('on');setTimeout(()=>{if(!sc.classList.contains('on'))sc.innerHTML='';},700);inScene=false;duck(false);next();}
+function endScene(from){stopCam();seqTok++;sceneDone[from]=1;if(window.onSceneEnd){const f=window.onSceneEnd;window.onSceneEnd=null;clearTimeout(skipT);$('skip').classList.remove('on');const sc=$('scene');sc.classList.remove('on');setTimeout(()=>{if(!sc.classList.contains('on'))sc.innerHTML='';},700);inScene=false;f();return;}clearTimeout(skipT);$('skip').classList.remove('on');const sc=$('scene');sc.classList.remove('on');setTimeout(()=>{if(!sc.classList.contains('on'))sc.innerHTML='';},700);inScene=false;duck(false);next();}
 function cleanupCard(){stopCam();const c=$('card');c.querySelectorAll('video').forEach(v=>{try{v.pause();}catch(e){}});}
 $('skip').addEventListener('click',e=>{e.stopPropagation();$('skip').classList.remove('on');sfx('whoosh',.3);if(inScene)endScene(D[si][0]);});
 
@@ -147,7 +148,7 @@ async function runOff(){const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[
   sfx('whoosh',.6,.8);await wait(700);
   $('crt').classList.add('on');await wait(500);
   try{mus.pause()}catch(e){}
-  finishFinale();await runWait();goHome(true);
+  finishFinale();await runWait();if(window.runAfter){await runAfter();}else goHome(true);
   await wait(400);$('crt').classList.remove('on');$('crt').style.opacity=1;$('crt').style.transition='opacity 1s';requestAnimationFrame(()=>{$('crt').style.opacity=0;setTimeout(()=>{$('crt').style.transition='';$('crt').style.opacity='';},1100);});}
 
 function finishFinale(){try{if(!Q.has('home')&&!Q.has('t'))fetch('https://ntfy.sh/maxis-koffer-angelina-2512?title=Tuerchen%2024',{method:'POST',keepalive:true,body:`Angelina hat den Aftermovie (Türchen 24) bis zum Ende angeschaut. Der Kalender ist jetzt im Countdown-Modus.`}).catch(()=>{});}catch(e){}

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Türchen 24</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -13,6 +13,21 @@
   <div class="s">Mach den Ton an.<br>Einmal alles zurück – und dann nach vorn.</div>
   <div class="c">Tippen</div>
 </div>
+
+<div id="count" class="scr"><div class="cn" id="cn">1</div><div class="cl" id="cl">Tage</div></div>
+
+<div id="coast" class="scr"><div id="coastHost"></div>
+  <div id="coastOv"><div class="ct" id="coastT"></div><button class="cb" id="coastB">Fahrt starten</button></div>
+  <div id="coastCap"></div></div>
+
+<div id="vid" class="scr"><video id="vidEl" playsinline></video><button class="skip" id="vidSkip">Weiter</button></div>
+
+<div id="code" class="scr"><div class="codeT" id="codeT"></div><div class="codeS" id="codeS"></div><div id="codeBox"></div></div>
+
+<div id="lock" class="scr"><div class="lk1"><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></div>
+  <div class="lockT" id="lockT">Code eingeben</div><div class="lockS" id="lockS"></div>
+  <div class="dots"><i></i><i></i><i></i></div>
+  <div class="keys"><button data-k="M">M</button><button data-k="+">+</button><button data-k="H">H</button><button data-k="A">A</button><button data-k="♥">♥</button><button data-k="X">X</button><button data-k="L">L</button><button data-k="N">N</button><button data-k="del" class="del">⌫</button></div></div>
 
 <div id="intro" class="scr">
   <div class="l">23 Türchen.</div>
@@ -55,7 +70,7 @@
   <div class="mtop"><div class="chip" id="chipwhere">Maxi</div></div>
   <div class="sheet" id="sheet">
     <div class="grab"></div>
-    <div class="who"><img src="../ranking/maxi.png" alt=""><div><b>Maxi</b><span id="wl">Rottweil, Deutschland</span></div><div class="dist" id="dist"></div></div>
+    <div class="who"><img src="face_m.png" alt=""><div><b>Maxi</b><span id="wl">Rottweil, Deutschland</span></div><div class="dist" id="dist"></div></div>
     <div class="cdw">
       <div class="k" id="hk">Das Warten ist vorbei in</div>
       <div class="cd"><div class="u"><b id="ch">00</b><small>Stunden</small></div><div class="sep">:</div><div class="u"><b id="cm">00</b><small>Minuten</small></div><div class="sep">:</div><div class="u"><b id="cs">00</b><small>Sekunden</small></div></div>
@@ -75,13 +90,16 @@
     <button class="again" id="again">Rückblick nochmal ansehen</button>
   </div>
 </div>
-<div id="landed"><div class="lh"><img src="../ranking/maxi.png" alt=""></div><b>Ich bin da.</b><span>Gelandet in New York. Gleich hast du mich.</span></div>
+<div id="landed"><div class="lh"><img src="face_m.png" alt=""></div><b>Ich bin da.</b><span>Gelandet in New York. Gleich hast du mich.</span></div>
 
-<audio id="mus" src="music.mp3" preload="auto" playsinline loop></audio>
+<audio id="mus" src="m/hideaway.mp3" preload="auto" playsinline loop></audio>
+<audio id="roar" src="m/roar.mp3" preload="auto" playsinline></audio>
 <script src="lib/d3-array.min.js"></script>
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
-<script src="app.js?v=8"></script>
-<script src="acts.js?v=8"></script>
-<script src="home.js?v=8"></script>
+<script src="app.js?v=10"></script>
+<script src="acts.js?v=10"></script>
+<script type="module" src="coaster.js?v=2"></script>
+<script src="flow.js?v=2"></script>
+<script src="home.js?v=10"></script>
 </body></html>

@@ -68,7 +68,7 @@ function drawBase(){applyCam();base.width=W*K;base.height=H*K;bg.setTransform(K,
   for(const[n,la,lo]of CITIES){const p=proj([lo,la]);if(!p||p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue;if(cam.z<6&&['Stuttgart','München','Zürich','Karlsruhe','Mannheim','Rottweil'].includes(n))continue;
     bg.fillStyle='#8e8e93';bg.beginPath();bg.arc(p[0],p[1],2.4,0,7);bg.fill();bg.lineWidth=3;bg.strokeStyle='#ffffffd0';bg.strokeText(n,p[0],p[1]-7);bg.fillStyle='#48484a';bg.fillText(n,p[0],p[1]-7);}
   baseDirty=false;}
-const avatar=new Image();avatar.src='../ranking/maxi.png';
+const avatar=new Image();avatar.src='face_m.png';
 const flightPts=[];for(let i=0;i<=200;i++)flightPts.push(gc(PL.fra,PL.jfk,i/200));
 function line(pts,col,w,dash,casing){g.beginPath();pts.forEach((p,i)=>{const q=proj([p[1],p[0]]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.lineJoin='round';g.lineCap='round';
   if(casing){g.strokeStyle='#fff';g.lineWidth=w+4;g.setLineDash(dash||[]);g.stroke();}g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();g.setLineDash([]);}
@@ -103,5 +103,5 @@ function goHome(fromFinale){homeOn=true;show('home');document.body.style.backgro
   if(fromFinale){beat();vib(30);}}
 setInterval(()=>{if(homeOn)tick();},1000);
 $('again').addEventListener('click',()=>{homeOn=false;started=false;document.body.style.background='#000';show('start');});
-if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('scene')){started=true;ac();loadSfx();show('story');buildBars();const d=Q.get('scene');setSlide(d==='last'?22:(+d-1));runScene(d==='last'?'last':+d,++seqTok,d==='last'?23:+d);}else if(Q.has('slide')){started=true;ac();loadSfx();runStories();setSlide(+Q.get('slide')-1);}else show('start');
+if(Q.has('home'))lockedHome();else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('scene')){started=true;ac();loadSfx();show('story');buildBars();const d=Q.get('scene');setSlide(d==='last'?22:(+d-1));runScene(d==='last'?'last':+d,++seqTok,d==='last'?23:+d);}else if(Q.has('slide')){started=true;ac();loadSfx();show('story');buildBars();setSlide(+Q.get('slide')-1);}else if(Q.has('flow')){started=true;ac();loadSfx();musicInit();runFlow();}else if(Q.has('coast')){started=true;ac();loadSfx();musicInit();coaster([4,5,6],40,'Test').then(()=>show('count'));}else show('start');
 $('home').addEventListener('scroll',()=>{document.querySelector('.mtop').style.opacity=$('home').scrollTop>80?0:1;},{passive:true});
