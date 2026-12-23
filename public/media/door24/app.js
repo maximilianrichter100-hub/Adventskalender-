@@ -23,15 +23,17 @@ const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const mus=$('mus');let musSrc=false;
 function musicInit(){const a=ac();if(a&&!musSrc){try{const s=a.createMediaElementSource(mus);MG=a.createGain();MG.gain.value=1;s.connect(MG);MG.connect(a.destination);musSrc=true;}catch(e){}}}
 function musVol(v,s){if(window.M2ON)return mus2Vol(v,s);if(MG&&AC){MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(v,AC.currentTime,s||.25);}else{try{mus.volume=v}catch(e){}}}
-/* Zweites Lied („Roses“) als eigenes Element: beim Start-Tippen freigeschaltet, damit iOS es später ohne Tippen abspielt */
-const mus2=$('mus2');let MG2=null;
-function mus2Init(){const a=ac();if(a&&!MG2){try{const s=a.createMediaElementSource(mus2);MG2=a.createGain();MG2.gain.value=0;s.connect(MG2);MG2.connect(a.destination);}catch(e){}}
-  try{mus2.muted=true;const p=mus2.play();const stop=()=>{try{mus2.pause();mus2.currentTime=10;}catch(e){}mus2.muted=false;};if(p)p.then(stop).catch(()=>{mus2.muted=false;});else stop();}catch(e){}}
+/* Zweites Lied („Roses“, ab 0:10): als dekodierter Puffer über Web Audio – läuft wie die Vlog-Töne ohne erneutes Antippen */
+const mus2=$('mus2');let MG2=null,RB=null,RSRC=null;
+function mus2Init(){const a=ac();if(!a)return;if(!MG2){MG2=a.createGain();MG2.gain.value=0;MG2.connect(a.destination);
+  try{const s=a.createMediaElementSource(mus2);s.connect(MG2);}catch(e){}}
+  if(!RB){RB='load';fetch('m/roses10.mp3').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b,d=>RB=d,()=>{RB=null;})).catch(()=>{RB=null;});}
+  try{const p=mus2.play();const stop=()=>{try{mus2.pause();mus2.currentTime=10;}catch(e){}};if(p)p.then(stop).catch(()=>{});else stop();}catch(e){}}
 function mus2Vol(v,s){if(MG2&&AC){MG2.gain.cancelScheduledValues(AC.currentTime);MG2.gain.setTargetAtTime(v,AC.currentTime,s||.25);}else{try{mus2.volume=v}catch(e){}}}
-function toRoses(){if(window.M2ON)return;window.KEEPMUS=true;
+function toRoses(){if(window.M2ON)return;window.KEEPMUS=true;const a=ac();try{if(a&&a.state!=='running')a.resume();}catch(e){}
   if(MG&&AC){MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(0,AC.currentTime,.35);}
-  try{mus2.muted=false;if(mus2.currentTime<9||mus2.currentTime>12)mus2.currentTime=10;}catch(e){}
-  try{const p=mus2.play();if(p)p.catch(()=>{});}catch(e){}
+  if(a&&RB&&RB!=='load'){try{RSRC=a.createBufferSource();RSRC.buffer=RB;RSRC.loop=true;RSRC.connect(MG2);RSRC.start();}catch(e){RSRC=null;}}
+  if(!RSRC){try{if(mus2.currentTime<9||mus2.currentTime>12)mus2.currentTime=10;const p=mus2.play();if(p)p.catch(()=>{});}catch(e){}}
   window.M2ON=true;mus2Vol(1,.4);setTimeout(()=>{try{mus.pause()}catch(e){}},1800);}
 function duck(on){musVol(on?.12:1,.15);}
 
@@ -79,7 +81,7 @@ D.forEach(d=>{const i=new Image();i.src=still(d);});
 let started=false,motionOK=false;
 $('start').addEventListener('click',()=>{if(started)return;started=true;
   try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(r=>{motionOK=r==='granted';}).catch(()=>{});}else motionOK=!!window.DeviceMotionEvent;}catch(e){}
-  window.M2ON=false;window.KEEPMUS=false;try{if(MG2)MG2.gain.value=0;}catch(e){}
+  window.M2ON=false;window.KEEPMUS=false;try{if(MG2)MG2.gain.value=0;if(RSRC){RSRC.stop();RSRC=null;}mus2.pause();}catch(e){}
   ac();musicInit();mus2Init();loadSfx();tone(880,.4,.05);vib(20);
   try{mus.currentTime=0;musVol(1,.01);const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}
   runFlow();});
