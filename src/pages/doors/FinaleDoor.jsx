@@ -5,7 +5,7 @@ import { useMusic } from '../../context/MusicContext'
 import { isTestMode } from '../../lib/time'
 import { setFinaleDone } from '../../lib/finale'
 
-const V = 1
+const V = 3
 
 /** Tür 24 – Rückblick aller Türchen, danach schaltet sich der Kalender ab und es bleibt nur der Countdown. */
 export default function FinaleDoor() {
@@ -29,7 +29,7 @@ export default function FinaleDoor() {
   const top = isTestMode ? 44 : 0
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] bg-black" style={{ top }}>
-      <iframe src={`./media/door24/index.html?v=${V}`} allow="autoplay" title="Das große Finale" className="block h-full w-full border-0" />
+      <iframe src={`./media/door24/index.html?v=${V}`} allow="autoplay; camera; microphone" title="Das große Finale" className="block h-full w-full border-0" />
       <button type="button" aria-label="Schließen" onClick={() => navigate('/')} className="absolute right-4 top-[max(14px,env(safe-area-inset-top))] flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white/15 text-white">
         <X className="h-[17px] w-[17px]" strokeWidth={2.4} />
       </button>

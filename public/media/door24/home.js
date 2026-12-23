@@ -1,0 +1,105 @@
+/* Countdown-Zuhause: helle Karte im Apple-Stil, Live-Status, Zeitplan */
+const NOWOFF=Q.has('t')?(Date.parse(Q.get('t'))-Date.now()):0;
+const now=()=>Date.now()+NOWOFF;
+const T={leave:Date.UTC(2026,11,25,3,30),fra:Date.UTC(2026,11,25,6,15),dep:Date.UTC(2026,11,25,10,0),arr:Date.UTC(2026,11,25,18,35)};
+const PL={vil:[48.205,8.595],fra:[50.037,8.562],jfk:[40.641,-73.778]};
+// Autobahn grob: A81 → Stuttgart → A6/A5 → Frankfurt (lat,lon)
+const CAR=[[48.205,8.595],[48.30,8.70],[48.53,8.86],[48.69,8.98],[48.80,9.02],[49.00,9.15],[49.15,9.27],[49.27,8.98],[49.30,8.65],[49.55,8.62],[49.87,8.65],[50.037,8.562]];
+const ny=t=>new Date(t).toLocaleTimeString('de-DE',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'});
+const de=t=>new Date(t).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
+const nyDay=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'America/New_York',weekday:'short',day:'numeric',month:'short'});
+const EV=[['leave','Abfahrt in Villingendorf','Mit dem Auto Richtung Frankfurt'],['fra','Ankunft Flughafen Frankfurt','Check-in, Kontrolle, Gate'],['dep','Abflug LH 400','Frankfurt → New York JFK'],['arr','Landung in New York','JFK Terminal 1']];
+function gc(a,b,t){const r=Math.PI/180;const[la1,lo1]=[a[0]*r,a[1]*r],[la2,lo2]=[b[0]*r,b[1]*r];const d=2*Math.asin(Math.sqrt(Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin((lo2-lo1)/2)**2));const A=Math.sin((1-t)*d)/Math.sin(d),B=Math.sin(t*d)/Math.sin(d);const x=A*Math.cos(la1)*Math.cos(lo1)+B*Math.cos(la2)*Math.cos(lo2),y=A*Math.cos(la1)*Math.sin(lo1)+B*Math.cos(la2)*Math.sin(lo2),z=A*Math.sin(la1)+B*Math.sin(la2);return[Math.atan2(z,Math.hypot(x,y))/r,Math.atan2(y,x)/r];}
+function along(pts,f){const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d;}let x=f*tot;for(let i=0;i<seg.length;i++){if(x<=seg[i]){const t=x/seg[i];return[pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];}x-=seg[i];}return pts[pts.length-1];}
+function kmTo(p,q){const r=Math.PI/180;return 6371*2*Math.asin(Math.sqrt(Math.sin((q[0]-p[0])*r/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin((q[1]-p[1])*r/2)**2));}
+function where(lon,lat){if(lon>6)return['über Deutschland','Deutschland'];if(lon>2.5)return['über Belgien','Belgien'];if(lon>-5.5)return['über England','England'];if(lon>-10.5)return['über Irland','Irland'];if(lon>-52)return['über dem Atlantik','Atlantik'];if(lon>-60)return['über Neufundland','Neufundland'];if(lon>-67)return['über Kanada','Kanada'];return['über Neuengland – fast da','Neuengland'];}
+function state(t){
+  if(t<T.leave)return{k:'home',b:'Maxi schläft noch',s:`Hoffentlich. Um ${ny(T.leave)} deiner Zeit fährt er los.`,p:0,pos:PL.vil,w:'Villingendorf, Deutschland',chip:'Zuhause'};
+  if(t<T.fra){const f=(t-T.leave)/(T.fra-T.leave);return{k:'car',b:'Maxi ist auf der Autobahn',s:`Unterwegs zum Flughafen Frankfurt · Ankunft ca. ${ny(T.fra)} deiner Zeit`,p:f*.12,pos:along(CAR,f),w:'Autobahn Richtung Frankfurt',chip:'Auf der Autobahn'};}
+  if(t<T.dep){const f=(t-T.fra)/(T.dep-T.fra);return{k:'gate',b:'Maxi ist am Flughafen Frankfurt',s:`Check-in, Kontrolle, Gate · Abflug ${ny(T.dep)} deiner Zeit`,p:.12+f*.08,pos:PL.fra,w:'Flughafen Frankfurt',chip:'Am Flughafen'};}
+  if(t<T.arr){const f=(t-T.dep)/(T.arr-T.dep);const q=gc(PL.fra,PL.jfk,f);const left=T.arr-t;const h=Math.floor(left/36e5),m=Math.floor(left/6e4)%60;const wh=where(q[1],q[0]);
+    return{k:'fly',f,b:`Maxi fliegt gerade ${wh[0]}`,s:`Noch ${h} Std ${m} Min in der Luft`,p:.2+f*.8,pos:q,w:`LH 400 · ${wh[1]}`,chip:'In der Luft'};}
+  return{k:'there',b:'Maxi ist gelandet',s:'Er ist in New York. Gleich hast du ihn.',p:1,pos:PL.jfk,w:'New York JFK',chip:'Gelandet'};}
+const ICON={home:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A6 6 0 0 1 12.4 3H12z"/></svg>',
+ car:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 14a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm9 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>',
+ gate:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h12v2H6zm1 4h10l1 14H6zm3 3v8h4v-8z"/></svg>',
+ fly:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+ there:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>'};
+const ICOL={home:'#5856d6',car:'#34c759',gate:'#ff9500',fly:'#007aff',there:'#ff3b30'};
+
+let homeOn=false,S=null,lastK='',lastSec=-1,landedShown=false;
+function tick(){const t=now();const left=Math.max(0,T.arr-t);const hh=Math.floor(left/36e5),mm=Math.floor(left/6e4)%60,ss=Math.floor(left/1e3)%60;
+  const set=(id,v)=>{const e=$(id);if(e.textContent!==v){e.textContent=v;e.classList.remove('tick');void e.offsetWidth;e.classList.add('tick');}};
+  set('ch',String(hh).padStart(2,'0'));set('cm',String(mm).padStart(2,'0'));set('cs',String(ss).padStart(2,'0'));
+  if(homeOn&&ss!==lastSec&&left>0&&left<60e3)tone(880,.06,.03);lastSec=ss;
+  S=state(t);
+  if(S.k!==lastK){$('sic').innerHTML=ICON[S.k];$('sic').style.background=ICOL[S.k];lastK=S.k;camGoal(true);}
+  $('sb').textContent=S.b;$('ss').textContent=S.s;$('sbar').style.width=(S.p*100).toFixed(1)+'%';$('wl').textContent=S.w;$('chipwhere').textContent='Maxi · '+S.chip;
+  const km=Math.round(kmTo(S.pos,PL.jfk));$('dist').innerHTML=km>5?`${km.toLocaleString('de-DE')} km<br><span style="font-size:12px">bis zu dir</span>`:'bei dir';
+  const nextK=(EV.find(e=>t<T[e[0]])||[])[0];
+  $('tl').innerHTML=EV.map(([k,a,b])=>`<div class="e ${t>=T[k]?'done':(nextK===k?'now':'')}"><div class="dot"></div><div><b>${a}</b><span>${b}</span></div><div class="tm"><b>${ny(T[k])}</b><span>${nyDay(T[k])}<br>DE ${de(T[k])}</span></div></div>`).join('');
+  if(left===0){$('hk').textContent='Ich bin da';if(!landedShown&&homeOn){landedShown=true;$('landed').classList.add('on');beat();vib([60,100,60]);setTimeout(()=>$('landed').classList.remove('on'),7000);}}}
+
+/* ---------- Karte ---------- */
+const cv=$('map'),g=cv.getContext('2d');let W=0,H=0,K=2;let land=null,borders=null;
+fetch('world.json').then(r=>r.json()).then(w=>{const all=topojson.feature(w,w.objects.countries).features;
+  land={type:'FeatureCollection',features:all.filter(f=>{const b=d3.geoBounds(f);return b[1][0]>-135&&b[0][0]<45&&b[1][1]>15;})};
+  borders=topojson.mesh(w,w.objects.countries,(a,b)=>a!==b);baseDirty=true;}).catch(()=>{});
+function fit(){K=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*K;cv.height=H*K;baseDirty=true;}
+addEventListener('resize',fit);
+const proj=d3.geoMercator();const path=d3.geoPath(proj,g);
+let cam={lon:-30,lat:48,z:1},camT=null,baseDirty=true;const base=document.createElement('canvas');const bg=base.getContext('2d');const bpath=d3.geoPath(proj,bg);
+function camFor(s){if(!s)return{lon:-30,lat:48,z:1};
+  if(s.k==='home'||s.k==='gate')return{lon:s.pos[1],lat:s.pos[0]-.15,z:110};
+  if(s.k==='car')return{lon:8.85,lat:49.1,z:70};
+  if(s.k==='fly')return{lon:s.pos[1],lat:s.pos[0]-2,z:5};
+  return{lon:-73.85,lat:40.66,z:110};}
+function camGoal(anim){const to=camFor(S);if(!anim){cam=to;baseDirty=true;return;}camT={from:{...cam},to,t0:pnow(),dur:3200};}
+function applyCam(){const sc=W*1.15/(2*Math.PI)*cam.z*1.0;proj.scale(sc).center([cam.lon,cam.lat]).translate([W/2,H*.52]);}
+const CITIES=[['Rottweil',48.168,8.627],['Stuttgart',48.78,9.18],['Frankfurt',50.11,8.68],['Paris',48.86,2.35],['London',51.51,-.13],['Dublin',53.35,-6.26],['Reykjavík',64.15,-21.94],['St. John’s',47.56,-52.71],['Halifax',44.65,-63.57],['Boston',42.36,-71.06],['New York',40.71,-74.0],['München',48.14,11.58],['Zürich',47.37,8.54],['Karlsruhe',49.01,8.40],['Mannheim',49.49,8.47]];
+function drawBase(){applyCam();base.width=W*K;base.height=H*K;bg.setTransform(K,0,0,K,0,0);
+  bg.fillStyle='#aad4f6';bg.fillRect(0,0,W,H);
+  if(land){bg.beginPath();bpath(land);bg.fillStyle='#f5f3ee';bg.fill();bg.strokeStyle='#e6e1d8';bg.lineWidth=1;bg.stroke();
+    bg.beginPath();bpath(borders);bg.strokeStyle='#cfc8bd';bg.lineWidth=.8;bg.setLineDash([3,2]);bg.stroke();bg.setLineDash([]);}
+  // Graticule leicht
+  bg.font='500 11px -apple-system,Helvetica';bg.textAlign='center';
+  for(const[n,la,lo]of CITIES){const p=proj([lo,la]);if(!p||p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue;if(cam.z<6&&['Stuttgart','München','Zürich','Karlsruhe','Mannheim','Rottweil'].includes(n))continue;
+    bg.fillStyle='#8e8e93';bg.beginPath();bg.arc(p[0],p[1],2.4,0,7);bg.fill();bg.lineWidth=3;bg.strokeStyle='#ffffffd0';bg.strokeText(n,p[0],p[1]-7);bg.fillStyle='#48484a';bg.fillText(n,p[0],p[1]-7);}
+  baseDirty=false;}
+const avatar=new Image();avatar.src='../ranking/maxi.png';
+const flightPts=[];for(let i=0;i<=200;i++)flightPts.push(gc(PL.fra,PL.jfk,i/200));
+function line(pts,col,w,dash,casing){g.beginPath();pts.forEach((p,i)=>{const q=proj([p[1],p[0]]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.lineJoin='round';g.lineCap='round';
+  if(casing){g.strokeStyle='#fff';g.lineWidth=w+4;g.setLineDash(dash||[]);g.stroke();}g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();g.setLineDash([]);}
+function frame(){requestAnimationFrame(frame);if(!homeOn||!W)return;
+  if(camT){const p=clamp((pnow()-camT.t0)/camT.dur,0,1),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;const lz=Math.log(camT.from.z)+(Math.log(camT.to.z)-Math.log(camT.from.z))*e;cam={lon:camT.from.lon+(camT.to.lon-camT.from.lon)*e,lat:camT.from.lat+(camT.to.lat-camT.from.lat)*e,z:Math.exp(lz)};baseDirty=true;if(p>=1)camT=null;}
+  if(S&&S.k==='fly'&&!camT){const to=camFor(S);if(Math.abs(to.lon-cam.lon)>.02){cam.lon+=(to.lon-cam.lon)*.02;cam.lat+=(to.lat-cam.lat)*.02;baseDirty=true;}}
+  if(baseDirty)drawBase();applyCam();
+  g.setTransform(K,0,0,K,0,0);g.drawImage(base,0,0,W,H);
+  if(!S)return;const n=pnow();
+  // Routen
+  const tNow=now();const carF=clamp((tNow-T.leave)/(T.fra-T.leave),0,1);const flyF=clamp((tNow-T.dep)/(T.arr-T.dep),0,1);
+  line(CAR,'#9fc5f8',5,null,true);if(carF>0)line(CAR.slice(0,Math.max(2,Math.ceil(carF*(CAR.length-1))+1)).map((p,i,a)=>i===a.length-1?along(CAR,carF):p),'#007aff',5,null,false);
+  line(flightPts,'#8e8e93',2.2,[2,7],false);
+  if(flyF>0){line(flightPts.slice(0,Math.max(2,Math.round(flyF*200)+1)),'#007aff',3.5,null,true);}
+  // Maxi
+  const q=proj([S.pos[1],S.pos[0]]);const pu=(n%2000)/2000;
+  g.fillStyle=`rgba(0,122,255,${.25*(1-pu)})`;g.beginPath();g.arc(q[0],q[1],14+pu*30,0,7);g.fill();
+  if(S.k==='fly'){const a=gc(PL.fra,PL.jfk,Math.min(1,S.f+.002));const qa=proj([a[1],a[0]]);const ang=Math.atan2(qa[1]-q[1],qa[0]-q[0]);
+    g.save();g.translate(q[0],q[1]);g.rotate(ang+Math.PI/2);g.fillStyle='#fff';g.beginPath();g.arc(0,0,17,0,7);g.fill();g.shadowColor='#0003';g.shadowBlur=6;
+    g.fillStyle='#007aff';g.scale(1.05,1.05);g.translate(-12,-12);g.fill(new Path2D('M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'));g.restore();
+    q[1]-=34;}
+  // Avatar-Pin (wie „Wo ist?“)
+  g.save();g.shadowColor='#0004';g.shadowBlur=10;g.shadowOffsetY=3;g.fillStyle='#fff';g.beginPath();g.arc(q[0],q[1]-(S.k==='fly'?0:24),22,0,7);g.fill();
+  if(S.k!=='fly'){g.beginPath();g.moveTo(q[0]-7,q[1]-6);g.lineTo(q[0],q[1]+1);g.lineTo(q[0]+7,q[1]-6);g.fill();}g.restore();
+  const ay=q[1]-(S.k==='fly'?0:24);g.save();g.beginPath();g.arc(q[0],ay,19,0,7);g.clip();g.fillStyle='#ffd8a8';g.fillRect(q[0]-19,ay-19,38,38);if(avatar.complete)g.drawImage(avatar,q[0]-19,ay-19,38,38);g.restore();
+  // Ziel-Pin New York (Angelina)
+  const jq=proj([PL.jfk[1],PL.jfk[0]]);if(S.k!=='there'&&jq[0]>-30&&jq[0]<W+30){g.fillStyle='#ff3b30';g.beginPath();g.arc(jq[0],jq[1],6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();}}
+requestAnimationFrame(frame);
+
+function goHome(fromFinale){homeOn=true;show('home');document.body.style.background='#f2f2f7';$('home').scrollTop=0;fit();S=state(now());cam={lon:-32,lat:47,z:1.7};baseDirty=true;tick();lastK=S.k;$('sic').innerHTML=ICON[S.k];$('sic').style.background=ICOL[S.k];
+  setTimeout(()=>{camT={from:{...cam},to:camFor(S),t0:pnow(),dur:fromFinale?4200:2600};},fromFinale?900:300);
+  if(fromFinale){beat();vib(30);}}
+setInterval(()=>{if(homeOn)tick();},1000);
+$('again').addEventListener('click',()=>{homeOn=false;started=false;document.body.style.background='#000';show('start');});
+if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('slide')){started=true;ac();loadSfx();show('story');buildBars();setSlide(+Q.get('slide')-1);}
+$('home').addEventListener('scroll',()=>{document.querySelector('.mtop').style.opacity=$('home').scrollTop>80?0:1;},{passive:true});

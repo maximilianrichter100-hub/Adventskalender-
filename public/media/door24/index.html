@@ -3,126 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Türchen 24</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
-.scr{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .9s ease}
-.scr.on{opacity:1;pointer-events:auto}
-.big{font-weight:700;letter-spacing:-.035em}
-.dim{color:#ffffff99}
-
-/* Start */
-#start{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 36px}
-#start .n{font-size:120px;font-weight:700;letter-spacing:-.06em;line-height:1;background:linear-gradient(180deg,#fff,#ffffff55);-webkit-background-clip:text;background-clip:text;color:transparent}
-#start .t{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:10px}
-#start .s{font-size:15px;color:#ffffff99;margin-top:12px;line-height:1.5}
-#start .c{margin-top:44px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;animation:pl 2s infinite}
-@keyframes pl{50%{opacity:.35}}
-
-/* Intro-Titel */
-#intro{display:grid;place-items:center;text-align:center}
-#intro .l{position:absolute;font-size:44px;font-weight:700;letter-spacing:-.035em;opacity:0;transform:scale(.94);transition:opacity .7s,transform 1.6s cubic-bezier(.2,1,.3,1),filter .7s;filter:blur(8px);padding:0 30px;line-height:1.1}
-#intro .l.on{opacity:1;transform:none;filter:none}
-#intro .l.out{opacity:0;transform:scale(1.06);filter:blur(10px)}
-
-/* Stories */
-#story .bars{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:60px;display:flex;gap:3px;z-index:3}
-#story .bars i{flex:1;height:2.5px;border-radius:2px;background:#ffffff38;overflow:hidden}
-#story .bars i b{display:block;height:100%;width:0;background:#fff}
-#story .bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.4) brightness(.45);transform:scale(1.1);transition:background-image .6s}
-#story .stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 40px) 0 calc(env(safe-area-inset-bottom) + 20px)}
-.card{position:relative;width:min(64vw,300px);aspect-ratio:9/17;border-radius:30px;overflow:hidden;background:#111;box-shadow:0 30px 80px #000c,0 0 0 1px #ffffff1f}
-.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.card video{object-position:center}
-.card.in{animation:cin .9s cubic-bezier(.2,1,.3,1) both}
-.card.go{animation:cout .45s ease-in both}
-.card .kb{animation:kb 5s linear both}
-@keyframes cin{from{transform:translateX(40%) rotate(6deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
-@keyframes cout{to{transform:translateX(-50%) rotate(-6deg) scale(.88);opacity:0}}
-@keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.08) translateY(-2%)}}
-.cap{text-align:center;margin-top:22px;padding:0 28px;min-height:92px}
-.cap .d{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#ffffffa0}
-.cap .h{font-size:28px;font-weight:700;letter-spacing:-.03em;margin-top:6px;line-height:1.1}
-.cap .x{font-size:15px;color:#ffffffb0;margin-top:6px;line-height:1.4}
-.cap.in>*{animation:up .7s cubic-bezier(.2,1,.3,1) both}.cap.in .h{animation-delay:.08s}.cap.in .x{animation-delay:.16s}
-@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.num{position:absolute;right:-6px;top:-30px;font-size:96px;font-weight:800;letter-spacing:-.06em;color:#fff;opacity:.95;text-shadow:0 10px 40px #000;z-index:2}
-
-/* Stats */
-#stats{display:flex;flex-direction:column;justify-content:center;padding:0 30px;gap:2px;background:radial-gradient(120% 80% at 50% 0%,#3a0d16,#000 70%)}
-#stats .r{display:flex;align-items:baseline;gap:12px;opacity:0;transform:translateY(16px);transition:all .7s cubic-bezier(.2,1,.3,1);padding:7px 0}
-#stats .r.on{opacity:1;transform:none}
-#stats .r b{font-size:48px;font-weight:800;letter-spacing:-.05em;min-width:120px;font-variant-numeric:tabular-nums}
-#stats .r span{font-size:19px;font-weight:600;color:#ffffffc0}
-#stats .r.last b{color:#ff453a}
-#stats .hd{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#ffffff90;margin-bottom:12px;opacity:0;transition:opacity .8s}
-#stats .hd.on{opacity:1}
-
-/* Abschalten */
-#off{display:flex;flex-direction:column;align-items:center;justify-content:center}
-#off .q{position:absolute;top:calc(env(safe-area-inset-top) + 70px);left:0;right:0;text-align:center;font-size:30px;font-weight:700;letter-spacing:-.03em;padding:0 30px;line-height:1.15;transition:opacity .6s}
-.mos{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(92vw,420px);margin-top:60px}
-.mos div{aspect-ratio:9/16;border-radius:8px;background-size:cover;background-position:top;position:relative;overflow:hidden;transition:filter .35s,opacity .35s,transform .35s;box-shadow:0 0 0 1px #ffffff1a}
-.mos div::after{content:attr(data-n);position:absolute;left:4px;bottom:2px;font-size:11px;font-weight:700;text-shadow:0 1px 4px #000}
-.mos div.offd{filter:grayscale(1) brightness(.12);transform:scale(.92)}
-.mos div.t24{background:#ff3b30;display:grid;place-items:center;font-size:20px;font-weight:800;box-shadow:0 0 30px #ff3b30aa}
-.mos div.t24::after{display:none}
-.crt{position:fixed;inset:0;background:#fff;transform:scaleY(0);opacity:0;pointer-events:none;z-index:9}
-.crt.on{animation:crt .9s ease-in forwards}
-@keyframes crt{0%{transform:scale(1,.004);opacity:1}40%{transform:scale(1,.004);opacity:1}100%{transform:scale(0,.004);opacity:0}}
-
-/* Countdown-Zuhause */
-#home{overflow-y:auto;-webkit-overflow-scrolling:touch}
-#home canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-.hw{position:relative;z-index:1;padding:calc(env(safe-area-inset-top) + 64px) 16px calc(env(safe-area-inset-bottom) + 40px)}
-.top{text-align:center;padding:0 0 8px}
-.top .k{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#ffffffa0}
-.cd{display:flex;justify-content:center;gap:6px;margin-top:14px}
-.cd .u{text-align:center;min-width:92px}
-.cd .u b{display:block;font-size:76px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 40px #ff3b3055}
-.cd .u small{display:block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffffff80;margin-top:8px}
-.cd .sep{font-size:60px;font-weight:300;color:#ffffff40;line-height:1.1}
-.top .w{font-size:15px;color:#ffffffa0;margin-top:16px}
-.spacer{height:min(32vh,260px)}
-.grp{background:#1c1c1ee6;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:16px;margin-top:16px;overflow:hidden}
-.gl{font-size:13px;color:#ffffff80;text-transform:uppercase;padding:12px 16px 0;letter-spacing:.02em}
-.st{display:flex;gap:14px;align-items:center;padding:14px 16px}
-.st .ic{width:46px;height:46px;border-radius:12px;background:#ff3b30;display:grid;place-items:center;flex:none}
-.st .ic svg{width:26px;height:26px}
-.st b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
-.st span{font-size:14px;color:#ffffffa8;line-height:1.35}
-.bar{height:6px;border-radius:3px;background:#ffffff1f;margin:0 16px 16px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3b30,#ff9f0a);border-radius:3px;width:0;transition:width 1s}
-.tl{padding:4px 0}
-.tl .e{display:flex;gap:14px;padding:11px 16px;position:relative}
-.tl .e .dot{width:12px;height:12px;border-radius:50%;border:2px solid #ffffff60;margin-top:4px;flex:none;position:relative;z-index:1;background:#1c1c1e}
-.tl .e:not(:last-child)::before{content:"";position:absolute;left:21px;top:22px;bottom:-8px;width:2px;background:#ffffff26}
-.tl .e.done .dot{background:#30d158;border-color:#30d158}
-.tl .e.now .dot{background:#ff3b30;border-color:#ff3b30;box-shadow:0 0 0 6px #ff3b3040}
-.tl .e b{display:block;font-size:16px;font-weight:600}
-.tl .e span{font-size:13px;color:#ffffff90}
-.tl .e .tm{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
-.tl .e .tm b{font-size:16px}
-.lk{display:flex;align-items:center;gap:12px;padding:14px 16px;color:#fff;text-decoration:none;border-bottom:.5px solid #ffffff1f}
-.lk:last-child{border-bottom:0}
-.lk i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
-.lk i svg{width:18px;height:18px}
-.lk b{font-size:16px;font-weight:600}.lk span{display:block;font-size:13px;color:#ffffff90;font-weight:400}
-.lk em{margin-left:auto;color:#ffffff60;font-style:normal;font-size:20px}
-.note{font-size:12px;color:#ffffff60;text-align:center;margin-top:14px;line-height:1.5;padding:0 10px}
-.again{display:block;margin:22px auto 0;padding:12px 22px;border-radius:999px;background:#ffffff1a;font-size:15px;font-weight:600;color:#fff;border:0;font-family:inherit}
-#landed{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:5;background:#000c;padding:0 30px}
-#landed.on{display:flex}
-#landed b{font-size:44px;font-weight:700;letter-spacing:-.04em}
-#landed span{font-size:17px;color:#ffffffb0;margin-top:10px}
-</style>
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
 <div id="start" class="scr on">
   <div class="n">24</div>
   <div class="t">Das letzte Türchen.</div>
-  <div class="s">Mach den Ton an.<br>Einmal alles zurück – und dann nach vorn.</div>
+  <div class="s">Mach den Ton an.<br>Einmal alles zurück – und diesmal machst du mit.</div>
   <div class="c">Tippen</div>
 </div>
 
@@ -130,20 +18,26 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:-ap
   <div class="l">23 Türchen.</div>
   <div class="l">23 Morgen.</div>
   <div class="l">Einmal alles zurück.</div>
+  <div class="l">Und diesmal<br>machst du mit.</div>
 </div>
 
 <div id="story" class="scr">
   <div class="bg" id="sbg"></div>
   <div class="bars" id="bars"></div>
-  <div class="stage"><div class="card" id="card"></div><div class="cap" id="cap"></div></div>
+  <div class="stage">
+    <div class="cardwrap"><div class="card" id="card"></div><div class="pill" id="pill"></div></div>
+    <div class="cap" id="cap"></div>
+    <button class="skip" id="skip">Weiter</button>
+  </div>
+  <div class="flash" id="flash"></div>
 </div>
 
 <div id="stats" class="scr">
   <div class="hd" id="shd">Unser Dezember in Zahlen</div>
   <div class="r"><b data-v="23">0</b><span>Türchen</span></div>
+  <div class="r"><b data-v="23" id="donecount">0</b><span>davon heute nochmal gemacht</span></div>
   <div class="r"><b data-v="6">0</b><span>Videos von mir</span></div>
   <div class="r"><b data-v="5">0</b><span>Spiele gegeneinander</span></div>
-  <div class="r"><b data-v="2">0</b><span>Urlaubstage in Florida</span></div>
   <div class="r"><b data-v="1">0</b><span>eigener Weihnachtsbaum</span></div>
   <div class="r"><b data-v="6290" data-f="1">0</b><span>km zwischen uns</span></div>
   <div class="r last"><b data-v="0">0</b><span>km – ab dem 25.</span></div>
@@ -157,216 +51,35 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:-ap
 
 <div id="home" class="scr">
   <canvas id="map"></canvas>
-  <div class="hw">
-    <div class="top">
+  <div class="mtop"><div class="chip" id="chipwhere">Maxi</div></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="who"><img src="../ranking/maxi.png" alt=""><div><b>Maxi</b><span id="wl">Rottweil, Deutschland</span></div><div class="dist" id="dist"></div></div>
+    <div class="cdw">
       <div class="k" id="hk">Bis ich bei dir bin</div>
       <div class="cd"><div class="u"><b id="ch">00</b><small>Stunden</small></div><div class="sep">:</div><div class="u"><b id="cm">00</b><small>Minuten</small></div><div class="sep">:</div><div class="u"><b id="cs">00</b><small>Sekunden</small></div></div>
-      <div class="w" id="hw">Landung JFK · Fr., 25. Dezember · 13:35 New York</div>
+      <div class="w">Landung JFK · Fr., 25. Dezember · 13:35 New York</div>
     </div>
-    <div class="spacer"></div>
-
-    <div class="grp"><div class="gl">Wo ist Maxi gerade?</div>
-      <div class="st"><div class="ic" id="sic"></div><div><b id="sb">–</b><span id="ss"></span></div></div>
-      <div class="bar"><i id="sbar"></i></div>
+    <div class="grp"><div class="st"><div class="ic" id="sic"></div><div><b id="sb">–</b><span id="ss"></span></div></div><div class="bar"><i id="sbar"></i></div></div>
+    <div class="gl">Zeitplan · deine Uhrzeit in New York</div>
+    <div class="grp"><div class="tl" id="tl"></div></div>
+    <div class="gl">Live verfolgen</div>
+    <div class="grp">
+      <a class="lk" href="https://www.flightradar24.com/data/flights/lh400" target="_blank" rel="noopener"><i style="background:#ff9500"><svg viewBox="0 0 24 24"><path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></i><div><b>Flug LH 400 live</b><span>Flightradar24 · Flugzeug auf der Karte</span></div><em>›</em></a>
+      <a class="lk" href="https://www.flightaware.com/live/flight/DLH400" target="_blank" rel="noopener"><i style="background:#007aff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></i><div><b>Ankunft &amp; Verspätung</b><span>FlightAware · Gate, Terminal, Status</span></div><em>›</em></a>
+      <a class="lk" href="https://www.google.com/maps/dir/?api=1&amp;destination=JFK+Airport+Terminal+1" target="_blank" rel="noopener"><i style="background:#34c759"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></i><div><b>Route zum JFK Terminal 1</b><span>Google Maps</span></div><em>›</em></a>
     </div>
-
-    <div class="grp"><div class="gl">Zeitplan · Uhrzeit bei dir in New York</div>
-      <div class="tl" id="tl"></div>
-    </div>
-
-    <div class="grp"><div class="gl">Live verfolgen</div>
-      <a class="lk" href="https://www.flightradar24.com/data/flights/lh400" target="_blank" rel="noopener"><i style="background:#ff9f0a"><svg viewBox="0 0 24 24"><path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></i><div><b>Flug LH 400 live</b><span>Flightradar24 · Karte mit Flugzeug</span></div><em>›</em></a>
-      <a class="lk" href="https://www.flightaware.com/live/flight/DLH400" target="_blank" rel="noopener"><i style="background:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></i><div><b>Ankunftszeit &amp; Verspätung</b><span>FlightAware · Gate, Terminal, Status</span></div><em>›</em></a>
-      <a class="lk" href="https://www.google.com/maps/dir/?api=1&amp;destination=JFK+Terminal+1" target="_blank" rel="noopener"><i style="background:#30d158"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></i><div><b>JFK Terminal 1</b><span>Route in Google Maps</span></div><em>›</em></a>
-    </div>
-    <div class="note">Planmäßige Zeiten von Lufthansa LH 400. Ob der Flug pünktlich ist, siehst du live über die Links oben.</div>
+    <div class="note">Planmäßige Zeiten von Lufthansa LH 400. Ob er pünktlich ist, siehst du live über die Links.</div>
     <button class="again" id="again">Rückblick nochmal ansehen</button>
   </div>
 </div>
-<div id="landed"><b>Ich bin da.</b><span>Gelandet in New York. Gleich hast du mich.</span></div>
+<div id="landed"><div class="lh"><img src="../ranking/maxi.png" alt=""></div><b>Ich bin da.</b><span>Gelandet in New York. Gleich hast du mich.</span></div>
 
-<audio id="mus" src="music.mp3" preload="auto" playsinline></audio>
-
-<script>
-const $=id=>document.getElementById(id);
-const Q=new URLSearchParams(location.search);
-const NOWOFF=Q.has('t')?(Date.parse(Q.get('t'))-Date.now()):0;
-const now=()=>Date.now()+NOWOFF;
-
-/* ---------- Ton ---------- */
-let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
-function tone(f,d,v,type){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05);}
-function thunk(){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.25);}
-function beat(){thunk();setTimeout(thunk,260);}
-const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-const mus=$('mus');
-function fadeMusic(to,ms){const from=mus.volume,t0=performance.now();const f=()=>{const p=Math.max(0,Math.min(1,(performance.now()-t0)/ms));mus.volume=Math.max(0,Math.min(1,from+(to-from)*p));if(p<1)requestAnimationFrame(f);else if(to===0)mus.pause();};requestAnimationFrame(f);}
-
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-
-/* ---------- Die 23 Türchen ---------- */
-const D=[
- [1,'Für kalte Tage','Das allererste Video – so hat alles angefangen.','v','day1'],
- [2,'Mein Ranking für dich','Platz 1 bis 10. Du weißt, wer gewonnen hat.','v','day2'],
- [3,'Daily Vlog für dich','Ein ganz normaler Tag von mir – nur für dich.','v','day3'],
- [4,'Maxis Packliste','Eine Sache durftest du dir wünschen. Die bring ich mit.','i'],
- [5,'Unsere Schneekugel','Einmal schütteln, und es schneit bei uns.','i'],
- [6,'Der Nikolaus war da','Drei Türen, drei Sterne.','i'],
- [7,'Limited Edition','Die Sammelkarte von mir. Gibt’s nur einmal.','i'],
- [8,'Ab nach Florida','Der Boarding Pass für unseren Januar.','i'],
- [9,'Mein Ranking für dich','Noch ein Ranking. Diesmal mit Überraschung.','v','day9'],
- [10,'Sticker-Glücksrad','Drehen, gewinnen, sammeln.','i'],
- [11,'Dein Glückskeks','Was das Glück für dich bereithält.','i'],
- [12,'Long-Distance Photobooth','Ein Fotostreifen, halb von dir, halb von mir.','i'],
- [13,'Happy Sunday','Das prettiest girl I know.','v','day13'],
- [14,'Ranking-Duell','Wer kennt wen besser?','i'],
- [15,'Unser erster Weihnachtsbaum','Selbst geschmückt. Von uns zwei.','i'],
- [16,'Urlaubstag 2: Miami','Sonne, Strand und wir.','i'],
- [17,'Wer von uns beiden?','20 Fragen über uns.','i'],
- [18,'Ein Brief für dich','Tippen zum Öffnen.','i'],
- [19,'Blumen für dich','Ein ganzer Laden, nur für deinen Strauß.','i'],
- [20,'Air Hockey','Angelina gegen Maxi. Ich sag nichts zum Ergebnis.','i'],
- [21,'Unsere Bucketlist','Smash or Pass mit der ganzen Welt.','i'],
- [22,'Wir in drei Tagen','Ein kleiner Film über uns zwei.','v','day22'],
- [23,'Wo bin ich?','Herzen über den Atlantik, genau in meine Richtung.','i']
-];
-const src=d=>d[3]==='v'?`rc/${d[4]}.mp4`:`rc/s${String(d[0]).padStart(2,'0')}.jpg`;
-const still=d=>`rc/s${String(d[0]).padStart(2,'0')}.jpg`;
-// Vorladen
-D.forEach(d=>{const i=new Image();i.src=still(d);});
-
-/* ---------- Ablauf ---------- */
-let started=false;
-$('start').addEventListener('click',async()=>{if(started)return;started=true;ac();tone(880,.4,.05);vib(20);
-  try{mus.currentTime=0;mus.volume=1;await mus.play();}catch(e){}
-  runIntro();});
-
-async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];
-  for(let i=0;i<ls.length;i++){ls[i].classList.add('on');await wait(2600);ls[i].classList.replace('on','out');await wait(300);}
-  runStories();}
-
-/* Stories */
-let si=0,stT=0,paused=false,raf=0,DUR=4300,storyDone=null;
-function buildBars(){$('bars').innerHTML=D.map(()=>'<i><b></b></i>').join('');}
-function setSlide(i,dir){si=i;const d=D[i];const card=$('card');
-  const bs=[...$('bars').children];bs.forEach((b,k)=>b.firstChild.style.width=k<i?'100%':'0');
-  card.classList.remove('in','go');void card.offsetWidth;
-  card.innerHTML=(d[3]==='v'?`<video src="${src(d)}" muted playsinline autoplay loop></video>`:`<img class="kb" src="${src(d)}" alt="">`)+'';
-  card.classList.add('in');
-  $('sbg').style.backgroundImage=`url(${still(d)})`;
-  const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;
-  cap.innerHTML=`<div class="d">Türchen ${d[0]} · ${d[0]}. Dezember</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
-  const v=card.querySelector('video');if(v){v.play().catch(()=>{});}
-  tone(1320,.12,.02);stT=performance.now();}
-function loop(){if(!paused){const p=Math.max(0,(performance.now()-stT)/DUR);const b=$('bars').children[si];if(b)b.firstChild.style.width=Math.min(100,p*100)+'%';if(p>=1){next();}}raf=requestAnimationFrame(loop);}
-function next(){if(si<D.length-1){$('card').classList.add('go');setTimeout(()=>setSlide(si+1),180);stT=performance.now()+180;}else{cancelAnimationFrame(raf);raf=0;storyDone&&storyDone();}}
-function prev(){if(si>0)setSlide(si-1);else setSlide(0);}
-let pdT=0,pdX=0;
-$('story').addEventListener('pointerdown',e=>{pdT=performance.now();pdX=e.clientX;paused=true;});
-$('story').addEventListener('pointerup',e=>{const held=performance.now()-pdT;paused=false;if(held<250){stT+=held;if(pdX<innerWidth*.3)prev();else next();}else stT+=held;});
-function runStories(){show('story');buildBars();setSlide(0);raf=requestAnimationFrame(loop);
-  storyDone=()=>runStats();}
-
-/* Zahlen */
-async function runStats(){show('stats');await wait(500);$('shd').classList.add('on');
-  const rs=[...document.querySelectorAll('#stats .r')];
-  for(const r of rs){await wait(r.classList.contains('last')?1400:850);r.classList.add('on');tone(r.classList.contains('last')?660:990,.25,.04);
-    const b=r.querySelector('b'),v=+b.dataset.v,f=b.dataset.f,t0=performance.now();
-    const st=()=>{const p=Math.max(0,Math.min(1,(performance.now()-t0)/900)),e=1-Math.pow(1-p,3);const x=Math.round(v*e);b.textContent=f?x.toLocaleString('de-DE'):x;if(p<1)requestAnimationFrame(st);};
-    if(r.classList.contains('last')){b.textContent='6.290';await wait(700);const t1=performance.now();const dn=()=>{const p=Math.max(0,Math.min(1,(performance.now()-t1)/1400)),e=p*p;b.textContent=Math.round(6290*(1-e)).toLocaleString('de-DE');if(p<1)requestAnimationFrame(dn);else{b.textContent='0';beat();vib([40,80,40]);}};requestAnimationFrame(dn);}
-    else requestAnimationFrame(st);}
-  await wait(4200);runOff();}
-
-/* Abschalten */
-async function runOff(){const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[0]}" style="background-image:url(${still(d)})"></div>`).join('')+'<div class="t24">24</div>';
-  show('off');$('offq').textContent='Und jetzt?';await wait(2400);
-  $('offq').style.opacity=0;await wait(600);$('offq').textContent='Jetzt braucht’s keinen Kalender mehr.';$('offq').style.opacity=1;
-  fadeMusic(0,5200);await wait(1800);
-  const tiles=[...m.children].slice(0,23);
-  for(let i=0;i<tiles.length;i++){tiles[i].classList.add('offd');thunk();await wait(Math.max(70,190-i*6));}
-  await wait(900);$('offq').style.opacity=0;await wait(500);
-  $('offq').textContent='Ab jetzt zählt nur noch eins.';$('offq').style.opacity=1;beat();await wait(2600);
-  $('crt').classList.add('on');document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
-  await wait(1300);$('crt').classList.remove('on');
-  finishFinale();goHome(true);}
-
-function finishFinale(){try{parent.postMessage({type:'finale-done'},'*');}catch(e){}
-  try{if(!Q.has('home'))fetch('https://ntfy.sh/maxis-koffer-angelina-2512',{method:'POST',body:'Angelina hat Türchen 24 angeschaut – der Kalender ist jetzt im Countdown-Modus.',headers:{Title:'Tuerchen 24'}}).catch(()=>{});}catch(e){}}
-
-/* ---------- Countdown & Reise ---------- */
-const T={leave:Date.UTC(2026,11,25,3,30),fra:Date.UTC(2026,11,25,6,15),dep:Date.UTC(2026,11,25,10,0),arr:Date.UTC(2026,11,25,18,35)};
-const P={vil:[48.21,8.66],fra:[50.04,8.56],jfk:[40.64,-73.78]};
-const ny=t=>new Date(t).toLocaleTimeString('de-DE',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'});
-const de=t=>new Date(t).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
-const nyDay=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'America/New_York',weekday:'short',day:'numeric',month:'short'});
-const EV=[
- ['leave','Abfahrt in Villingendorf','Mit dem Auto Richtung Frankfurt'],
- ['fra','Ankunft Flughafen Frankfurt','Check-in, Sicherheitskontrolle, Gate'],
- ['dep','Abflug LH 400','Frankfurt → New York JFK'],
- ['arr','Landung in New York','JFK Terminal 1']];
-function gc(a,b,t){const r=Math.PI/180;const[la1,lo1]=[a[0]*r,a[1]*r],[la2,lo2]=[b[0]*r,b[1]*r];
-  const d=2*Math.asin(Math.sqrt(Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin((lo2-lo1)/2)**2));
-  const A=Math.sin((1-t)*d)/Math.sin(d),B=Math.sin(t*d)/Math.sin(d);
-  const x=A*Math.cos(la1)*Math.cos(lo1)+B*Math.cos(la2)*Math.cos(lo2),y=A*Math.cos(la1)*Math.sin(lo1)+B*Math.cos(la2)*Math.sin(lo2),z=A*Math.sin(la1)+B*Math.sin(la2);
-  return[Math.atan2(z,Math.hypot(x,y))/r,Math.atan2(y,x)/r];}
-function where(lon){if(lon>6)return'über Deutschland';if(lon>2)return'über Belgien';if(lon>-5.5)return'über Großbritannien';if(lon>-10.5)return'über Irland';if(lon>-52)return'über dem Atlantik';if(lon>-60)return'über Neufundland';if(lon>-69)return'über Kanada';return'über Neuengland, fast da';}
-function state(t){
-  if(t<T.leave)return{k:'home',b:'Maxi schläft noch',s:`Hoffentlich. Um ${ny(T.leave)} deiner Zeit fährt er los.`,p:0,pos:P.vil};
-  if(t<T.fra){const f=(t-T.leave)/(T.fra-T.leave);return{k:'car',b:'Maxi ist auf der Autobahn',s:'Unterwegs nach Frankfurt zum Flughafen.',p:f*.12,pos:[P.vil[0]+(P.fra[0]-P.vil[0])*f,P.vil[1]+(P.fra[1]-P.vil[1])*f]};}
-  if(t<T.dep){const f=(t-T.fra)/(T.dep-T.fra);return{k:'gate',b:'Maxi ist am Flughafen Frankfurt',s:`Check-in, Kontrolle, Gate. Abflug um ${ny(T.dep)} deiner Zeit.`,p:.12+f*.08,pos:P.fra};}
-  if(t<T.arr){const f=(t-T.dep)/(T.arr-T.dep);const q=gc(P.fra,P.jfk,f);const left=T.arr-t;const h=Math.floor(left/36e5),m=Math.floor(left/6e4)%60;
-    return{k:'fly',b:`Maxi fliegt gerade ${where(q[1])}`,s:`Noch etwa ${h} Std ${m} Min in der Luft · ${Math.round(6200*(1-f)).toLocaleString('de-DE')} km bis zu dir`,p:.2+f*.8,pos:q};}
-  return{k:'there',b:'Maxi ist gelandet',s:'Er ist in New York. Gleich hast du ihn.',p:1,pos:P.jfk};}
-const ICON={home:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A6 6 0 0 1 12.4 3H12z"/></svg>',
- car:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 14a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm9 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>',
- gate:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h12v2H6zm1 4h10l1 14H6zm3 3v8h4v-8z"/></svg>',
- fly:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
- there:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>'};
-
-let lastK='',lastS=-1,landedShown=false;
-function tick(){const t=now();let left=Math.max(0,T.arr-t);const h=Math.floor(left/36e5),m=Math.floor(left/6e4)%60,s=Math.floor(left/1e3)%60;
-  $('ch').textContent=String(h).padStart(2,'0');$('cm').textContent=String(m).padStart(2,'0');$('cs').textContent=String(s).padStart(2,'0');
-  if(s!==lastS&&lastS!==-1&&homeOn&&left>0&&left<60e3)tone(660,.08,.03);lastS=s;
-  const S=state(t);
-  if(S.k!==lastK){$('sic').innerHTML=ICON[S.k];lastK=S.k;}
-  $('sb').textContent=S.b;$('ss').textContent=S.s;$('sbar').style.width=(S.p*100).toFixed(1)+'%';
-  $('tl').innerHTML=EV.map(([k,a,b],i)=>{const done=t>=T[k];const nextK=EV.find(e=>t<T[e[0]]);const cls=done?'done':(nextK&&nextK[0]===k?'now':'');
-    return `<div class="e ${cls}"><div class="dot"></div><div><b>${a}</b><span>${b}</span></div><div class="tm"><b>${ny(T[k])}</b><span>${nyDay(T[k])} · DE ${de(T[k])}</span></div></div>`;}).join('');
-  if(left===0){$('hk').textContent='Ich bin da';if(!landedShown&&homeOn){landedShown=true;$('landed').classList.add('on');beat();vib([60,100,60]);setTimeout(()=>$('landed').classList.remove('on'),6000);}}
-  curPos=S.pos;}
-
-/* Karte */
-let DOTS=null,curPos=P.vil,homeOn=false;
-fetch('../door23/dots.json').then(r=>r.json()).then(d=>DOTS=d).catch(()=>{});
-const cv=$('map'),g=cv.getContext('2d');let W,H,K;
-function fit(){K=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*K;cv.height=H*K;}
-addEventListener('resize',fit);fit();
-const lonMin=-84,lonMax=20,latC=46;
-function proj(la,lo){const sc=W/(lonMax-lonMin);return[(lo-lonMin)*sc,H*.47-(la-latC)*sc*1.3];}
-const route=[];for(let i=0;i<=160;i++)route.push(gc(P.fra,P.jfk,i/160));
-function draw(n){if(!homeOn){requestAnimationFrame(draw);return;}
-  g.setTransform(K,0,0,K,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
-  const grd=g.createRadialGradient(W/2,H*.5,10,W/2,H*.5,H*.7);grd.addColorStop(0,'#1a0508');grd.addColorStop(1,'#000');g.fillStyle=grd;g.fillRect(0,0,W,H);
-  if(DOTS){for(let i=0;i<DOTS.length;i+=2){const la=DOTS[i],lo=DOTS[i+1];if(lo<lonMin-2||lo>lonMax+2||la<20||la>72)continue;const q=proj(la,lo);g.fillStyle=`rgba(255,255,255,${.13+.07*Math.sin(n/1100+i)})`;g.fillRect(q[0],q[1],1.5,1.5);}}
-  const pts=route.map(r=>proj(r[0],r[1]));
-  g.setLineDash([3,7]);g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1.2;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([]);
-  const t=now();const f=Math.max(0,Math.min(1,(t-T.dep)/(T.arr-T.dep)));
-  if(f>0){g.save();g.shadowColor='#ff3b30';g.shadowBlur=12;g.strokeStyle='#ff453a';g.lineWidth=2.4;g.beginPath();const k=Math.round(f*160);for(let i=0;i<=k;i++){i?g.lineTo(...pts[i]):g.moveTo(...pts[i]);}g.stroke();g.restore();}
-  // Orte
-  [[P.vil,'Rottweil',0],[P.fra,'Frankfurt',0],[P.jfk,'New York',1]].forEach(([p,l,r])=>{const q=proj(p[0],p[1]);g.fillStyle='#fff';g.beginPath();g.arc(q[0],q[1],2.6,0,7);g.fill();g.font='600 11px -apple-system,Helvetica';g.fillStyle='#ffffff9a';g.textAlign=r?'left':'right';g.fillText(l,q[0]+(r?8:-8),q[1]+(l==='Frankfurt'?-6:14));});
-  // Maxi
-  const q=proj(curPos[0],curPos[1]);const pu=(n%1600)/1600;
-  g.strokeStyle=`rgba(255,59,48,${1-pu})`;g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],6+pu*22,0,7);g.stroke();
-  g.save();g.shadowColor='#ff3b30';g.shadowBlur=18;g.fillStyle='#ff3b30';g.beginPath();g.arc(q[0],q[1],6.5,0,7);g.fill();g.restore();
-  g.fillStyle='#fff';g.beginPath();g.arc(q[0],q[1],2.6,0,7);g.fill();
-  g.font='700 13px -apple-system,Helvetica';g.fillStyle='#fff';g.textAlign='center';g.fillText('Maxi',q[0],q[1]-16);
-  requestAnimationFrame(draw);}
-
-function goHome(fromFinale){homeOn=true;show('home');tick();if(fromFinale){beat();vib(30);}}
-setInterval(tick,1000);requestAnimationFrame(draw);
-$('again').addEventListener('click',()=>{homeOn=false;started=false;show('start');});
-
-if(Q.has('home')){goHome(false);}else if(Q.has('stats')){started=true;runStats();}
-</script>
+<audio id="mus" src="music.mp3" preload="auto" playsinline loop></audio>
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="app.js?v=3"></script>
+<script src="acts.js?v=3"></script>
+<script src="home.js?v=3"></script>
 </body></html>
