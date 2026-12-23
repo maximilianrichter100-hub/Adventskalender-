@@ -94,7 +94,8 @@ function setSlide(i){i=clamp(i,0,D.length-1);si=i;adv=false;const d=D[i];const c
   card.classList.add('in');$('sbg').style.backgroundImage=`url(${still(d)})`;
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;
   cap.innerHTML=`<div class="d">Türchen ${d[0]} · ${d[0]}. Dezember</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
-  const v=card.querySelector('video');if(v)v.play().catch(()=>{});
+  const v=card.querySelector('video');if(v){v.loop=false;v.play().catch(()=>{});}
+  if(d[3]==='v'&&window.onVideoSlide)onVideoSlide(d);else if(window.offVideoSlide)offVideoSlide();
   sfx('whoosh',.22,1.25);tone(1320,.12,.02);stT=pnow();}
 function loop(){if(!paused&&!inScene){const p=Math.max(0,(pnow()-stT)/curDur);const b=$('bars').children[si];if(b)b.firstChild.style.width=Math.min(100,p*100)+'%';if(p>=1)next();}raf=requestAnimationFrame(loop);}
 function next(){if(adv||inScene)return;const day=D[si][0];

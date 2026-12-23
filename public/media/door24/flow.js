@@ -8,7 +8,7 @@ function toRoar(cue){roarInit();try{roar.currentTime=cue;const p=roar.play();if(
 function toHide(){try{const p=mus.play();if(p)p.catch(()=>{});}catch(e){}musVol(1,.5);roarVol(0,.5);setTimeout(()=>{try{roar.pause()}catch(e){}},2200);}
 
 /* ---------- Auto-Abspielen der eigenen Mini-Animationen ---------- */
-const AUTO={},AUTODUR={4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
+const AUTO={},AUTODUR={1:5000,2:5000,3:5000,9:5000,13:5000,22:5000,4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
 function pe(el,type,x,y){try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'}));}catch(e){}}
 function ctr(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy];}
 async function swipe(el,x0,y0,x1,y1,ms=420,n=12){pe(el,'pointerdown',x0,y0);for(let i=1;i<=n;i++){await wait(ms/n);pe(el,'pointermove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);}pe(el,'pointerup',x1,y1);}
@@ -92,17 +92,14 @@ async function coaster(days,cue,label){show('coast');const host=$('coastHost');c
 
 /* ---------- Ganzer Ablauf ---------- */
 async function runFlow(){
+  VIDS.forEach(loadVidAudio);
   await runCount();
   await runIntroFilm();
-  await playDays([1,2,3]);
-  await coaster([4,5,6],40,'Bereit für eine kleine Fahrt?<br><span>Durch den Himmel – an deinen Türchen vorbei.</span>');
+  await playDays([1,2,3,4,5]);
   await scene(5,5);
-  await playDays([7,8,9]);
-  await coaster([10,11,12],106,'Zweite Runde?<br><span>Diesmal mit mehr Schwung.</span>');
+  await playDays([6,7,8,9,10,11,12]);
   await scene(12,12);
-  await playDays([13,14]);
-  await coaster([15,16],168,'Letzte Fahrt.<br><span>Festhalten!</span>');
-  await playDays([17,18,19,20]);
+  await playDays([13,14,15,16,17,18,19,20]);
   await scene(20,20);
   await playDays([21,22,23]);
   cleanupCard();runOff();}
@@ -145,3 +142,12 @@ function codeLock(first){return new Promise(res=>{show('lock');const dots=[...do
 /* Beim späteren Öffnen: erst Code */
 window.lockedHome=async()=>{let ok=false;try{ok=sessionStorage.getItem('am-ok')==='1';}catch(e){}if(!ok){await codeLock(false);try{sessionStorage.setItem('am-ok','1')}catch(e){}}goHome(false);};
 window.runAfter=runAfter;
+
+/* ---------- Videos: die ersten Sekunden mit Originalton, Musik leiser dahinter ---------- */
+const VIDS=['day1','day2','day3','day9','day13','day22'],VBUF={};
+function loadVidAudio(n){const a=ac();if(!a||VBUF[n])return;VBUF[n]='load';fetch(`rc/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b,d=>VBUF[n]=d,()=>{VBUF[n]=null;})).catch(()=>{VBUF[n]=null;});}
+let vSrc=null,vT=0;
+window.onVideoSlide=d=>{const a=ac();const n=d[4];try{vSrc&&vSrc.stop();}catch(e){}clearTimeout(vT);
+  const b=VBUF[n];if(!a||!b||b==='load')return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1;s.connect(g);g.connect(a.destination);
+  const v=$('card').querySelector('video');try{if(v)v.currentTime=0;}catch(e){}s.start();vSrc=s;musVol(.28,.2);vT=setTimeout(()=>musVol(1,.6),4600);};
+window.offVideoSlide=()=>{try{vSrc&&vSrc.stop();}catch(e){}vSrc=null;clearTimeout(vT);musVol(1,.4);};
