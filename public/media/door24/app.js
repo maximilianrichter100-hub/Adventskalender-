@@ -110,7 +110,7 @@ function runStories(){show('story');buildBars();setSlide(0);if(!raf)raf=requestA
 
 /* Szenen (vollbild, zum Mitmachen) */
 let CAM=null;function stopCam(){try{CAM&&CAM.getTracks().forEach(t=>t.stop());}catch(e){}CAM=null;}
-const SCN={5:['Szene 1','Schüttel die Schneekugel'],12:['Szene 2','Photobooth'],20:['Szene 3','Revanche: Air Hockey'],last:['Türchen 24','Mein Peilsender']};
+const SCN={5:['Szene 1','Schüttel die Schneekugel'],12:['Szene 2','Photobooth'],20:['Szene 3','Ein Schuss, ein Tor'],last:['Türchen 24','Mein Peilsender']};
 function runScene(day,tok,from){if(SFXG)SFXG.gain.value=1;inScene=true;paused=false;adv=false;const sc=$('scene');sc.innerHTML='';const L=document.createElement('div');L.className='act';sc.appendChild(L);
   const t=SCN[day];const st=el(`<div class="stitle" style="color:${day===12?'#1c1c1e':'#fff'}"><small>${t[0]}</small><b>${t[1]}</b></div>`);sc.appendChild(st);
   const p2=el('<div class="pill2"></div>');sc.appendChild(p2);
@@ -166,7 +166,8 @@ async function runWait(){const w=$('wait');['w1','w2','w3','w4'].forEach(i=>$(i)
   const c=$('crt');c.style.transition='none';c.style.opacity=0;c.classList.remove('on');void c.offsetWidth;c.style.transition='opacity .5s';c.style.opacity=1;await wait(550);}
 
 /* ---------- Live-Vorschauen in der Story ---------- */
-const LIVE={},LIVEDUR={17:6200,18:8200};
+const LIVE={},LIVEDUR={1:3800,17:13500,18:8200};
+LIVE[1]=(card,alive)=>{card.style.background='#fff3f3';card.innerHTML=`<img src="voucher.png" style="position:absolute;left:6%;width:88%;top:50%;transform:translateY(-50%) scale(.7) rotate(-4deg);opacity:0;transition:all .7s cubic-bezier(.2,1.5,.4,1)">`;const im=card.querySelector('img');setTimeout(()=>{if(alive()){im.style.transform='translateY(-50%) rotate(-2deg)';im.style.opacity=1;}},250);};
 // 17 – Wer von uns beiden: „Wer ist der beste Mensch der Welt?“
 LIVE[17]=(card,alive)=>{const BOX={a_oben:[.0554,.054,.5086,1],m_oben:[.5023,.0723,.8961,1],a_unten:[.0554,.3311,.5091,1],m_wartet:[.5023,.3044,.9092,1]};
   const SIGN={A:{cx:.2994,cy:.1252,w:.128,h:.117,r:7},M:{cx:.7969,cy:.142,w:.126,h:.12,r:-7}};
@@ -186,7 +187,13 @@ LIVE[17]=(card,alive)=>{const BOX={a_oben:[.0554,.054,.5086,1],m_oben:[.5023,.07
   setTimeout(()=>{if(!alive())return;drumroll(1500);st.style.transform='scale(1.08)';},1000);
   setTimeout(()=>{if(!alive())return;show('A','a_oben');show('M','m_oben');nm.A.style.opacity=1;nm.M.style.opacity=1;st.style.transition='transform .3s';st.style.transform='scale(1.02)';
     noise(.6,6000,.18,'highpass');cheer();confetti(card,120,['#ff3b30','#fff','#ffd60a','#34c759']);vib([40,40,40]);
-    const r=card.querySelector('.wres');r.style.opacity=1;r.style.transform='none';},2650);};
+    const r=card.querySelector('.wres');r.style.opacity=1;r.style.transform='none';},2650);
+  setTimeout(()=>{if(!alive())return;const ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;background:#0b0b0f;opacity:0;transition:opacity .5s;z-index:5;padding:9% 7%;display:flex;flex-direction:column;font-family:-apple-system,Helvetica';card.appendChild(ov);
+    ov.innerHTML=`<div style="text-align:center"><div style="font-size:calc(11px*var(--cs,1));font-weight:700;letter-spacing:.2em;color:#ffffff80">IHR ERGEBNIS</div><div style="font-size:calc(52px*var(--cs,1));font-weight:800;letter-spacing:-.05em;line-height:1">15<span style="font-size:.45em;color:#ffffff80"> / 20</span></div><div style="font-size:calc(14px*var(--cs,1));font-weight:700;margin-top:4px">gleich · 4er-Serie · Perfektes Team</div></div>
+    <div style="font-size:calc(11px*var(--cs,1));font-weight:700;letter-spacing:.16em;color:#ff9f0a;margin:8% 0 3%;text-align:center">… UND HAT FÜR DISKUSSIONEN GESORGT</div><div class="bb" style="display:flex;flex-direction:column;gap:6px"></div>`;
+    requestAnimationFrame(()=>ov.style.opacity=1);
+    const msgs=['bei manchen Fragen dachte ich mir: wie bitte 🥺','Ich kann auch kochen 👉👈','Und wo räumst du immer auf?','Und wie oft verfährst du dich mit Navi?','Und seit wann klaue ICH DIE BETTDECKE','I WISH'];
+    const bb=ov.querySelector('.bb');msgs.forEach((m,k)=>setTimeout(()=>{if(!alive())return;const d=document.createElement('div');d.textContent=m;d.style.cssText='align-self:flex-start;max-width:88%;background:#262628;color:#fff;border-radius:16px;padding:7px 11px;font-size:calc(13.5px*var(--cs,1));line-height:1.3;transform:scale(.6);opacity:0;transform-origin:left bottom;transition:all .35s cubic-bezier(.2,1.5,.4,1)';bb.appendChild(d);requestAnimationFrame(()=>{d.style.transform='none';d.style.opacity=1;});},900+k*700));},6200);};
 // 18 – Puzzle: ich löse es für dich
 LIVE[18]=(card,alive)=>{const C=3,R=4,N=12;card.style.background='#fff4f4';
   card.innerHTML=`<div style="position:absolute;top:6%;left:0;right:0;text-align:center;color:#d0021b;font-family:'Snell Roundhand','Bradley Hand',cursive;font-size:calc(24px*var(--cs,1));line-height:1.15" class="pt">Zu knifflig?<br>Ich lös es für dich.</div>

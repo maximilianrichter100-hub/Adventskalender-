@@ -129,7 +129,7 @@ ACTS[11]=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 40%,#e
   const ck=el(`<div style="position:absolute;left:14%;right:14%;top:26%;aspect-ratio:1.3;touch-action:none"><svg viewBox="0 0 200 150" style="width:100%;overflow:visible">
    <g class="l" style="transition:transform .7s cubic-bezier(.2,1,.3,1);transform-origin:100px 100px"><path d="M100 20 C40 20 8 70 20 118 C40 100 70 96 100 112 Z" fill="#e8a94c" stroke="#b9772a" stroke-width="3"/></g>
    <g class="r" style="transition:transform .7s cubic-bezier(.2,1,.3,1);transform-origin:100px 100px"><path d="M100 20 C160 20 192 70 180 118 C160 100 130 96 100 112 Z" fill="#f0b65a" stroke="#b9772a" stroke-width="3"/></g></svg></div>`);L.appendChild(ck);
-  const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  const q=window.FIXQ||QUOTES[Math.floor(Math.random()*QUOTES.length)];
   const paper=el(`<div style="position:absolute;left:10%;right:10%;top:44%;background:#fffdf5;color:#3a1a00;border-radius:4px;padding:14px 16px;text-align:center;font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 8px 20px #0005;transform:scaleX(0);transition:transform .7s cubic-bezier(.2,1.3,.4,1) .2s">„${q[0]}“<div style="font-size:12px;opacity:.6;margin-top:6px;font-weight:500">${q[1]}</div></div>`);L.appendChild(paper);
   let n=0;tap(ck,()=>{n++;noise(.08,1500+n*600,.2);vib(15);ck.classList.remove('shake');void ck.offsetWidth;ck.classList.add('shake');
     if(n>=3){ck.querySelector('.l').style.transform='translate(-60px,40px) rotate(-30deg)';ck.querySelector('.r').style.transform='translate(60px,40px) rotate(30deg)';noise(.25,900,.3);sfx('sparkle',.6);paper.style.transform='none';h.done('Dein Glücksspruch',3600);}});
@@ -138,7 +138,7 @@ ACTS[11]=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 40%,#e
 /* 12 – Photobooth */
 ACTS[12]=h=>{const{L}=h;L.style.background='#f7f3ea';L.style.color='#222';
   const strip=el(`<div style="position:absolute;left:10%;right:10%;top:17%;bottom:24%;background:#fff;padding:8px;box-shadow:0 12px 30px #0003;display:flex;gap:6px;transform:rotate(-1.5deg)">
-    <div style="flex:1;display:flex;flex-direction:column;gap:6px"><img src="${IMG('photobooth/maxi1.jpg')}" style="flex:1;min-height:0;object-fit:cover;width:100%"><img src="${IMG('photobooth/maxi2.jpg')}" style="flex:1;min-height:0;object-fit:cover;width:100%"></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:6px"><img src="fb1.jpg" style="flex:1;min-height:0;object-fit:cover;width:100%"><img src="fb2.jpg" style="flex:1;min-height:0;object-fit:cover;width:100%"></div>
     <div class="me" style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="f1" style="flex:1;background:#ddd;position:relative;overflow:hidden;display:grid;place-items:center;color:#999;font-size:12px;font-weight:600">du</div><div class="f2" style="flex:1;background:#ddd;position:relative;overflow:hidden;display:grid;place-items:center;color:#999;font-size:12px;font-weight:600">du</div></div></div>`);L.appendChild(strip);
   const cnt=el(`<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 6px 30px #0009;pointer-events:none;z-index:5"></div>`);L.appendChild(cnt);
   const btn=el(`<div style="position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);width:70px;height:70px;border-radius:50%;border:5px solid #222;background:#ff3b30;box-shadow:0 0 0 4px #fff inset"></div>`);L.appendChild(btn);
@@ -393,3 +393,27 @@ ACTS.last=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 46%,#
     co.innerHTML='Das letzte Türchen ist ein Live-Tracker.<br><b>Ab jetzt siehst du immer, wo ich bin –<br>bis ich bei dir lande.</b>';
     chime();h.done('Peilsender aktiv',3600);});
   h.hint('Peilsender einschalten');};
+
+/* Szene 3 – Air Hockey: ein Schuss ins leere Tor */
+ACTS[20]=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 50%,#13233f,#050a14)';const c=document.createElement('canvas');L.appendChild(c);c.style.touchAction='none';
+  const r=L.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),W=r.width,H=r.height;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
+  const X0=16,X1=W-16,Y0=Math.max(96,H*.14),Y1=H-Math.max(110,H*.14),CX=W/2,CY=(Y0+Y1)/2,GW=(X1-X0)*.5,KR=Math.min(18,W*.046);
+  let pk={x:CX,y:Y1-90,vx:0,vy:0},state='aim',goalT=0,d0=null,tries=0;const av=new Image();av.src=IMG('ranking/angelina.png');
+  const reset=()=>{pk={x:CX,y:Y1-90,vx:0,vy:0};state='aim';};
+  const loop=()=>{if(!h.alive())return;
+    if(state==='fly'){pk.x+=pk.vx;pk.y+=pk.vy;pk.vx*=.995;pk.vy*=.995;
+      if(pk.x<X0+KR){pk.x=X0+KR;pk.vx=Math.abs(pk.vx);tone(520,.04,.04,'square');}if(pk.x>X1-KR){pk.x=X1-KR;pk.vx=-Math.abs(pk.vx);tone(520,.04,.04,'square');}
+      if(pk.y<Y0+KR){if(Math.abs(pk.x-CX)<GW/2){state='goal';goalT=pnow();sfx('boom',.8);cheer();confetti(L,150);vib([60,60,60]);h.done('Tor! Ohne Torwart zählt’s trotzdem.',2600);}else{pk.y=Y0+KR;pk.vy=Math.abs(pk.vy)*.8;tone(520,.04,.04,'square');}}
+      if(state==='fly'&&(pk.y>Y1-KR||Math.hypot(pk.vx,pk.vy)<.5)){tries++;if(tries>=2){pk.vx=(CX-pk.x)/30;pk.vy=-(pk.y-Y0)/30;}else setTimeout(reset,500);state=tries>=2?'fly':'wait';}}
+    g.clearRect(0,0,W,H);g.save();g.beginPath();g.roundRect?g.roundRect(X0,Y0,X1-X0,Y1-Y0,26):g.rect(X0,Y0,X1-X0,Y1-Y0);g.fillStyle='#eef5fd';g.fill();g.lineWidth=4;g.strokeStyle='#0a84ff';g.stroke();g.clip();
+    g.strokeStyle='#ff3b3099';g.lineWidth=3;g.beginPath();g.moveTo(X0,CY);g.lineTo(X1,CY);g.stroke();g.beginPath();g.arc(CX,CY,46,0,7);g.stroke();g.restore();
+    g.fillStyle='#1c1c1e';g.fillRect(CX-GW/2,Y0-6,GW,8);
+    if(state==='aim'&&d0){g.strokeStyle='#0a84ff99';g.setLineDash([6,6]);g.lineWidth=3;g.beginPath();g.moveTo(pk.x,pk.y);g.lineTo(pk.x+(d0.cx-d0.sx)*2,pk.y+(d0.cy-d0.sy)*2);g.stroke();g.setLineDash([]);}
+    if(state!=='goal'){g.fillStyle='#111';g.beginPath();g.arc(pk.x,pk.y,KR,0,7);g.fill();}
+    g.save();g.beginPath();g.arc(CX,Y1+48,26,0,7);g.fillStyle='#0a84ff';g.fill();g.beginPath();g.arc(CX,Y1+48,22,0,7);g.clip();if(av.complete)g.drawImage(av,CX-22,Y1+26,44,44);g.restore();
+    if(state==='goal'){const a=clamp((pnow()-goalT)/250,0,1);g.save();g.globalAlpha=a;g.font=`900 ${W*.16}px -apple-system,Helvetica`;g.textAlign='center';g.fillStyle='#0a84ff';g.fillText('TOR!',CX,CY+W*.05);g.restore();}
+    requestAnimationFrame(loop);};loop();
+  drag(c,{down:e=>{if(state!=='aim')return;const p=rel(L,e);d0={sx:p.x,sy:p.y,cx:p.x,cy:p.y};},move:e=>{if(!d0)return;const p=rel(L,e);d0.cx=p.x;d0.cy=p.y;},
+    up:()=>{if(!d0||state!=='aim'){d0=null;return;}const dx=d0.cx-d0.sx,dy=d0.cy-d0.sy;d0=null;const m=Math.hypot(dx,dy);if(m<15)return;
+      const s=Math.min(20,m/7+8);pk.vx=dx/m*s;pk.vy=dy/m*s;if(pk.vy>-4)pk.vy=-6;state='fly';thunk();}});
+  h.hint('Nach oben wischen – ab ins Tor!');};

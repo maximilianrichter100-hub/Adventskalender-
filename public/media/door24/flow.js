@@ -8,7 +8,7 @@ function toRoar(cue){roarInit();try{roar.currentTime=cue;const p=roar.play();if(
 function toHide(){try{const p=mus.play();if(p)p.catch(()=>{});}catch(e){}musVol(1,.5);roarVol(0,.5);setTimeout(()=>{try{roar.pause()}catch(e){}},2200);}
 
 /* ---------- Auto-Abspielen der eigenen Mini-Animationen ---------- */
-const AUTO={},AUTODUR={1:5000,2:5000,3:5000,9:5000,13:5000,22:5000,4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
+const AUTO={},AUTODUR={2:4200,3:8200,9:4200,13:4200,22:4200,4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
 function pe(el,type,x,y){try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'}));}catch(e){}}
 function ctr(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy];}
 async function swipe(el,x0,y0,x1,y1,ms=420,n=12){pe(el,'pointerdown',x0,y0);for(let i=1;i<=n;i++){await wait(ms/n);pe(el,'pointermove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);}pe(el,'pointerup',x1,y1);}
@@ -23,6 +23,7 @@ AUTO[6]=(L,at)=>{at(700,()=>clickEl(L.querySelector('.door').parentNode.parentNo
 AUTO[7]=(L,at)=>{at(300,()=>{const c=L.lastElementChild;const r=c.getBoundingClientRect();swipe(c,r.left+20,r.top+40,r.right-20,r.bottom-60,900,20).then(()=>swipe(c,r.right-30,r.top+60,r.left+30,r.bottom-40,900,20));});};
 AUTO[8]=(L,at)=>{at(900,()=>{const st=L.querySelector('.stub');const[x,y]=ctr(st);swipe(st,x,y,x,y+170,450,10);});};
 AUTO[10]=(L,at)=>{at(500,()=>{const w=L.querySelector('.wh').parentNode;const[x,y]=ctr(w,.5,.35);swipe(w,x,y,x,y+170,250,6);});};
+window.FIXQ=['Zum Glück sind die 24 Tage jetzt vorbei.','Dein Maxi'];
 AUTO[11]=(L,at)=>{const ck=()=>L.children[0];at(500,()=>clickEl(ck()));at(800,()=>clickEl(ck()));at(1100,()=>clickEl(ck()));};
 AUTO[14]=(L,at)=>{at(1300,()=>clickEl([...L.querySelectorAll('.op>div')].find(d=>d.textContent==='Pizza')));};
 AUTO[15]=(L,at)=>{const o=i=>L.lastElementChild.children[i];at(500,()=>clickEl(o(0)));at(850,()=>clickEl(o(1)));at(1200,()=>clickEl(o(2)));};
@@ -37,7 +38,6 @@ function AUTO20(h){const{L}=h;L.style.background='#e9f2fb';const c=document.crea
   const f=()=>{if(!h.alive())return;const t=pnow()-t0;g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(8,8,W-16,H-16);g.strokeStyle='#0a84ff';g.lineWidth=3;g.strokeRect(8,8,W-16,H-16);
     g.strokeStyle='#ff3b3099';g.lineWidth=2;g.beginPath();g.moveTo(8,H/2);g.lineTo(W-8,H/2);g.stroke();g.beginPath();g.arc(W/2,H/2,34,0,7);g.stroke();g.fillStyle='#1c1c1e';g.fillRect(W/2-GW/2,4,GW,8);
     mx=W/2+Math.sin(t/260)*GW*.42;const pad=(x,y,im,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,22,0,7);g.fill();g.save();g.beginPath();g.arc(x,y,18,0,7);g.clip();if(im.complete)g.drawImage(im,x-18,y-18,36,36);g.restore();};
-    pad(mx,H*.14,av,'#ff3b30');
     if(t>700&&!goal){pk.x+=vx;pk.y+=vy;if(pk.x>W-24||pk.x<24){vx*=-1;tone(520,.04,.04,'square');}if(pk.y<14){goal=true;sfx('boom',.5);cheer();confetti(L,90);}}
     pad(W*.35,H*.86,aa,'#0a84ff');g.fillStyle='#111';g.beginPath();g.arc(pk.x,pk.y,12,0,7);g.fill();
     if(goal){g.font=`900 ${W*.16}px -apple-system,Helvetica`;g.textAlign='center';g.fillStyle='#0a84ff';g.fillText('TOR!',W/2,H/2+W*.05);}
@@ -144,12 +144,12 @@ window.lockedHome=async()=>{let ok=false;try{ok=sessionStorage.getItem('am-ok')=
 window.runAfter=runAfter;
 
 /* ---------- Videos: die ersten Sekunden mit Originalton, Musik leiser dahinter ---------- */
-const VIDS=['day1','day2','day3','day9','day13','day22'],VBUF={};
+const VIDS=['day3'],VBUF={};
 function loadVidAudio(n){const a=ac();if(!a||VBUF[n])return;VBUF[n]='load';fetch(`rc/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b,d=>VBUF[n]=d,()=>{VBUF[n]=null;})).catch(()=>{VBUF[n]=null;});}
 let vSrc=null,vT=0;
-window.onVideoSlide=d=>{const a=ac();const n=d[4];try{vSrc&&vSrc.stop();}catch(e){}clearTimeout(vT);
+window.onVideoSlide=d=>{const a=ac();const n=d[4];if(n!=='day3'){window.offVideoSlide();return;}try{vSrc&&vSrc.stop();}catch(e){}clearTimeout(vT);
   const b=VBUF[n];if(!a||!b||b==='load')return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1;s.connect(g);g.connect(a.destination);
-  const v=$('card').querySelector('video');try{if(v)v.currentTime=0;}catch(e){}s.start();vSrc=s;musVol(.28,.2);vT=setTimeout(()=>musVol(1,.6),4600);};
+  const v=$('card').querySelector('video');try{if(v)v.currentTime=0;}catch(e){}s.start();vSrc=s;musVol(.28,.2);vT=setTimeout(()=>musVol(1,.6),7600);};
 window.offVideoSlide=()=>{try{vSrc&&vSrc.stop();}catch(e){}vSrc=null;clearTimeout(vT);musVol(1,.4);};
 
 /* ---------- Fotobox-Special: 24 Stunden davor ---------- */
