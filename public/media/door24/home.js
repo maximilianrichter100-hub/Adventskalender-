@@ -154,4 +154,4 @@ function rateBox(o,close){const b=document.createElement('div');b.className='rbo
   stars.forEach((s,i)=>s.addEventListener('click',()=>{sl.value=i+1;sl.dispatchEvent(new Event('input'));}));
   b.querySelector('.rx').onclick=close;
   b.querySelector('.rgo').onclick=()=>{const v=+sl.value;try{fetch('https://ntfy.sh/maxis-koffer-angelina-2512',{method:'POST',body:`Angelina hat den Adventskalender bewertet: ${v} von 10 Sternen`,headers:{Title:`Bewertung: ${v}/10`,Tags:'star'}}).catch(()=>{});}catch(e){}
-    b.innerHTML=`<b style="margin-top:6px">${v===10?'10 von 10. Wusste ich’s doch.':v>=8?`${v} von 10. Ich nehm’s – fast perfekt.`:`${v} von 10. Nächstes Jahr wird’s besser.`}</b><small style="margin-top:8px">Danke, mein Schatz ♥</small>`;chime();setTimeout(close,2600);};}
+    b.innerHTML=`<b style="margin-top:6px">${v===10?'10 von 10 – das freut mich riesig.':v>=8?`${v} von 10 – danke dir, das freut mich.`:`${v} von 10 – danke für deine Ehrlichkeit.`}</b><small style="margin-top:8px">Danke, mein Schatz ♥</small>`;chime();setTimeout(close,2600);};}
