@@ -153,27 +153,7 @@ img{-webkit-user-drag:none;user-select:none}
 
 @media (max-height:720px){.cap{margin-top:14px;min-height:60px}.cap .x{display:none}.cap .h{font-size:22px}.card{width:min(66vw,300px,calc((100vh - 170px)*.5294))}.pill{font-size:13px;padding:9px 14px;bottom:-46px}#stats .r b{font-size:36px;min-width:110px}#stats .r span{font-size:15px}#off .q{font-size:24px;top:calc(env(safe-area-inset-top) + 50px)}#off{padding-top:calc(env(safe-area-inset-top) + 130px)}}
 
-/* ---------- Aftermovie ---------- */
-#intro .l small{display:block;font-size:14px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#ffffffb0}
-#intro .l.big2{font-size:64px;letter-spacing:-.05em;line-height:.95}
-.lb{position:absolute;left:0;right:0;height:0;background:#000;z-index:6;transition:height 1.2s cubic-bezier(.7,0,.2,1);pointer-events:none}
-.lb.t{top:0}.lb.b{bottom:0}
-#story.cine .lb{height:7vh}
-#story.noise::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
-@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
-.card.cut{animation:cut 3.6s cubic-bezier(.2,.9,.3,1) both}
-@keyframes cut{0%{transform:scale(1.16);filter:brightness(1.8) blur(6px)}10%{transform:scale(1.04);filter:none}100%{transform:scale(1)}}
-.card.cut2{animation:cut2 3.6s cubic-bezier(.2,.9,.3,1) both}
-@keyframes cut2{0%{transform:translateX(30%) rotate(4deg);filter:blur(10px);opacity:0}12%{transform:none;filter:none;opacity:1}100%{transform:scale(1.03)}}
-.cap .num{font-size:64px;font-weight:800;letter-spacing:-.06em;line-height:.9;background:linear-gradient(180deg,#fff,#ffffff40);-webkit-background-clip:text;background-clip:text;color:transparent}
-.flash.soft{animation:fls .35s ease-out}
-@keyframes fls{0%{opacity:.35}100%{opacity:0}}
-.chap{position:absolute;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
-.chap.on{opacity:1}
-.chap small{font-size:13px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#ffffff99}
-.chap b{font-size:46px;font-weight:800;letter-spacing:-.045em;margin-top:10px;line-height:1;padding:0 24px}
-.chap.on b{animation:chb 1.8s cubic-bezier(.2,1,.3,1) both}
-@keyframes chb{from{transform:scale(1.25);filter:blur(12px);opacity:0}to{transform:none;filter:none;opacity:1}}
+/* ---------- Szenen ---------- */
 .scene{position:absolute;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
 .scene.on{opacity:1;pointer-events:auto}
 .scene .act{border-radius:0;inset:0}
