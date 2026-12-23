@@ -10,15 +10,17 @@ import { MaxiWhoOfUs } from './pages/MaxiWhoOfUs'
 import Toast from './components/ui/Toast'
 import DevBanner from './components/ui/DevBanner'
 import { useEffect, useState } from 'react'
-import { FinaleHome } from './pages/doors/FinaleDoor'
+import { FinaleHome, FinaleHomeButton } from './pages/doors/FinaleDoor'
 import { isFinaleDone } from './lib/finale'
 
 function Shell() {
   const location = useLocation()
   const isWorld = location.pathname === '/'
   const [finale, setFinale] = useState(isFinaleDone)
+  const [homeOpen, setHomeOpen] = useState(() => { try { return sessionStorage.getItem('fh-closed') !== '1' } catch { return true } })
+  const closeHome = () => { try { sessionStorage.setItem('fh-closed', '1') } catch { /* egal */ } setHomeOpen(false) }
   useEffect(() => {
-    const f = () => setFinale(isFinaleDone())
+    const f = (e) => { setFinale(isFinaleDone()); if (e?.type === 'finale-done') setHomeOpen(true) }
     window.addEventListener('finale-done', f)
     const id = setInterval(f, 60000)
     return () => {
@@ -49,7 +51,8 @@ function Shell() {
           </Routes>
         </motion.div>
       </AnimatePresence>
-      {finale && isWorld && <FinaleHome />}
+      {finale && isWorld && homeOpen && <FinaleHome onClose={closeHome} />}
+      {finale && isWorld && !homeOpen && <FinaleHomeButton onOpen={() => setHomeOpen(true)} />}
       <Toast />
       <DevBanner />
     </>

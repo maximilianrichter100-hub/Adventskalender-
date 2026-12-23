@@ -8,7 +8,7 @@ function toRoar(cue){roarInit();try{roar.currentTime=cue;const p=roar.play();if(
 function toHide(){try{const p=mus.play();if(p)p.catch(()=>{});}catch(e){}musVol(1,.5);roarVol(0,.5);setTimeout(()=>{try{roar.pause()}catch(e){}},2200);}
 
 /* ---------- Auto-Abspielen der eigenen Mini-Animationen ---------- */
-const AUTO={},AUTODUR={7:2000,13:2600,20:3000,2:4200,3:8200,9:5000,22:4200,4:3600,6:3600,10:5600,14:3800,19:3800,21:9500};
+const AUTO={},AUTODUR={7:1900,13:2600,2:4200,3:8200,9:5000,22:4200,4:3600,6:4300,10:5600,14:3800,19:3800,21:9500};
 function pe(el,type,x,y){try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'}));}catch(e){}}
 function ctr(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy];}
 async function swipe(el,x0,y0,x1,y1,ms=420,n=12){pe(el,'pointerdown',x0,y0);for(let i=1;i<=n;i++){await wait(ms/n);pe(el,'pointermove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);}pe(el,'pointerup',x1,y1);}
@@ -19,8 +19,8 @@ function runAuto(day,card,alive){const L=document.createElement('div');L.classNa
   const at=(ms,fn)=>setTimeout(()=>{if(alive())try{fn();}catch(e){}},ms);
   AUTO[day](L,at);}
 AUTO[4]=(L,at)=>{at(500,()=>clickEl(L.querySelectorAll('#items>div')[0]));at(1100,()=>clickEl(L.querySelectorAll('#items>div')[1]));};
-AUTO[6]=(L,at)=>{at(700,()=>clickEl(L.querySelector('.door').parentNode.parentNode.children[1]));};
-AUTO[7]=(L,at)=>{at(300,()=>{const c=L.lastElementChild;const r=c.getBoundingClientRect();swipe(c,r.left+20,r.top+40,r.right-20,r.bottom-60,900,20).then(()=>swipe(c,r.right-30,r.top+60,r.left+30,r.bottom-40,900,20));});};
+AUTO[6]=(L,at)=>{at(700,()=>clickEl(L.querySelector('.door').parentNode.parentNode.children[1]));at(1700,()=>{const i=document.createElement('img');i.src='th/n06.jpg';i.className='kb';i.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity .45s,transform 2.6s ease-out;z-index:20';L.appendChild(i);requestAnimationFrame(()=>{i.style.opacity=1;i.style.transform='scale(1)';});});};
+AUTO[7]=(L,at)=>{at(120,()=>{const c=L.lastElementChild;c.style.overflow='visible';[...c.children].forEach(x=>{x.style.backfaceVisibility='hidden';x.style.webkitBackfaceVisibility='hidden';x.style.borderRadius='14px';});const bk=document.createElement('div');bk.style.cssText='position:absolute;inset:0;border-radius:14px;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:repeating-linear-gradient(45deg,#ffd60a 0 10px,#f5b700 10px 20px);display:grid;place-items:center;font:900 22px -apple-system,Helvetica;color:#3a2a00;letter-spacing:.12em';bk.textContent='1 / 1';c.appendChild(bk);const holo=c.querySelector('.holo');c.style.transition='transform 1.6s cubic-bezier(.5,.05,.25,1)';c.style.transform='rotateY(360deg)';if(holo){holo.style.transition='background-position 1.6s';holo.style.backgroundPosition='170% 130%';}});};
 AUTO.x8=(L,at)=>{at(900,()=>{const st=L.querySelector('.stub');const[x,y]=ctr(st);swipe(st,x,y,x,y+170,450,10);});};
 AUTO[10]=(L,at)=>{at(500,()=>{const w=L.querySelector('.wh').parentNode;const[x,y]=ctr(w,.5,.35);swipe(w,x,y,x,y+170,250,6);});};
 window.FIXST=9;window.FIXQ=['Zum Glück sind die 24 Tage jetzt vorbei.','Dein Maxi'];
@@ -160,10 +160,10 @@ async function runFotobox(){const st=$('fbstrip'),cnt=$('fbcnt'),lab=$('fbl');
   await wait(400);st.classList.add('out');noise(2.2,1200,.05,'bandpass');
   await wait(2300);st.querySelectorAll('.fbf').forEach(x=>x.classList.add('dev'));
   await wait(1100);lab.textContent='Links: ich, 24 Stunden davor. Rechts: du, heute.';lab.classList.add('on');
-  await wait(3600);$('story').appendChild(fl);}
+  const nx=$('fbnext');nx.classList.add('on');await new Promise(r=>{nx.onclick=()=>{tone(660,.06,.04);r();};});nx.classList.remove('on');$('story').appendChild(fl);}
 
 /* ---------- Florida-Video mit den Affen, ab hier läuft „Roses“ ---------- */
 async function runFlorida(){window.KEEPMUS=true;show('vid');const v=$('vidEl');v.muted=true;v.playsInline=true;v.src='rc/florida.mp4';
-  musVol(0,.5);await wait(700);try{mus.pause();mus.src='m/roses.mp3';mus.loop=true;const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}musVol(1,.4);
+  musVol(0,.5);await wait(700);try{mus.pause();mus.src='m/roses.mp3';mus.loop=true;const sk=()=>{try{if(mus.currentTime<9)mus.currentTime=10;}catch(e){}};mus.addEventListener('loadedmetadata',sk,{once:true});mus.addEventListener('playing',sk,{once:true});try{mus.currentTime=10}catch(e){}const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}musVol(1,.4);
   try{const vp=v.play();if(vp)vp.catch(()=>{});}catch(e){}$('vidSkip').classList.remove('on');setTimeout(()=>$('vidSkip').classList.add('on'),5000);
   await new Promise(r=>{let d=false;const fin=()=>{if(!d){d=true;r();}};v.onended=fin;v.onerror=fin;$('vidSkip').onclick=fin;setTimeout(fin,22000);});try{v.pause()}catch(e){}await wait(200);}

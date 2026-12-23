@@ -7,7 +7,7 @@ import { setFinaleDone } from '../../lib/finale'
 import { sfx, unlockAudio } from './sfx'
 
 const SnowGlobe3D = lazy(() => import('./SnowGlobe3D'))
-const V = 15
+const V = 16
 
 /** Die echte 3D-Schneekugel aus Türchen 5 – als Szene im Rückblick. */
 function SnowScene({ onDone }) {
@@ -151,7 +151,7 @@ export default function FinaleDoor() {
 }
 
 /** Nach dem Finale: statt Winterwelt nur noch der Countdown. */
-export function FinaleHome() {
+export function FinaleHome({ onClose }) {
   const music = useMusic()
   const { frame, scene, done } = useFinaleFrame()
   useEffect(() => {
@@ -164,6 +164,24 @@ export function FinaleHome() {
     <div className="fixed inset-x-0 bottom-0 z-[80] bg-black" style={{ top }}>
       <iframe ref={frame} src={`./media/door24/index.html?home=1&v=${V}`} allow="autoplay; camera; microphone; accelerometer; gyroscope" title="Bis ich bei dir bin" className="block h-full w-full border-0" />
       {scene === 'snowglobe' && <SnowScene onDone={done} />}
+      {onClose && (
+        <button type="button" aria-label="Schließen" onClick={onClose} className="absolute right-4 top-[max(14px,env(safe-area-inset-top))] z-[6] flex h-[36px] w-[36px] items-center justify-center rounded-full bg-white/80 text-black/70 shadow-[0_2px_10px_rgba(0,0,0,.2)] backdrop-blur">
+          <X className="h-[16px] w-[16px]" strokeWidth={2.4} />
+        </button>
+      )}
     </div>
+  )
+}
+
+/** Kleiner Knopf in der Winterwelt, der den Peilsender wieder öffnet. */
+export function FinaleHomeButton({ onOpen }) {
+  return (
+    <button type="button" onClick={onOpen} aria-label="Peilsender öffnen" className="fixed left-3 top-[58%] z-[60] -translate-y-1/2 flex flex-col items-center gap-1">
+      <span className="relative flex h-[54px] w-[54px] items-center justify-center rounded-full bg-white shadow-[0_6px_18px_rgba(0,0,0,.18)]">
+        <span className="absolute inset-0 animate-ping rounded-full bg-[#ff2d55]/25" />
+        <svg viewBox="0 0 24 24" className="relative h-[26px] w-[26px]"><circle cx="12" cy="12" r="9" fill="none" stroke="#ff2d55" strokeWidth="1.6" opacity=".35" /><circle cx="12" cy="12" r="5" fill="none" stroke="#ff2d55" strokeWidth="1.6" opacity=".6" /><circle cx="12" cy="12" r="2.2" fill="#ff2d55" /></svg>
+      </span>
+      <span className="rounded-full bg-white/90 px-2 py-[2px] text-[11px] font-bold text-[#ff2d55] shadow">Peilsender</span>
+    </button>
   )
 }
