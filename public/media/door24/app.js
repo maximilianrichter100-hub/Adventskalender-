@@ -55,7 +55,7 @@ const D=[
  [15,'Unser erster Weihnachtsbaum','Selbst geschmückt. Von uns zwei.','i'],
  [16,'Urlaubstag 2: Miami','Sonne, Strand und wir.','i'],
  [17,'Wer von uns beiden?','20 Fragen über uns.','i'],
- [18,'Ein Brief für dich','Tippen zum Öffnen.','i'],
+ [18,'Ein Brief für dich','Und das Puzzle – das löse ich jetzt für dich.','i'],
  [19,'Blumen für dich','Ein ganzer Laden, nur für deinen Strauß.','i'],
  [20,'Air Hockey','Angelina gegen Maxi.','i'],
  [21,'Unsere Bucketlist','Smash or Pass mit der ganzen Welt.','i'],
@@ -74,12 +74,12 @@ $('start').addEventListener('click',()=>{if(started)return;started=true;
   runIntro();});
 
 async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];ls.forEach(l=>l.className=l.className.replace(/ ?(on|out)/g,''));
-  for(let i=0;i<ls.length;i++){ls[i].classList.add('on');await wait(2500);ls[i].classList.replace('on','out');await wait(300);}
+  for(let i=0;i<ls.length;i++){ls[i].classList.add('on');thunk();await wait(1600);ls[i].classList.replace('on','out');await wait(220);}
   runStories();}
 
 /* ---------- Stories (wie gehabt) + 4 Szenen ---------- */
 const SCENE_AFTER={5:5,12:12,20:20,23:'last'};
-let si=0,stT=0,paused=false,raf=0,DUR=4300,inScene=false,seqTok=0,skipT=0,adv=false;
+let si=0,stT=0,paused=false,raf=0,DUR=3400,curDur=3400,inScene=false,seqTok=0,skipT=0,adv=false;
 const HAND='<svg class="hand" viewBox="0 0 24 24"><path fill="#000" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 6-5.5 6h-1.2c-1.7 0-3.2-.8-4.2-2.1L5 14.6a1.4 1.4 0 0 1 2.1-1.8L9 14.5z"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function buildBars(){$('bars').innerHTML=D.map(()=>'<i><b></b></i>').join('');}
@@ -87,13 +87,15 @@ function setSlide(i){i=clamp(i,0,D.length-1);si=i;adv=false;const d=D[i];const c
   [...$('bars').children].forEach((b,k)=>b.firstChild.style.width=k<i?'100%':'0');
   card.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
   card.classList.remove('in','go');void card.offsetWidth;
-  card.innerHTML=d[3]==='v'?`<video class="m" poster="${still(d)}" src="rc/${d[4]}.mp4" muted playsinline autoplay loop preload="auto"></video>`:`<img class="m kb" src="${still(d)}" alt="">`;
+  curDur=LIVEDUR[d[0]]||DUR;
+  if(LIVE[d[0]]){card.innerHTML='';try{LIVE[d[0]](card,()=>si===i&&!inScene);}catch(e){console.error(e);card.innerHTML=`<img class="m kb" src="${still(d)}" alt="">`;}}
+  else card.innerHTML=d[3]==='v'?`<video class="m" poster="${still(d)}" src="rc/${d[4]}.mp4" muted playsinline autoplay loop preload="auto"></video>`:`<img class="m kb" src="${still(d)}" alt="">`;
   card.classList.add('in');$('sbg').style.backgroundImage=`url(${still(d)})`;
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;
   cap.innerHTML=`<div class="d">Türchen ${d[0]} · ${d[0]}. Dezember</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
   const v=card.querySelector('video');if(v)v.play().catch(()=>{});
-  tone(1320,.12,.02);stT=pnow();}
-function loop(){if(!paused&&!inScene){const p=Math.max(0,(pnow()-stT)/DUR);const b=$('bars').children[si];if(b)b.firstChild.style.width=Math.min(100,p*100)+'%';if(p>=1)next();}raf=requestAnimationFrame(loop);}
+  sfx('whoosh',.22,1.25);tone(1320,.12,.02);stT=pnow();}
+function loop(){if(!paused&&!inScene){const p=Math.max(0,(pnow()-stT)/curDur);const b=$('bars').children[si];if(b)b.firstChild.style.width=Math.min(100,p*100)+'%';if(p>=1)next();}raf=requestAnimationFrame(loop);}
 function next(){if(adv||inScene)return;const day=D[si][0];
   if(SCENE_AFTER[day]&&!sceneDone[day]){runScene(SCENE_AFTER[day],++seqTok,day);return;}
   adv=true;if(si<D.length-1){$('card').classList.add('go');setTimeout(()=>setSlide(si+1),180);}else{cancelAnimationFrame(raf);raf=0;runStats();}}
@@ -106,7 +108,7 @@ function runStories(){show('story');buildBars();setSlide(0);if(!raf)raf=requestA
 
 /* Szenen (vollbild, zum Mitmachen) */
 let CAM=null;function stopCam(){try{CAM&&CAM.getTracks().forEach(t=>t.stop());}catch(e){}CAM=null;}
-const SCN={5:['Szene 1','Schüttel die Schneekugel'],12:['Szene 2','Photobooth'],20:['Szene 3','Revanche: Air Hockey'],last:['Finale','Dein letztes Geschenk']};
+const SCN={5:['Szene 1','Schüttel die Schneekugel'],12:['Szene 2','Photobooth'],20:['Szene 3','Revanche: Air Hockey'],last:['Türchen 24','Mein Peilsender']};
 function runScene(day,tok,from){inScene=true;paused=false;adv=false;const sc=$('scene');sc.innerHTML='';const L=document.createElement('div');L.className='act';sc.appendChild(L);
   const t=SCN[day];const st=el(`<div class="stitle" style="color:${day===12?'#1c1c1e':'#fff'}"><small>${t[0]}</small><b>${t[1]}</b></div>`);sc.appendChild(st);
   const p2=el('<div class="pill2"></div>');sc.appendChild(p2);
@@ -126,24 +128,24 @@ $('skip').addEventListener('click',e=>{e.stopPropagation();$('skip').classList.r
 /* ---------- Zahlen ---------- */
 async function runStats(){cleanupCard();show('stats');duck(false);await wait(500);$('shd').classList.add('on');
   const rs=[...document.querySelectorAll('#stats .r')];rs.forEach(r=>r.classList.remove('on'));
-  for(const r of rs){const last=r.classList.contains('last');await wait(last?1300:800);r.classList.add('on');tone(last?660:990,.25,.04);
+  for(const r of rs){const last=r.classList.contains('last');await wait(last?900:420);r.classList.add('on');tone(last?660:990,.25,.04);
     const b=r.querySelector('b'),v=+b.dataset.v,f=b.dataset.f,t0=pnow();
     if(last){b.textContent='6.290';await wait(700);const t1=pnow();const dn=()=>{const p=clamp((pnow()-t1)/1400,0,1),e=p*p;b.textContent=Math.round(6290*(1-e)).toLocaleString('de-DE');if(p<1)requestAnimationFrame(dn);else{b.textContent='0';beat();vib([40,80,40]);}};requestAnimationFrame(dn);}
     else{const st=()=>{const p=clamp((pnow()-t0)/900,0,1),e=1-Math.pow(1-p,3);const x=Math.round(v*e);b.textContent=f?x.toLocaleString('de-DE'):x;if(p<1)requestAnimationFrame(st);};requestAnimationFrame(st);}}
-  await wait(4200);runOff();}
+  await wait(2600);runOff();}
 
 /* ---------- Abschalten ---------- */
 async function runOff(){const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[0]}" style="background-image:url(${still(d)})"></div>`).join('')+'<div class="t24">24</div>';
-  show('off');const q=$('offq');q.style.opacity=1;q.textContent='Und jetzt?';await wait(2300);
-  q.style.opacity=0;await wait(600);q.textContent='Jetzt braucht’s keinen Kalender mehr.';q.style.opacity=1;
-  musVol(0,1.6);await wait(1600);
+  show('off');const q=$('offq');q.style.opacity=1;q.textContent='Und jetzt?';thunk();await wait(1300);
+  q.style.opacity=0;await wait(350);q.textContent='Jetzt braucht’s keinen Kalender mehr.';q.style.opacity=1;
+  musVol(0,1.2);await wait(900);
   const tiles=[...m.children].slice(0,23);
-  for(let i=0;i<tiles.length;i++){tiles[i].classList.add('offd');thunk();await wait(Math.max(70,190-i*6));}
-  await wait(700);q.style.opacity=0;await wait(500);
-  q.textContent='Ab jetzt zählt nur noch eins.';q.style.opacity=1;beat();await wait(2400);
+  for(let i=0;i<tiles.length;i++){tiles[i].classList.add('offd');thunk();await wait(Math.max(45,110-i*4));}
+  await wait(400);q.style.opacity=0;await wait(300);
+  q.textContent='Ab jetzt zählt nur noch eins.';q.style.opacity=1;beat();await wait(1500);
   const t=m.lastChild;const r=t.getBoundingClientRect();t.style.transform=`translate(${innerWidth/2-r.left-r.width/2}px,${innerHeight/2-r.top-r.height/2}px) scale(${Math.max(innerWidth/r.width,innerHeight/r.height)*1.2})`;
-  sfx('whoosh',.6,.8);await wait(900);
-  $('crt').classList.add('on');await wait(700);
+  sfx('whoosh',.6,.8);await wait(700);
+  $('crt').classList.add('on');await wait(500);
   try{mus.pause()}catch(e){}
   finishFinale();await runWait();goHome(true);
   await wait(400);$('crt').classList.remove('on');$('crt').style.opacity=1;$('crt').style.transition='opacity 1s';requestAnimationFrame(()=>{$('crt').style.opacity=0;setTimeout(()=>{$('crt').style.transition='';$('crt').style.opacity='';},1100);});}
@@ -154,9 +156,49 @@ const wake=()=>{try{if(AC&&AC.state!=='running')AC.resume();}catch(e){}};documen
 
 /* Das Warten ist vorbei */
 async function runWait(){const w=$('wait');['w1','w2','w3','w4'].forEach(i=>$(i).className=$(i).className.replace(/ ?(on|strike)/g,''));
-  $('crt').classList.remove('on');show('wait');await wait(700);
-  $('w1').classList.add('on');thunk();await wait(900);$('w2').classList.add('on');thunk();await wait(1500);
-  $('w1').classList.add('strike');$('w2').classList.add('strike');noise(.25,2500,.15);await wait(700);
+  $('crt').classList.remove('on');show('wait');await wait(400);
+  $('w1').classList.add('on');thunk();await wait(600);$('w2').classList.add('on');thunk();await wait(1000);
+  $('w1').classList.add('strike');$('w2').classList.add('strike');noise(.25,2500,.15);await wait(450);
   $('w3').classList.add('on');beat();sfx('boom',.8);vib([80,60,80]);w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');confetti(w,140,['#ff3b30','#fff','#ffd60a']);
-  await wait(1600);$('w4').classList.add('on');await wait(2400);
+  await wait(1100);$('w4').classList.add('on');thunk();await wait(1600);
   const c=$('crt');c.style.transition='none';c.style.opacity=0;c.classList.remove('on');void c.offsetWidth;c.style.transition='opacity .5s';c.style.opacity=1;await wait(550);}
+
+/* ---------- Live-Vorschauen in der Story ---------- */
+const LIVE={},LIVEDUR={17:6200,18:8200};
+// 17 – Wer von uns beiden: „Wer ist der beste Mensch der Welt?“
+LIVE[17]=(card,alive)=>{const BOX={a_oben:[.0554,.054,.5086,1],m_oben:[.5023,.0723,.8961,1],a_unten:[.0554,.3311,.5091,1],m_wartet:[.5023,.3044,.9092,1]};
+  const SIGN={A:{cx:.2994,cy:.1252,w:.128,h:.117,r:7},M:{cx:.7969,cy:.142,w:.126,h:.12,r:-7}};
+  card.style.background='#1a0d0d';
+  card.innerHTML=`<div style="position:absolute;inset:0;background:url(wv_bg.jpg) center/cover;filter:blur(18px) brightness(.55);transform:scale(1.2)"></div>
+   <div class="wq" style="position:absolute;left:8%;right:8%;top:9%;background:#fff;color:#1c1c1e;border-radius:18px;padding:14px 12px;text-align:center;font-family:ui-rounded,'SF Pro Rounded',-apple-system;font-weight:800;font-size:calc(19px*var(--cs,1));line-height:1.2;box-shadow:0 10px 30px #0006;transform:scale(.6);opacity:0;transition:all .5s cubic-bezier(.2,1.5,.4,1)">Wer ist der beste<br>Mensch der Welt?</div>
+   <div class="wst" style="position:absolute;left:-34%;right:-34%;top:29%;aspect-ratio:1752/1314;background:url(wv_bg.jpg) center/cover;transition:transform 2.2s ease-in"></div>
+   <div class="wres" style="position:absolute;left:0;right:0;bottom:7%;text-align:center;font-family:ui-rounded,'SF Pro Rounded',-apple-system;font-weight:900;font-size:calc(34px*var(--cs,1));color:#fff;text-shadow:0 4px 20px #000a;opacity:0;transform:scale(1.6);transition:all .45s cubic-bezier(.2,1.5,.4,1)">Eindeutig.</div>`;
+  card.style.setProperty('--cs',(card.getBoundingClientRect().width/300).toFixed(3));
+  const st=card.querySelector('.wst');const pose={};
+  for(const[k,[x0,y0,x1,y1]]of Object.entries(BOX)){const im=new Image();im.src='../door17/'+k+'.webp';Object.assign(im.style,{position:'absolute',left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%',opacity:0});st.appendChild(im);pose[k]=im;}
+  const nm={};for(const p of['A','M']){const s=SIGN[p],d=document.createElement('div');Object.assign(d.style,{position:'absolute',left:(s.cx-s.w/2)*100+'%',top:(s.cy-s.h/2)*100+'%',width:s.w*100+'%',height:s.h*100+'%',rotate:s.r+'deg',display:'grid',placeItems:'center',fontFamily:"ui-rounded,'SF Pro Rounded',-apple-system",fontWeight:900,color:'#c62828',fontSize:'calc(10.5px*var(--cs,1))',letterSpacing:'-.02em',opacity:0,transition:'opacity .2s'});d.textContent='ANGELINA';st.appendChild(d);nm[p]=d;}
+  const show=(p,k)=>{for(const key in pose)if(key[0]===p.toLowerCase())pose[key].style.opacity=key===k?1:0;};
+  show('A','a_unten');show('M','m_wartet');
+  const q=card.querySelector('.wq');
+  setTimeout(()=>{if(!alive())return;q.style.transform='none';q.style.opacity=1;tone(988,.2,.05);},250);
+  setTimeout(()=>{if(!alive())return;drumroll(1500);st.style.transform='scale(1.08)';},1000);
+  setTimeout(()=>{if(!alive())return;show('A','a_oben');show('M','m_oben');nm.A.style.opacity=1;nm.M.style.opacity=1;st.style.transition='transform .3s';st.style.transform='scale(1.02)';
+    noise(.6,6000,.18,'highpass');cheer();confetti(card,120,['#ff3b30','#fff','#ffd60a','#34c759']);vib([40,40,40]);
+    const r=card.querySelector('.wres');r.style.opacity=1;r.style.transform='none';},2650);};
+// 18 – Puzzle: ich löse es für dich
+LIVE[18]=(card,alive)=>{const C=3,R=4,N=12;card.style.background='#fff4f4';
+  card.innerHTML=`<div style="position:absolute;top:6%;left:0;right:0;text-align:center;color:#d0021b;font-family:'Snell Roundhand','Bradley Hand',cursive;font-size:calc(24px*var(--cs,1));line-height:1.15" class="pt">Zu knifflig?<br>Ich lös es für dich.</div>
+   <div class="pb" style="position:absolute;left:9%;right:9%;top:22%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#fbe6e6;box-shadow:0 14px 34px #d0021b40"></div>`;
+  card.style.setProperty('--cs',(card.getBoundingClientRect().width/300).toFixed(3));
+  const pb=card.querySelector('.pb');
+  const tiles=[];for(let id=0;id<N;id++){const t=document.createElement('div');Object.assign(t.style,{position:'absolute',width:'33.334%',height:'25%',backgroundImage:'url(puzzle.jpg)',backgroundSize:'300% 400%',backgroundPosition:`${(id%C)/(C-1)*100}% ${Math.floor(id/C)/(R-1)*100}%`,boxShadow:'inset 0 0 0 1.5px #fff',transition:'left .16s ease-out,top .16s ease-out,box-shadow .6s'});if(id===N-1)t.style.opacity=0;pb.appendChild(t);tiles.push(t);}
+  // Mischen per Zufallsweg, dann Rückweg = Lösung
+  let g=[...Array(N).keys()];g[N-1]=-1;let e=N-1,prev=-1;const path=[];
+  const nb=e=>{const x=e%C,y=e/C|0,o=[];if(x>0)o.push(e-1);if(x<C-1)o.push(e+1);if(y>0)o.push(e-C);if(y<R-1)o.push(e+C);return o;};
+  for(let k=0;k<28;k++){const o=nb(e).filter(q=>q!==prev);const q=o[Math.random()*o.length|0];g[e]=g[q];g[q]=-1;path.push(e);prev=e;e=q;}
+  const lay=()=>g.forEach((id,p)=>{if(id<0)return;tiles[id].style.left=(p%C)*100/C+'%';tiles[id].style.top=Math.floor(p/C)*100/R+'%';});lay();
+  const tl=tiles[N-1];tl.style.left=(C-1)*100/C+'%';tl.style.top=(R-1)*100/R+'%';
+  let k=path.length-1;const stepT=()=>{if(!alive())return;if(k<0){tiles.forEach(t=>t.style.boxShadow='none');tl.style.transition='opacity .5s';tl.style.opacity=1;sfx('sparkle',.7);chime();
+      const pt=card.querySelector('.pt');pt.innerHTML='Gelöst.<br>Da sind wir ♥';const r=pb.getBoundingClientRect(),cr=card.getBoundingClientRect();hearts(card,cr.width/2,r.bottom-cr.top-30,14);return;}
+    const q=path[k--];g[e]=g[q];g[q]=-1;e=q;lay();tone(700+Math.random()*300,.04,.04,'square');setTimeout(stepT,k<4?260:150);};
+  setTimeout(stepT,900);};

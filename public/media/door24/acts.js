@@ -54,7 +54,7 @@ ACTS[4]=h=>{const{L}=h;L.style.background='#fff4f4';
   h.hint('Beides in den Koffer tippen');};
 
 /* 5 – Schneekugel */
-ACTS[5]=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 40%,#1b2a4a,#070b16)';
+ACTS.snowLocal=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 40%,#1b2a4a,#070b16)';
   const g0=el(`<div style="position:absolute;left:8%;right:8%;top:22%;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 40px #fff6,0 20px 60px #0009;touch-action:none"><img src="${IMG('snowglobe.jpg')}" style="width:100%;height:100%;object-fit:cover"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffff70,#fff0 35%)"></div></div>`);L.appendChild(g0);
   L.appendChild(el(`<div style="position:absolute;left:22%;right:22%;top:calc(16% + 84vw*.84*0 + 0px);"></div>`));
   const base=el(`<div style="position:absolute;left:22%;right:22%;height:9%;border-radius:0 0 18px 18px;background:linear-gradient(#8a5a2b,#5a3714);"></div>`);L.appendChild(base);
@@ -351,3 +351,45 @@ ACTS.last=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 40%,#
       if(++n%3===0)noise(.04,3500,.05);
       if(n%12===0){const d=g.getImageData(0,0,c.width,c.height).data;let cl=0,t=0;for(let i=3;i<d.length;i+=4*97){t++;if(d[i]<20)cl++;}if(cl/t>.5){gone=true;c.style.transition='opacity .7s';c.style.opacity=0;sfx('star',.8);beat();confetti(L,160,['#ffd60a','#fff','#ff3b30']);h.done('Morgen fliege ich zu dir.',3400);}}}});});
   h.hint('Mit dem Finger freirubbeln');};
+
+/* Szene 1 – die echte Schneekugel (läuft in der App, außerhalb dieses Rahmens) */
+ACTS[5]=h=>{if(window.parent===window)return ACTS.snowLocal(h);let ack=false;
+  const onMsg=e=>{const d=e.data;if(!d||typeof d!=='object')return;if(d.type==='scene-ack')ack=true;if(d.type==='scene-done'){removeEventListener('message',onMsg);h.done('Es schneit bei uns',500);}};
+  addEventListener('message',onMsg);try{parent.postMessage({type:'scene',id:'snowglobe'},'*');}catch(e){}
+  setTimeout(()=>{if(!ack){removeEventListener('message',onMsg);ACTS.snowLocal(h);}},1200);};
+
+/* Finale – Peilsender: Das letzte Türchen ist ein Live-Tracker */
+ACTS.last=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 46%,#06240f,#000 75%)';
+  const W=L.clientWidth,H=L.clientHeight,S=Math.min(W*.86,H*.5);
+  const box=el(`<div style="position:absolute;left:50%;top:44%;width:${S}px;height:${S}px;margin:-${S/2}px 0 0 -${S/2}px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #30d15855,0 0 60px #30d15833 inset">
+    <canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>`);L.appendChild(box);
+  const info=el(`<div style="position:absolute;left:0;right:0;top:calc(44% + ${S/2+18}px);text-align:center;font-family:ui-monospace,Menlo,monospace;color:#30d158">
+    <div class="st" style="font-size:13px;letter-spacing:.18em">PEILSENDER BEREIT</div><div class="sg" style="margin:10px auto 0;width:180px;height:6px;border-radius:3px;background:#30d15822;overflow:hidden"><i style="display:block;height:100%;width:0;background:#30d158;transition:width .3s"></i></div>
+    <div class="co" style="font-size:12px;margin-top:10px;opacity:.7">—</div></div>`);L.appendChild(info);
+  const btn=el(`<div style="position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px;border-radius:50%;background:#30d158;color:#00210a;display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:.06em;text-align:center;line-height:1.1;box-shadow:0 0 0 10px #30d15833,0 0 40px #30d158aa;animation:brt 1.3s infinite;z-index:3">SENDER<br>AN</div>`);L.appendChild(btn);
+  const c=box.querySelector('canvas'),k=2;c.width=S*k;c.height=S*k;const g=c.getContext('2d');g.scale(k,k);
+  let on=false,t0=0,lock=false,ping=0,blip={a:-.6,r:.62};
+  const draw=()=>{if(!h.alive())return;const n=pnow();g.clearRect(0,0,S,S);const cx=S/2,cy=S/2;
+    g.strokeStyle='#30d15840';g.lineWidth=1;for(const r of[.2,.4,.6,.8,.98]){g.beginPath();g.arc(cx,cy,r*S/2,0,7);g.stroke();}
+    g.beginPath();g.moveTo(cx,0);g.lineTo(cx,S);g.moveTo(0,cy);g.lineTo(S,cy);g.stroke();
+    if(on){const a=((n-t0)/1400)*Math.PI*2;const grd=g.createConicGradient?g.createConicGradient(a-Math.PI/2+.0001,cx,cy):null;
+      if(grd){grd.addColorStop(0,'#30d15800');grd.addColorStop(.85,'#30d15800');grd.addColorStop(1,'#30d15899');g.fillStyle=grd;g.beginPath();g.arc(cx,cy,S/2,0,7);g.fill();}
+      g.strokeStyle='#5dff8a';g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a-Math.PI/2)*S/2,cy+Math.sin(a-Math.PI/2)*S/2);g.stroke();
+      const sweep=((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);const ba=(((blip.a+Math.PI/2)%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+      if(Math.abs(sweep-ba)<.08&&n-ping>500){ping=n;tone(lock?1320:990,.12,.07);vib(15);}
+      const age=(n-ping)/1400;const bx=cx+Math.cos(blip.a)*blip.r*S/2,by=cy+Math.sin(blip.a)*blip.r*S/2;
+      if(lock){blip.r+=(0-blip.r)*.03;}
+      g.fillStyle=`rgba(255,59,48,${lock?1:Math.max(0,1-age)})`;g.beginPath();g.arc(bx,by,lock?9:6,0,7);g.fill();
+      if(lock){g.strokeStyle=`rgba(255,59,48,${1-(n%1200)/1200})`;g.lineWidth=2;g.beginPath();g.arc(bx,by,9+(n%1200)/1200*30,0,7);g.stroke();
+        g.fillStyle='#fff';g.font='700 13px -apple-system,Helvetica';g.textAlign='center';g.fillText('MAXI',bx,by-16);}}
+    requestAnimationFrame(draw);};draw();
+  const st=info.querySelector('.st'),sg=info.querySelector('.sg i'),co=info.querySelector('.co');
+  const typeTo=(el,txt)=>{el.textContent='';let i=0;const f=()=>{if(i<=txt.length){el.textContent=txt.slice(0,i++);if(i%2)tone(2200,.015,.02,'square');setTimeout(f,28);}};f();};
+  tap(btn,async()=>{if(on)return;on=true;t0=pnow();btn.style.transition='all .5s';btn.style.transform='scale(0)';btn.style.opacity=0;noise(.6,800,.2,'lowpass');beat();vib(30);
+    h.hint('Suche läuft …');typeTo(st,'SUCHE SIGNAL …');sg.style.width='20%';await wait(1500);if(!h.alive())return;
+    sg.style.width='55%';typeTo(co,'48.20° N  ·  8.59° O');await wait(1400);if(!h.alive())return;
+    sg.style.width='100%';lock=true;sfx('star',.8);beat();vib([60,60,60]);typeTo(st,'SIGNAL GEFUNDEN: MAXI');await wait(1100);if(!h.alive())return;
+    co.style.opacity=1;co.style.color='#fff';co.style.fontFamily='-apple-system,Helvetica';co.style.fontSize='16px';co.style.lineHeight='1.4';co.style.letterSpacing='0';co.style.padding='0 24px';
+    co.innerHTML='Das letzte Türchen ist ein Live-Tracker.<br><b>Ab jetzt siehst du immer, wo ich bin –<br>bis ich bei dir lande.</b>';
+    chime();h.done('Peilsender aktiv',3600);});
+  h.hint('Peilsender einschalten');};
