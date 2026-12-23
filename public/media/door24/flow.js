@@ -8,7 +8,7 @@ function toRoar(cue){roarInit();try{roar.currentTime=cue;const p=roar.play();if(
 function toHide(){try{const p=mus.play();if(p)p.catch(()=>{});}catch(e){}musVol(1,.5);roarVol(0,.5);setTimeout(()=>{try{roar.pause()}catch(e){}},2200);}
 
 /* ---------- Auto-Abspielen der eigenen Mini-Animationen ---------- */
-const AUTO={},AUTODUR={7:2000,13:2600,15:3000,20:3000,2:4200,3:8200,9:5000,22:4200,4:3600,6:3600,10:5600,14:3800,16:4200,19:3800,21:3600,23:3800};
+const AUTO={},AUTODUR={7:2000,13:2600,20:3000,2:4200,3:8200,9:5000,22:4200,4:3600,6:3600,10:5600,14:3800,19:3800,21:9500};
 function pe(el,type,x,y){try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'}));}catch(e){}}
 function ctr(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy];}
 async function swipe(el,x0,y0,x1,y1,ms=420,n=12){pe(el,'pointerdown',x0,y0);for(let i=1;i<=n;i++){await wait(ms/n);pe(el,'pointermove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);}pe(el,'pointerup',x1,y1);}
@@ -27,10 +27,10 @@ window.FIXST=9;window.FIXQ=['Zum Glück sind die 24 Tage jetzt vorbei.','Dein Ma
 AUTO.x11=(L,at)=>{const ck=()=>L.children[0];at(500,()=>clickEl(ck()));at(800,()=>clickEl(ck()));at(1100,()=>clickEl(ck()));};
 AUTO[14]=(L,at)=>{at(1300,()=>clickEl([...L.querySelectorAll('.op>div')].find(d=>d.textContent==='Pizza')));};
 AUTO.x15=(L,at)=>{const o=i=>L.lastElementChild.children[i];at(500,()=>clickEl(o(0)));at(850,()=>clickEl(o(1)));at(1200,()=>clickEl(o(2)));};
-AUTO[16]=(L,at)=>{at(900,()=>clickEl(L.lastElementChild));};
+AUTO.x16=(L,at)=>{at(900,()=>clickEl(L.lastElementChild));};
 AUTO[19]=(L,at)=>{const f=i=>L.lastElementChild.children[i];at(400,()=>clickEl(f(0)));at(700,()=>clickEl(f(1)));at(1000,()=>clickEl(f(2)));};
-AUTO[21]=(L,at)=>{at(1900,()=>{const c=L.lastElementChild;const[x,y]=ctr(c);swipe(c,x,y,x+240,y-20,420,10);});};
-AUTO[23]=(L,at)=>{for(let i=0;i<5;i++)at(500+i*240,()=>clickEl(L.querySelector('[style*="brt"]')));};
+AUTO[21]=(L,at)=>{at(1600,()=>{const c=L.lastElementChild;const[x,y]=ctr(c);swipe(c,x,y,x+240,y-20,420,10);});at(2300,()=>{const v=document.createElement('video');v.src='rc/japan.mp4';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;z-index:20';L.appendChild(v);v.play().catch(()=>{});requestAnimationFrame(()=>v.style.opacity=1);const t=document.createElement('div');t.innerHTML='<small style="display:block;font-size:.38em;letter-spacing:.2em;opacity:.85">UNSER NÄCHSTES ZIEL</small>Japan';t.style.cssText='position:absolute;left:0;right:0;bottom:9%;z-index:21;text-align:center;color:#fff;font:900 36px -apple-system,Helvetica;text-shadow:0 4px 20px #000a';L.appendChild(t);});};
+AUTO.x23=(L,at)=>{for(let i=0;i<5;i++)at(500+i*240,()=>clickEl(L.querySelector('[style*="brt"]')));};
 
 // 20 – kleines Rink: ein Schuss, Tor
 function AUTO20(h){const{L}=h;L.style.background='#e9f2fb';const c=document.createElement('canvas');L.appendChild(c);const r=L.getBoundingClientRect(),k=2,W=r.width,H=r.height;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
@@ -161,3 +161,9 @@ async function runFotobox(){const st=$('fbstrip'),cnt=$('fbcnt'),lab=$('fbl');
   await wait(2300);st.querySelectorAll('.fbf').forEach(x=>x.classList.add('dev'));
   await wait(1100);lab.textContent='Links: ich, 24 Stunden davor. Rechts: du, heute.';lab.classList.add('on');
   await wait(3600);$('story').appendChild(fl);}
+
+/* ---------- Florida-Video mit den Affen, ab hier läuft „Roses“ ---------- */
+async function runFlorida(){window.KEEPMUS=true;show('vid');const v=$('vidEl');v.muted=true;v.playsInline=true;v.src='rc/florida.mp4';
+  musVol(0,.5);await wait(700);try{mus.pause();mus.src='m/roses.mp3';mus.loop=true;const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}musVol(1,.4);
+  try{const vp=v.play();if(vp)vp.catch(()=>{});}catch(e){}$('vidSkip').classList.remove('on');setTimeout(()=>$('vidSkip').classList.add('on'),5000);
+  await new Promise(r=>{let d=false;const fin=()=>{if(!d){d=true;r();}};v.onended=fin;v.onerror=fin;$('vidSkip').onclick=fin;setTimeout(fin,22000);});try{v.pause()}catch(e){}await wait(200);}
