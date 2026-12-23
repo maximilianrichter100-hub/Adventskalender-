@@ -9,10 +9,23 @@ import { MaxiRanking } from './pages/doors/RankingDuelDoor'
 import { MaxiWhoOfUs } from './pages/MaxiWhoOfUs'
 import Toast from './components/ui/Toast'
 import DevBanner from './components/ui/DevBanner'
+import { useEffect, useState } from 'react'
+import { FinaleHome } from './pages/doors/FinaleDoor'
+import { isFinaleDone } from './lib/finale'
 
 function Shell() {
   const location = useLocation()
   const isWorld = location.pathname === '/'
+  const [finale, setFinale] = useState(isFinaleDone)
+  useEffect(() => {
+    const f = () => setFinale(isFinaleDone())
+    window.addEventListener('finale-done', f)
+    const id = setInterval(f, 60000)
+    return () => {
+      window.removeEventListener('finale-done', f)
+      clearInterval(id)
+    }
+  }, [])
 
   return (
     <>
@@ -36,6 +49,7 @@ function Shell() {
           </Routes>
         </motion.div>
       </AnimatePresence>
+      {finale && isWorld && <FinaleHome />}
       <Toast />
       <DevBanner />
     </>

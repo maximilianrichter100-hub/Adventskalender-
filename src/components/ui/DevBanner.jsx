@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { RotateCcw, X } from 'lucide-react'
 import { clearTestMode, isPreview, isTestMode, simulatedDate } from '../../lib/time'
 import { resetAll } from '../../lib/storage'
+import { resetFinale } from '../../lib/finale'
 
 export default function DevBanner() {
   const [open, setOpen] = useState(isTestMode)
@@ -25,6 +26,7 @@ export default function DevBanner() {
           type="button"
           onClick={() => {
             resetAll()
+            resetFinale()
             window.location.reload()
           }}
           className="flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 hover:bg-white/30"
