@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { config } from '../config'
 import { getDecemberDay } from '../lib/time'
+import { isFinaleDone } from '../lib/finale'
 
 const MusicContext = createContext(null)
 const TRACKS = config.musicTracks
@@ -144,6 +145,10 @@ export function MusicProvider({ children }) {
   const resumeFromMedia = useCallback(() => {
     const a = audioRef.current
     if (!a || !resumeAfterMedia.current) return
+    if (isFinaleDone()) {
+      resumeAfterMedia.current = false
+      return
+    }
     resumeAfterMedia.current = false
     a.dataset.wantPlay = '1'
     a.volume = 0

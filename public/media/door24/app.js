@@ -7,7 +7,7 @@ const pnow=()=>performance.now();
 
 /* ---------- Audio ---------- */
 let AC=null,MG=null,SFXG=null;const BUF={};
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=1;SFXG.connect(AC.destination);}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function ac(){if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}try{AC=new (window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=1;SFXG.connect(AC.destination);}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
 const SFX=['sparkle','whoosh','rip','star','boom','clicks','foil','knock','creak','rumble'];
 function loadSfx(){const a=ac();if(!a)return;SFX.forEach(n=>{fetch(`../sfx/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b,d=>BUF[n]=d,()=>{})).catch(()=>{});});}
 function sfx(n,v=.8,rate=1){const a=ac();if(!a||!BUF[n])return;const s=a.createBufferSource(),g=a.createGain();s.buffer=BUF[n];s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(SFXG);s.start();}
@@ -68,7 +68,7 @@ D.forEach(d=>{const i=new Image();i.src=still(d);});
 /* ---------- Start ---------- */
 let started=false;
 $('start').addEventListener('click',async()=>{if(started)return;started=true;ac();musicInit();loadSfx();tone(880,.4,.05);vib(20);
-  try{mus.currentTime=0;musVol(1,.01);await mus.play();}catch(e){}
+  try{mus.currentTime=0;musVol(1,.01);const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}
   runIntro();});
 
 async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];ls.forEach(l=>l.className='l');
@@ -76,19 +76,19 @@ async function runIntro(){show('intro');const ls=[...document.querySelectorAll('
   runStories();}
 
 /* ---------- Stories mit Mitmachen ---------- */
-let si=0,doneN=0,slideTok=0,skipT=0;
+let si=0,doneN=0,slideTok=0,skipT=0,adv=false;
 function buildBars(){$('bars').innerHTML=D.map(()=>'<i><b></b></i>').join('');}
 function setBar(i,p){const b=$('bars').children[i];if(b)b.firstChild.style.width=(p*100)+'%';}
 function pill(txt,ok){const p=$('pill');p.classList.remove('on','ok');if(!txt)return;setTimeout(()=>{p.innerHTML=txt;p.classList.toggle('ok',!!ok);p.classList.add('on');},ok?0:60);}
 const HAND='<svg class="hand" viewBox="0 0 24 24"><path fill="#000" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 6-5.5 6h-1.2c-1.7 0-3.2-.8-4.2-2.1L5 14.6a1.4 1.4 0 0 1 2.1-1.8L9 14.5z"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function setSlide(i){si=i;const tok=++slideTok;const d=D[i];const card=$('card');
+function setSlide(i){i=clamp(i,0,D.length-1);adv=false;si=i;const tok=++slideTok;const d=D[i];const card=$('card');
   [...$('bars').children].forEach((b,k)=>b.firstChild.style.width=k<i?'100%':'0');
   clearTimeout(skipT);$('skip').classList.remove('on');pill('');
   card.classList.remove('in','go');void card.offsetWidth;
-  card.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
-  card.innerHTML=d[3]==='v'?`<video class="m" src="rc/${d[4]}.mp4" muted playsinline autoplay loop preload="auto"></video>`:`<img class="m kb" src="${still(d)}" alt="">`;
+  card.querySelectorAll('video').forEach(v=>{try{v.pause();if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());}catch(e){}});stopCam();
+  card.innerHTML=d[3]==='v'?`<video class="m" poster="${still(d)}" src="rc/${d[4]}.mp4" muted playsinline autoplay loop preload="auto"></video>`:`<img class="m kb" src="${still(d)}" alt="">`;
   card.classList.add('in');
   $('sbg').style.backgroundImage=`url(${still(d)})`;
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;
@@ -98,7 +98,7 @@ function setSlide(i){si=i;const tok=++slideTok;const d=D[i];const card=$('card')
   setTimeout(()=>{if(tok!==slideTok)return;startAct(i,tok);},1300);
   skipT=setTimeout(()=>{if(tok===slideTok)$('skip').classList.add('on');},9000);}
 
-function startAct(i,tok){const card=$('card');const L=document.createElement('div');L.className='act';card.appendChild(L);setBar(i,.45);
+function startAct(i,tok){const card=$('card');const L=document.createElement('div');L.className='act';L.style.setProperty('--s',Math.min(1.1,card.getBoundingClientRect().width/320).toFixed(3));card.appendChild(L);setBar(i,.45);
   let fin=false;
   const h={L,card,media:card.querySelector('.m'),tok,
     alive:()=>tok===slideTok,
@@ -109,8 +109,9 @@ function startAct(i,tok){const card=$('card');const L=document.createElement('di
   try{(ACTS[D[i][0]]||ACTS.def)(h);}catch(e){console.error(e);h.done();}
   requestAnimationFrame(()=>L.classList.add('on'));}
 
-function next(){duck(false);if(si<D.length-1){$('card').classList.add('go');setTimeout(()=>setSlide(si+1),230);}else{slideTok++;cleanupCard();runStats();}}
-function cleanupCard(){const c=$('card');c.querySelectorAll('video').forEach(v=>{try{v.pause();if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());}}catch(e){}});}
+function next(){if(adv)return;adv=true;slideTok++;duck(false);$('skip').classList.remove('on');if(si<D.length-1){$('card').classList.add('go');setTimeout(()=>setSlide(si+1),230);}else{cleanupCard();runStats();}}
+let CAM=null;function stopCam(){try{CAM&&CAM.getTracks().forEach(t=>t.stop());}catch(e){}CAM=null;}
+function cleanupCard(){stopCam();const c=$('card');c.querySelectorAll('video').forEach(v=>{try{v.pause();if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());}}catch(e){}});}
 $('skip').addEventListener('click',()=>{sfx('whoosh',.3);next();});
 function runStories(){show('story');buildBars();doneN=0;setSlide(0);}
 
@@ -139,5 +140,6 @@ async function runOff(){const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[
   finishFinale();goHome(true);
   await wait(400);$('crt').classList.remove('on');$('crt').style.opacity=1;$('crt').style.transition='opacity 1s';requestAnimationFrame(()=>{$('crt').style.opacity=0;setTimeout(()=>{$('crt').style.transition='';$('crt').style.opacity='';},1100);});}
 
-function finishFinale(){try{parent.postMessage({type:'finale-done'},'*');}catch(e){}
-  try{if(!Q.has('home')&&!Q.has('t'))fetch('https://ntfy.sh/maxis-koffer-angelina-2512',{method:'POST',body:`Angelina hat Türchen 24 angeschaut und ${doneN} von 23 Türchen nochmal gemacht. Der Kalender ist jetzt im Countdown-Modus.`,headers:{Title:'Tuerchen 24'}}).catch(()=>{});}catch(e){}}
+function finishFinale(){try{if(!Q.has('home')&&!Q.has('t'))fetch('https://ntfy.sh/maxis-koffer-angelina-2512?title=Tuerchen%2024',{method:'POST',keepalive:true,body:`Angelina hat Türchen 24 angeschaut und ${doneN} von 23 Türchen nochmal gemacht. Der Kalender ist jetzt im Countdown-Modus.`}).catch(()=>{});}catch(e){}
+  try{parent.postMessage({type:'finale-done'},'*');}catch(e){}}
+const wake=()=>{try{if(AC&&AC.state!=='running')AC.resume();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});document.addEventListener('pointerdown',wake,true);

@@ -14,7 +14,7 @@ function along(pts,f){const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const
 function kmTo(p,q){const r=Math.PI/180;return 6371*2*Math.asin(Math.sqrt(Math.sin((q[0]-p[0])*r/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin((q[1]-p[1])*r/2)**2));}
 function where(lon,lat){if(lon>6)return['über Deutschland','Deutschland'];if(lon>2.5)return['über Belgien','Belgien'];if(lon>-5.5)return['über England','England'];if(lon>-10.5)return['über Irland','Irland'];if(lon>-52)return['über dem Atlantik','Atlantik'];if(lon>-60)return['über Neufundland','Neufundland'];if(lon>-67)return['über Kanada','Kanada'];return['über Neuengland – fast da','Neuengland'];}
 function state(t){
-  if(t<T.leave)return{k:'home',b:'Maxi schläft noch',s:`Hoffentlich. Um ${ny(T.leave)} deiner Zeit fährt er los.`,p:0,pos:PL.vil,w:'Villingendorf, Deutschland',chip:'Zuhause'};
+  if(t<T.leave)return{k:'home',b:t<Date.UTC(2026,11,24,21,0)?'Maxi packt noch seinen Koffer':'Maxi schläft noch',s:t<Date.UTC(2026,11,24,21,0)?`Er ist noch zuhause. Losfahren tut er um ${ny(T.leave)} deiner Zeit.`:`Hoffentlich. Um ${ny(T.leave)} deiner Zeit fährt er los.`,p:0,pos:PL.vil,w:'Villingendorf, Deutschland',chip:'Zuhause'};
   if(t<T.fra){const f=(t-T.leave)/(T.fra-T.leave);return{k:'car',b:'Maxi ist auf der Autobahn',s:`Unterwegs zum Flughafen Frankfurt · Ankunft ca. ${ny(T.fra)} deiner Zeit`,p:f*.12,pos:along(CAR,f),w:'Autobahn Richtung Frankfurt',chip:'Auf der Autobahn'};}
   if(t<T.dep){const f=(t-T.fra)/(T.dep-T.fra);return{k:'gate',b:'Maxi ist am Flughafen Frankfurt',s:`Check-in, Kontrolle, Gate · Abflug ${ny(T.dep)} deiner Zeit`,p:.12+f*.08,pos:PL.fra,w:'Flughafen Frankfurt',chip:'Am Flughafen'};}
   if(t<T.arr){const f=(t-T.dep)/(T.arr-T.dep);const q=gc(PL.fra,PL.jfk,f);const left=T.arr-t;const h=Math.floor(left/36e5),m=Math.floor(left/6e4)%60;const wh=where(q[1],q[0]);
@@ -43,7 +43,7 @@ function tick(){const t=now();const left=Math.max(0,T.arr-t);const hh=Math.floor
 /* ---------- Karte ---------- */
 const cv=$('map'),g=cv.getContext('2d');let W=0,H=0,K=2;let land=null,borders=null;
 fetch('world.json').then(r=>r.json()).then(w=>{const all=topojson.feature(w,w.objects.countries).features;
-  land={type:'FeatureCollection',features:all.filter(f=>{const b=d3.geoBounds(f);return b[1][0]>-135&&b[0][0]<45&&b[1][1]>15;})};
+  land={type:'FeatureCollection',features:all.filter(f=>{const b=d3.geoBounds(f);if(b[0][0]>b[1][0])return b[1][1]>15;return b[1][0]>-135&&b[0][0]<45&&b[1][1]>15;})};
   borders=topojson.mesh(w,w.objects.countries,(a,b)=>a!==b);baseDirty=true;}).catch(()=>{});
 function fit(){K=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*K;cv.height=H*K;baseDirty=true;}
 addEventListener('resize',fit);
@@ -70,9 +70,9 @@ const avatar=new Image();avatar.src='../ranking/maxi.png';
 const flightPts=[];for(let i=0;i<=200;i++)flightPts.push(gc(PL.fra,PL.jfk,i/200));
 function line(pts,col,w,dash,casing){g.beginPath();pts.forEach((p,i)=>{const q=proj([p[1],p[0]]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.lineJoin='round';g.lineCap='round';
   if(casing){g.strokeStyle='#fff';g.lineWidth=w+4;g.setLineDash(dash||[]);g.stroke();}g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();g.setLineDash([]);}
-function frame(){requestAnimationFrame(frame);if(!homeOn||!W)return;
+let lastF=0,lastFollow=0;function frame(ts){requestAnimationFrame(frame);if(!homeOn||!W||document.hidden)return;if(!camT&&ts-lastF<33)return;lastF=ts;
   if(camT){const p=clamp((pnow()-camT.t0)/camT.dur,0,1),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;const lz=Math.log(camT.from.z)+(Math.log(camT.to.z)-Math.log(camT.from.z))*e;cam={lon:camT.from.lon+(camT.to.lon-camT.from.lon)*e,lat:camT.from.lat+(camT.to.lat-camT.from.lat)*e,z:Math.exp(lz)};baseDirty=true;if(p>=1)camT=null;}
-  if(S&&S.k==='fly'&&!camT){const to=camFor(S);if(Math.abs(to.lon-cam.lon)>.02){cam.lon+=(to.lon-cam.lon)*.02;cam.lat+=(to.lat-cam.lat)*.02;baseDirty=true;}}
+  if(S&&S.k==='fly'&&!camT&&ts-lastFollow>30000){lastFollow=ts;const to=camFor(S);if(Math.abs(to.lon-cam.lon)>.05)camT={from:{...cam},to,t0:pnow(),dur:1500};}
   if(baseDirty)drawBase();applyCam();
   g.setTransform(K,0,0,K,0,0);g.drawImage(base,0,0,W,H);
   if(!S)return;const n=pnow();
@@ -101,5 +101,5 @@ function goHome(fromFinale){homeOn=true;show('home');document.body.style.backgro
   if(fromFinale){beat();vib(30);}}
 setInterval(()=>{if(homeOn)tick();},1000);
 $('again').addEventListener('click',()=>{homeOn=false;started=false;document.body.style.background='#000';show('start');});
-if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('slide')){started=true;ac();loadSfx();show('story');buildBars();setSlide(+Q.get('slide')-1);}
+if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('slide')){started=true;ac();loadSfx();show('story');buildBars();setSlide(+Q.get('slide')-1);}else show('start');
 $('home').addEventListener('scroll',()=>{document.querySelector('.mtop').style.opacity=$('home').scrollTop>80?0:1;},{passive:true});

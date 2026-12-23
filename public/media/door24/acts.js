@@ -12,7 +12,7 @@ ACTS.def=h=>h.done();
 ACTS[1]=h=>{const{L}=h;const c=document.createElement('canvas');L.appendChild(c);const r=L.getBoundingClientRect(),k=2;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.scale(k,k);
   const gr=g.createLinearGradient(0,0,r.width,r.height);gr.addColorStop(0,'#d9dde3');gr.addColorStop(.5,'#f4f6f8');gr.addColorStop(1,'#b9bec6');g.fillStyle=gr;g.fillRect(0,0,r.width,r.height);
   for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.06})`;g.fillRect(Math.random()*r.width,Math.random()*r.height,1,1);}
-  g.fillStyle='#8e939b';g.font='700 26px -apple-system,Helvetica';g.textAlign='center';g.fillText('Rubbel mich frei',r.width/2,r.height/2);g.font='500 14px -apple-system,Helvetica';g.fillText('wie am 1. Dezember',r.width/2,r.height/2+24);
+  const fs=Math.min(26,r.width/9);g.fillStyle='#8e939b';g.font=`700 ${fs}px -apple-system,Helvetica`;g.textAlign='center';g.fillText('Rubbel mich frei',r.width/2,r.height/2);g.font=`500 ${fs*.55}px -apple-system,Helvetica`;g.fillText('wie am 1. Dezember',r.width/2,r.height/2+fs);
   h.hint('Mit dem Finger rubbeln');let n=0,gone=false,last=null;
   drag(c,{down:e=>{last=rel(L,e);},move:e=>{if(gone)return;const p=rel(L,e);g.globalCompositeOperation='destination-out';g.lineWidth=56;g.lineCap='round';g.beginPath();g.moveTo(last.x,last.y);g.lineTo(p.x,p.y);g.stroke();last=p;
     if(++n%3===0)noise(.04,3500,.05);
@@ -143,14 +143,14 @@ ACTS[12]=h=>{const{L}=h;L.style.background='#f7f3ea';L.style.color='#222';
   const btn=el(`<div style="position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;border:5px solid #222;background:#ff3b30;box-shadow:0 0 0 4px #fff inset"></div>`);L.appendChild(btn);
   h.hint('Auslöser drücken');let busy=false;
   tap(btn,async()=>{if(busy)return;busy=true;btn.style.opacity=.4;let st=null;const f1=strip.querySelector('.f1'),f2=strip.querySelector('.f2');
-    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:640},audio:false});}catch(e){st=null;}
+    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:640},audio:false});CAM=st;}catch(e){st=null;}if(!h.alive()){stopCam();return;}
     const shoot=async(frame)=>{if(st){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)';frame.innerHTML='';frame.appendChild(v);try{await v.play();}catch(e){}}
       for(const n of [3,2,1]){cnt.textContent=n;cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');tone(880,.12,.06);await wait(750);}cnt.textContent='';
       $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');noise(.12,4000,.25);tone(1600,.05,.05);
       if(st){const v=frame.querySelector('video');const c=document.createElement('canvas');c.width=v.videoWidth||480;c.height=v.videoHeight||480;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);frame.innerHTML=`<img src="${c.toDataURL('image/jpeg',.85)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(.9)">`;}
       else frame.innerHTML=`<img src="${IMG('photobooth/maxi'+(frame===f1?3:4)+'.jpg')}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;};
-    if(!h.alive())return;await shoot(f1);if(!h.alive())return;await wait(400);await shoot(f2);
-    if(st)st.getTracks().forEach(t=>t.stop());btn.style.display='none';
+    await shoot(f1);if(!h.alive()){stopCam();return;}await wait(400);await shoot(f2);if(!h.alive()){stopCam();return;}
+    stopCam();btn.style.display='none';
     strip.appendChild(el(`<div style="position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:12px;font-weight:700;color:#555;letter-spacing:.1em">24.12.2026 · DE ♥ USA</div>`));
     h.done(st?'Fotostreifen komplett':'Ohne Kamera – dann eben nochmal ich',2800);});};
 
@@ -167,8 +167,8 @@ ACTS[13]=h=>{const{L}=h;L.style.background='#fff';L.style.color='#000';
 /* 14 – Ranking-Duell: Maxis Lieblingsessen */
 ACTS[14]=h=>{const{L}=h;L.style.background='linear-gradient(160deg,#3b1b62,#16081f)';
   const opts=['Pasta','Burger','Sushi','Steak','Pizza'];
-  const box=el(`<div class="ctr" style="padding:0 8%"><div style="font-size:12px;letter-spacing:.16em;font-weight:700;opacity:.6">RANKING-DUELL</div><div class="tt" style="margin-top:8px">Was ist mein<br>Lieblingsessen?</div><div class="op" style="width:100%;margin-top:22px;display:flex;flex-direction:column;gap:9px"></div></div>`);L.appendChild(box);
-  let fin=false;opts.forEach(o=>{const b=el(`<div style="background:#ffffff1f;border-radius:14px;padding:13px;font-weight:700;font-size:17px">${o}</div>`);box.querySelector('.op').appendChild(b);
+  const box=el(`<div class="ctr" style="padding:0 8%"><div style="font-size:calc(12px*var(--s));letter-spacing:.16em;font-weight:700;opacity:.6">RANKING-DUELL</div><div class="tt" style="margin-top:calc(8px*var(--s))">Was ist mein<br>Lieblingsessen?</div><div class="op" style="width:100%;margin-top:calc(20px*var(--s));display:flex;flex-direction:column;gap:calc(8px*var(--s))"></div></div>`);L.appendChild(box);
+  let fin=false;opts.forEach(o=>{const b=el(`<div style="background:#ffffff1f;border-radius:14px;padding:calc(12px*var(--s));font-weight:700;font-size:calc(17px*var(--s))">${o}</div>`);box.querySelector('.op').appendChild(b);
     tap(b,()=>{if(fin)return;fin=true;const right=o==='Pizza';[...box.querySelector('.op').children].forEach(x=>{if(x.textContent==='Pizza'){x.style.background='#34c759';x.classList.add('pop');}else if(x===b)x.style.background='#ff3b30';else x.style.opacity=.35;});
       if(right){chime();confetti(L,70);h.done('Richtig! Du kennst mich.');}else{tone(220,.2,.05,'square');setTimeout(()=>chime(),300);h.done('Fast – Pizza. Natürlich.');}});});
   h.hint('Tipp auf deine Antwort');};
@@ -189,7 +189,7 @@ ACTS[15]=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 30%,#3
 /* 16 – Postkarte Miami */
 ACTS[16]=h=>{const{L}=h;L.style.background='linear-gradient(#ffd3a5,#fd6585)';L.style.perspective='900px';
   const pc=el(`<div style="position:absolute;left:8%;right:8%;top:20%;aspect-ratio:.7;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,1.2,.4,1)">
-   <div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden;box-shadow:0 20px 40px #0005;border:6px solid #fff"><img src="${IMG('miami/southbeach-hd.webp')}" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 12px #0008;letter-spacing:-.02em">Greetings from<br>MIAMI</div></div>
+   <div style="position:absolute;inset:0;transform:rotateY(0deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden;box-shadow:0 20px 40px #0005;border:6px solid #fff"><img src="${IMG('miami/southbeach-hd.webp')}" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 12px #0008;letter-spacing:-.02em">Greetings from<br>MIAMI</div></div>
    <div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);border-radius:10px;background:#fffaf0;color:#1a2a5a;padding:18px;box-shadow:0 20px 40px #0005;font-family:'Snell Roundhand','Bradley Hand','Segoe Script',cursive;font-size:21px;line-height:1.35">
     <div style="position:absolute;right:14px;top:14px;width:54px;height:64px;border:2px dashed #e74c3c;display:grid;place-items:center;font-family:-apple-system;font-size:10px;font-weight:800;color:#e74c3c">USA</div>
     <div style="margin-top:62px">Liebe Angelina,<br>das war nur der virtuelle Strand.<br>Im Januar machen wir’s echt.<br><br>Dein Maxi</div></div></div>`);L.appendChild(pc);
@@ -200,8 +200,8 @@ ACTS[16]=h=>{const{L}=h;L.style.background='linear-gradient(#ffd3a5,#fd6585)';L.
 const WQ=[["Wer hat zuerst „Ich liebe dich“ gesagt?",'M'],["Wer von uns beiden ist sturer?",'A'],["Wer ist pünktlicher?",'A'],["Wer drückt morgens ständig auf Snooze?",'M'],["Wer isst dem anderen die letzten Pommes weg?",'A'],["Wer verlegt ständig Handy oder Schlüssel?",'M']];
 ACTS[17]=h=>{const{L}=h;L.style.background=`linear-gradient(#000a,#000d),url(${IMG('door17/bg.jpg')}) center/cover`;
   const q=WQ[Math.floor(Math.random()*WQ.length)];
-  const box=el(`<div class="ctr" style="padding:0 7%"><div style="font-size:12px;letter-spacing:.16em;font-weight:700;opacity:.6">WER VON UNS BEIDEN?</div><div class="tt" style="margin-top:10px">${q[0]}</div><div style="display:flex;gap:16px;margin-top:28px" class="ch"></div><div class="res sub" style="margin-top:18px;opacity:0;font-weight:600;font-size:16px"></div></div>`);L.appendChild(box);
-  let fin=false;[['A','Angelina','door17/av_a.jpg'],['M','Maxi','door17/av_m.jpg']].forEach(([k,n,src])=>{const b=el(`<div style="text-align:center;transition:all .4s"><img src="${IMG(src)}" style="width:100px;height:100px;border-radius:50%;border:4px solid #fff;object-fit:cover"><div style="font-weight:700;margin-top:6px">${n}</div></div>`);box.querySelector('.ch').appendChild(b);
+  const box=el(`<div class="ctr" style="padding:0 7%"><div style="font-size:calc(12px*var(--s));letter-spacing:.16em;font-weight:700;opacity:.6">WER VON UNS BEIDEN?</div><div class="tt" style="margin-top:calc(10px*var(--s))">${q[0]}</div><div style="display:flex;gap:calc(16px*var(--s));margin-top:calc(26px*var(--s))" class="ch"></div><div class="res sub" style="margin-top:calc(16px*var(--s));opacity:0;font-weight:600;font-size:calc(16px*var(--s))"></div></div>`);L.appendChild(box);
+  let fin=false;[['A','Angelina','door17/av_a.jpg'],['M','Maxi','door17/av_m.jpg']].forEach(([k,n,src])=>{const b=el(`<div style="text-align:center;transition:all .4s"><img src="${IMG(src)}" style="width:calc(100px*var(--s));height:calc(100px*var(--s));border-radius:50%;border:4px solid #fff;object-fit:cover"><div style="font-weight:700;margin-top:6px">${n}</div></div>`);box.querySelector('.ch').appendChild(b);
     tap(b,()=>{if(fin)return;fin=true;const right=k===q[1];const ans=q[1]==='A'?'Angelina':'Maxi';[...box.querySelector('.ch').children].forEach(x=>{const isAns=x.textContent.includes(ans);x.style.opacity=isAns?1:.3;x.style.transform=isAns?'scale(1.12)':'scale(.9)';x.querySelector('img').style.borderColor=isAns?'#34c759':'#fff';});
       const r=box.querySelector('.res');r.textContent=right?'Richtig!':`Haha, nein – das ist ${ans}.`;r.style.opacity=1;if(right){chime();confetti(L,60);}else{tone(220,.2,.05,'square');}h.done(right?'Du kennst uns':'Jetzt weißt du’s');});});
   h.hint('Wer ist es?');};
@@ -220,7 +220,7 @@ ACTS[18]=h=>{const{L}=h;L.style.background='#fff';L.style.color='#000';
 
 /* 19 – Blumenstrauß */
 ACTS[19]=h=>{const{L}=h;L.style.background='#fbf6ee';L.style.color='#3a2a1a';
-  L.appendChild(el(`<div class="tt" style="position:absolute;top:6%;width:100%;text-align:center;font-size:20px">Stell dir deinen Strauß zusammen</div>`));
+  L.appendChild(el(`<div class="tt" style="position:absolute;top:5%;width:100%;text-align:center;font-size:calc(19px*var(--s))">Dein Strauß</div>`));
   const vase=el(`<div style="position:absolute;left:0;right:0;top:16%;height:52%"></div>`);L.appendChild(vase);
   vase.appendChild(el(`<svg viewBox="0 0 100 60" style="position:absolute;left:34%;width:32%;bottom:-6%;z-index:5"><path d="M10 0h80l-12 60H22z" fill="#f2c9c9" stroke="#c98b8b" stroke-width="2"/><path d="M30 14 q20 14 40 0" stroke="#d0021b" stroke-width="5" fill="none"/></svg>`));
   const F=['rosen','tulpen','sonnenblume','pfingstrosen','lavendel','margeriten'];const ang=[-24,0,24,-12,12];let n=0;
