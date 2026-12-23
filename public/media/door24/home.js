@@ -33,6 +33,8 @@ function tick(){const t=now();const left=Math.max(0,T.arr-t);const hh=Math.floor
   set('ch',String(hh).padStart(2,'0'));set('cm',String(mm).padStart(2,'0'));set('cs',String(ss).padStart(2,'0'));
   if(homeOn&&ss!==lastSec&&left>0&&left<60e3)tone(880,.06,.03);lastSec=ss;
   S=state(t);
+  {const P0=Date.UTC(2026,10,30,23,0);const pr=clamp((t-P0)/(T.arr-P0),0,1);$('wpi').style.width=(pr*100).toFixed(2)+'%';$('wpt').textContent=pr>=1?'Geschafft':`${Math.floor(pr*100)} % geschafft`;
+   $('hk').textContent=left<=0?'Das Warten ist vorbei':left<36e5?'Gleich ist es so weit':'Das Warten ist vorbei in';}
   if(S.k!==lastK){$('sic').innerHTML=ICON[S.k];$('sic').style.background=ICOL[S.k];lastK=S.k;camGoal(true);}
   $('sb').textContent=S.b;$('ss').textContent=S.s;$('sbar').style.width=(S.p*100).toFixed(1)+'%';$('wl').textContent=S.w;$('chipwhere').textContent='Maxi · '+S.chip;
   const km=Math.round(kmTo(S.pos,PL.jfk));$('dist').innerHTML=km>5?`${km.toLocaleString('de-DE')} km<br><span style="font-size:12px">bis zu dir</span>`:'bei dir';
@@ -101,5 +103,5 @@ function goHome(fromFinale){homeOn=true;show('home');document.body.style.backgro
   if(fromFinale){beat();vib(30);}}
 setInterval(()=>{if(homeOn)tick();},1000);
 $('again').addEventListener('click',()=>{homeOn=false;started=false;document.body.style.background='#000';show('start');});
-if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('slide')){started=true;ac();loadSfx();show('story');buildBars();setSlide(+Q.get('slide')-1);}else show('start');
+if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('scene')){started=true;ac();loadSfx();show('story');const d=Q.get('scene');runScene(d==='last'?'last':+d,++seqTok);}else if(Q.has('seq')){started=true;ac();loadSfx();show('story');$('story').classList.add('cine');qi=+Q.get('seq');step();}else show('start');
 $('home').addEventListener('scroll',()=>{document.querySelector('.mtop').style.opacity=$('home').scrollTop>80?0:1;},{passive:true});

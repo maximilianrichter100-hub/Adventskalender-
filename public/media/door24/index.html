@@ -3,22 +3,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Türchen 24</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
 <div id="start" class="scr">
   <div class="n">24</div>
   <div class="t">Das letzte Türchen.</div>
-  <div class="s">Mach den Ton an.<br>Einmal alles zurück – und diesmal machst du mit.</div>
+  <div class="s">Mach den Ton an und halt dein Handy hoch.<br>Der Aftermovie zu unserem Dezember.</div>
   <div class="c">Tippen</div>
 </div>
 
 <div id="intro" class="scr">
-  <div class="l">23 Türchen.</div>
-  <div class="l">23 Morgen.</div>
-  <div class="l">Einmal alles zurück.</div>
-  <div class="l">Und diesmal<br>machst du mit.</div>
+  <div class="l"><small>Ein Film von Maxi</small></div>
+  <div class="l">24 Türchen.</div>
+  <div class="l">24 Morgen.</div>
+  <div class="l big2">Dezember<br>2026</div>
 </div>
 
 <div id="story" class="scr">
@@ -27,21 +27,25 @@
   <div class="stage">
     <div class="cardwrap"><div class="card" id="card"></div><div class="pill" id="pill"></div></div>
     <div class="cap" id="cap"></div>
-    <button class="skip" id="skip">Weiter</button>
   </div>
+  <div class="chap" id="chap"><small id="chs"></small><b id="chb"></b></div>
+  <div class="scene" id="scene"></div>
+  <div class="lb t"></div><div class="lb b"></div>
+  <button class="skip" id="skip">Weiter</button>
   <div class="flash" id="flash"></div>
 </div>
 
 <div id="stats" class="scr">
   <div class="hd" id="shd">Unser Dezember in Zahlen</div>
   <div class="r"><b data-v="23">0</b><span>Türchen</span></div>
-  <div class="r"><b data-v="23" id="donecount">0</b><span>davon heute nochmal gemacht</span></div>
   <div class="r"><b data-v="6">0</b><span>Videos von mir</span></div>
   <div class="r"><b data-v="5">0</b><span>Spiele gegeneinander</span></div>
   <div class="r"><b data-v="1">0</b><span>eigener Weihnachtsbaum</span></div>
   <div class="r"><b data-v="6290" data-f="1">0</b><span>km zwischen uns</span></div>
   <div class="r last"><b data-v="0">0</b><span>km – ab dem 25.</span></div>
 </div>
+
+<div id="wait" class="scr"><div class="wl" id="w1">24 Tage</div><div class="wl" id="w2">gewartet.</div><div class="wl hugew" id="w3">Vorbei.</div><div class="wsub" id="w4">Ab jetzt läuft nur noch die Uhr.</div></div>
 
 <div id="off" class="scr">
   <div class="q" id="offq">Und jetzt?</div>
@@ -56,9 +60,10 @@
     <div class="grab"></div>
     <div class="who"><img src="../ranking/maxi.png" alt=""><div><b>Maxi</b><span id="wl">Rottweil, Deutschland</span></div><div class="dist" id="dist"></div></div>
     <div class="cdw">
-      <div class="k" id="hk">Bis ich bei dir bin</div>
+      <div class="k" id="hk">Das Warten ist vorbei in</div>
       <div class="cd"><div class="u"><b id="ch">00</b><small>Stunden</small></div><div class="sep">:</div><div class="u"><b id="cm">00</b><small>Minuten</small></div><div class="sep">:</div><div class="u"><b id="cs">00</b><small>Sekunden</small></div></div>
-      <div class="w">Landung JFK · Fr., 25. Dezember · 13:35 New York</div>
+      <div class="w">Dann lande ich bei dir · Fr., 25. Dezember · 13:35 New York</div>
+      <div class="wp"><div class="wpb"><i id="wpi"></i></div><div class="wpl"><span>1. Dez.</span><span id="wpt">96 % geschafft</span><span>Du &amp; ich</span></div></div>
     </div>
     <div class="grp"><div class="st"><div class="ic" id="sic"></div><div><b id="sb">–</b><span id="ss"></span></div></div><div class="bar"><i id="sbar"></i></div></div>
     <div class="gl">Zeitplan · deine Uhrzeit in New York</div>
@@ -79,7 +84,7 @@
 <script src="lib/d3-array.min.js"></script>
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
-<script src="app.js?v=4"></script>
-<script src="acts.js?v=4"></script>
-<script src="home.js?v=4"></script>
+<script src="app.js?v=6"></script>
+<script src="acts.js?v=6"></script>
+<script src="home.js?v=6"></script>
 </body></html>

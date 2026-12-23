@@ -66,57 +66,66 @@ const still=d=>`rc/s${String(d[0]).padStart(2,'0')}.jpg`;
 D.forEach(d=>{const i=new Image();i.src=still(d);});
 
 /* ---------- Start ---------- */
-let started=false;
-$('start').addEventListener('click',async()=>{if(started)return;started=true;ac();musicInit();loadSfx();tone(880,.4,.05);vib(20);
+let started=false,motionOK=false;
+$('start').addEventListener('click',()=>{if(started)return;started=true;
+  try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(r=>{motionOK=r==='granted';}).catch(()=>{});}else motionOK=!!window.DeviceMotionEvent;}catch(e){}
+  ac();musicInit();loadSfx();tone(880,.4,.05);vib(20);
   try{mus.currentTime=0;musVol(1,.01);const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}
   runIntro();});
 
-async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];ls.forEach(l=>l.className='l');
-  for(let i=0;i<ls.length;i++){ls[i].classList.add('on');await wait(i===ls.length-1?2200:1900);ls[i].classList.replace('on','out');await wait(280);}
+async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];ls.forEach(l=>l.className=l.className.replace(/ ?(on|out)/g,''));
+  for(let i=0;i<ls.length;i++){ls[i].classList.add('on');await wait(i===ls.length-1?2300:1950);ls[i].classList.replace('on','out');await wait(260);}
   runStories();}
 
-/* ---------- Stories mit Mitmachen ---------- */
-let si=0,doneN=0,slideTok=0,skipT=0,adv=false;
-function buildBars(){$('bars').innerHTML=D.map(()=>'<i><b></b></i>').join('');}
-function setBar(i,p){const b=$('bars').children[i];if(b)b.firstChild.style.width=(p*100)+'%';}
-function pill(txt,ok){const p=$('pill');p.classList.remove('on','ok');if(!txt)return;setTimeout(()=>{p.innerHTML=txt;p.classList.toggle('ok',!!ok);p.classList.add('on');},ok?0:60);}
+/* ---------- Aftermovie ---------- */
+const CUT=3200;
+const SEQ=[['c','Woche 1','Der Anfang'],1,2,3,4,['s',5],6,7,['c','Woche 2','Mittendrin'],8,9,10,11,['s',12],13,['c','Woche 3','Fast geschafft'],14,15,16,17,18,19,['s',20],['c','Die letzten Tage','Noch drei Mal schlafen'],21,22,23,['c','Und morgen?','Ein letztes Geschenk'],['s','last']];
+let qi=0,seqTok=0,skipT=0,adv=false,cutAlt=0;
+function pill(txt,ok){const p=$('pill');p.classList.remove('on','ok');if(!txt)return;p.innerHTML=txt;p.classList.toggle('ok',!!ok);p.classList.add('on');}
 const HAND='<svg class="hand" viewBox="0 0 24 24"><path fill="#000" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 6-5.5 6h-1.2c-1.7 0-3.2-.8-4.2-2.1L5 14.6a1.4 1.4 0 0 1 2.1-1.8L9 14.5z"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-function setSlide(i){i=clamp(i,0,D.length-1);adv=false;si=i;const tok=++slideTok;const d=D[i];const card=$('card');
-  [...$('bars').children].forEach((b,k)=>b.firstChild.style.width=k<i?'100%':'0');
-  clearTimeout(skipT);$('skip').classList.remove('on');pill('');
-  card.classList.remove('in','go');void card.offsetWidth;
-  card.querySelectorAll('video').forEach(v=>{try{v.pause();if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());}catch(e){}});stopCam();
+function softFlash(){const f=$('flash');f.className='flash';void f.offsetWidth;f.className='flash soft';}
+function showCard(d){const card=$('card');
+  card.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
+  card.className='card';void card.offsetWidth;
   card.innerHTML=d[3]==='v'?`<video class="m" poster="${still(d)}" src="rc/${d[4]}.mp4" muted playsinline autoplay loop preload="auto"></video>`:`<img class="m kb" src="${still(d)}" alt="">`;
-  card.classList.add('in');
+  card.className='card '+((cutAlt++%2)?'cut2':'cut');
   $('sbg').style.backgroundImage=`url(${still(d)})`;
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;
-  cap.innerHTML=`<div class="d">Türchen ${d[0]} · ${d[0]}. Dezember</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
+  cap.innerHTML=`<div class="num">${String(d[0]).padStart(2,'0')}</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
   const v=card.querySelector('video');if(v)v.play().catch(()=>{});
-  sfx('whoosh',.35,1.1);setBar(i,.15);
-  setTimeout(()=>{if(tok!==slideTok)return;startAct(i,tok);},1300);
-  skipT=setTimeout(()=>{if(tok===slideTok)$('skip').classList.add('on');},9000);}
+  softFlash();thunk();}
+function runStories(){show('story');$('story').classList.add('cine');qi=0;step();}
+async function step(){const tok=++seqTok;adv=false;clearTimeout(skipT);$('skip').classList.remove('on');
+  if(qi>=SEQ.length){runStats();return;}
+  const it=SEQ[qi];
+  if(Array.isArray(it)&&it[0]==='c'){$('chs').textContent=it[1];$('chb').textContent=it[2];const c=$('chap');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');beat();vib(15);
+    await wait(2000);if(tok!==seqTok)return;c.classList.remove('on');qi++;step();return;}
+  if(Array.isArray(it)&&it[0]==='s'){const day=it[1];if(day!=='last'){showCard(D[day-1]);await wait(2200);if(tok!==seqTok)return;}runScene(day,tok);return;}
+  showCard(D[it-1]);await wait(CUT);if(tok!==seqTok)return;qi++;step();}
 
-function startAct(i,tok){const card=$('card');const L=document.createElement('div');L.className='act';L.style.setProperty('--s',Math.min(1.1,card.getBoundingClientRect().width/320).toFixed(3));card.appendChild(L);setBar(i,.45);
-  let fin=false;
-  const h={L,card,media:card.querySelector('.m'),tok,
-    alive:()=>tok===slideTok,
-    hint:(t)=>{if(tok===slideTok&&!fin)pill(HAND+t);},
-    done:(msg,hold)=>{if(fin||tok!==slideTok)return;fin=true;doneN++;setBar(i,1);pill(CHECK+(msg||'Geschafft'),true);vib(25);
-      clearTimeout(skipT);$('skip').classList.remove('on');
-      setTimeout(()=>{if(tok===slideTok)next();},hold||2300);}};
-  try{(ACTS[D[i][0]]||ACTS.def)(h);}catch(e){console.error(e);h.done();}
-  requestAnimationFrame(()=>L.classList.add('on'));}
-
-function next(){if(adv)return;adv=true;slideTok++;duck(false);$('skip').classList.remove('on');if(si<D.length-1){$('card').classList.add('go');setTimeout(()=>setSlide(si+1),230);}else{cleanupCard();runStats();}}
+/* Szenen (vollbild, zum Mitmachen) */
 let CAM=null;function stopCam(){try{CAM&&CAM.getTracks().forEach(t=>t.stop());}catch(e){}CAM=null;}
-function cleanupCard(){stopCam();const c=$('card');c.querySelectorAll('video').forEach(v=>{try{v.pause();if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());}}catch(e){}});}
-$('skip').addEventListener('click',()=>{sfx('whoosh',.3);next();});
-function runStories(){show('story');buildBars();doneN=0;setSlide(0);}
+const SCN={5:['Szene 1','Schüttel die Schneekugel'],12:['Szene 2','Photobooth'],20:['Szene 3','Revanche: Air Hockey'],last:['Finale','Dein letztes Geschenk']};
+function runScene(day,tok){const sc=$('scene');sc.innerHTML='';const L=document.createElement('div');L.className='act';sc.appendChild(L);
+  const t=SCN[day];const st=el(`<div class="stitle" style="color:${day===12?'#1c1c1e':'#fff'}"><small>${t[0]}</small><b>${t[1]}</b></div>`);sc.appendChild(st);
+  const p2=el('<div class="pill2"></div>');sc.appendChild(p2);
+  sc.classList.add('on');sfx('whoosh',.5,.9);
+  let fin=false;
+  const h={L,tok,alive:()=>tok===seqTok,
+    hint:(t)=>{if(fin||tok!==seqTok)return;p2.className='pill2';void p2.offsetWidth;p2.innerHTML=HAND+t;p2.classList.add('on');},
+    done:(msg,hold)=>{if(fin||tok!==seqTok)return;fin=true;p2.className='pill2';void p2.offsetWidth;p2.innerHTML=CHECK+(msg||'Geschafft');p2.classList.add('on','ok');vib(25);clearTimeout(skipT);$('skip').classList.remove('on');
+      setTimeout(()=>{if(tok===seqTok)endScene();},hold||2400);}};
+  skipT=setTimeout(()=>{if(tok===seqTok&&!fin)$('skip').classList.add('on');},day===20?25000:15000);
+  requestAnimationFrame(()=>L.classList.add('on'));
+  setTimeout(()=>{if(tok!==seqTok)return;try{ACTS[day](h);}catch(e){console.error(e);h.done();}},700);}
+function endScene(){stopCam();const sc=$('scene');sc.classList.remove('on');setTimeout(()=>{if(!sc.classList.contains('on'))sc.innerHTML='';},700);qi++;step();}
+function next(){if(adv)return;adv=true;if($('scene').classList.contains('on')){seqTok++;endScene();}else{qi++;step();}}
+function cleanupCard(){stopCam();const c=$('card');c.querySelectorAll('video').forEach(v=>{try{v.pause();}catch(e){}});}
+$('skip').addEventListener('click',()=>{$('skip').classList.remove('on');sfx('whoosh',.3);next();});
 
 /* ---------- Zahlen ---------- */
-async function runStats(){show('stats');duck(false);$('donecount').dataset.v=doneN;await wait(500);$('shd').classList.add('on');
+async function runStats(){cleanupCard();$('story').classList.remove('cine');show('stats');duck(false);await wait(500);$('shd').classList.add('on');
   const rs=[...document.querySelectorAll('#stats .r')];rs.forEach(r=>r.classList.remove('on'));
   for(const r of rs){const last=r.classList.contains('last');await wait(last?1300:800);r.classList.add('on');tone(last?660:990,.25,.04);
     const b=r.querySelector('b'),v=+b.dataset.v,f=b.dataset.f,t0=pnow();
@@ -137,9 +146,18 @@ async function runOff(){const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[
   sfx('whoosh',.6,.8);await wait(900);
   $('crt').classList.add('on');await wait(700);
   try{mus.pause()}catch(e){}
-  finishFinale();goHome(true);
+  finishFinale();await runWait();goHome(true);
   await wait(400);$('crt').classList.remove('on');$('crt').style.opacity=1;$('crt').style.transition='opacity 1s';requestAnimationFrame(()=>{$('crt').style.opacity=0;setTimeout(()=>{$('crt').style.transition='';$('crt').style.opacity='';},1100);});}
 
-function finishFinale(){try{if(!Q.has('home')&&!Q.has('t'))fetch('https://ntfy.sh/maxis-koffer-angelina-2512?title=Tuerchen%2024',{method:'POST',keepalive:true,body:`Angelina hat Türchen 24 angeschaut und ${doneN} von 23 Türchen nochmal gemacht. Der Kalender ist jetzt im Countdown-Modus.`}).catch(()=>{});}catch(e){}
+function finishFinale(){try{if(!Q.has('home')&&!Q.has('t'))fetch('https://ntfy.sh/maxis-koffer-angelina-2512?title=Tuerchen%2024',{method:'POST',keepalive:true,body:`Angelina hat den Aftermovie (Türchen 24) bis zum Ende angeschaut. Der Kalender ist jetzt im Countdown-Modus.`}).catch(()=>{});}catch(e){}
   try{parent.postMessage({type:'finale-done'},'*');}catch(e){}}
 const wake=()=>{try{if(AC&&AC.state!=='running')AC.resume();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});document.addEventListener('pointerdown',wake,true);
+
+/* Das Warten ist vorbei */
+async function runWait(){const w=$('wait');['w1','w2','w3','w4'].forEach(i=>$(i).className=$(i).className.replace(/ ?(on|strike)/g,''));
+  $('crt').classList.remove('on');show('wait');await wait(700);
+  $('w1').classList.add('on');thunk();await wait(900);$('w2').classList.add('on');thunk();await wait(1500);
+  $('w1').classList.add('strike');$('w2').classList.add('strike');noise(.25,2500,.15);await wait(700);
+  $('w3').classList.add('on');beat();sfx('boom',.8);vib([80,60,80]);w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');confetti(w,140,['#ff3b30','#fff','#ffd60a']);
+  await wait(1600);$('w4').classList.add('on');await wait(2400);
+  const c=$('crt');c.style.transition='none';c.style.opacity=0;c.classList.remove('on');void c.offsetWidth;c.style.transition='opacity .5s';c.style.opacity=1;await wait(550);}
