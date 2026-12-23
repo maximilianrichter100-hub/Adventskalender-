@@ -22,7 +22,17 @@ const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 const mus=$('mus');let musSrc=false;
 function musicInit(){const a=ac();if(a&&!musSrc){try{const s=a.createMediaElementSource(mus);MG=a.createGain();MG.gain.value=1;s.connect(MG);MG.connect(a.destination);musSrc=true;}catch(e){}}}
-function musVol(v,s){if(MG&&AC){MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(v,AC.currentTime,s||.25);}else{try{mus.volume=v}catch(e){}}}
+function musVol(v,s){if(window.M2ON)return mus2Vol(v,s);if(MG&&AC){MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(v,AC.currentTime,s||.25);}else{try{mus.volume=v}catch(e){}}}
+/* Zweites Lied („Roses“) als eigenes Element: beim Start-Tippen freigeschaltet, damit iOS es später ohne Tippen abspielt */
+const mus2=$('mus2');let MG2=null;
+function mus2Init(){const a=ac();if(a&&!MG2){try{const s=a.createMediaElementSource(mus2);MG2=a.createGain();MG2.gain.value=0;s.connect(MG2);MG2.connect(a.destination);}catch(e){}}
+  try{mus2.muted=true;const p=mus2.play();const stop=()=>{try{mus2.pause();mus2.currentTime=10;}catch(e){}mus2.muted=false;};if(p)p.then(stop).catch(()=>{mus2.muted=false;});else stop();}catch(e){}}
+function mus2Vol(v,s){if(MG2&&AC){MG2.gain.cancelScheduledValues(AC.currentTime);MG2.gain.setTargetAtTime(v,AC.currentTime,s||.25);}else{try{mus2.volume=v}catch(e){}}}
+function toRoses(){if(window.M2ON)return;window.KEEPMUS=true;
+  if(MG&&AC){MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(0,AC.currentTime,.35);}
+  try{mus2.muted=false;if(mus2.currentTime<9||mus2.currentTime>12)mus2.currentTime=10;}catch(e){}
+  try{const p=mus2.play();if(p)p.catch(()=>{});}catch(e){}
+  window.M2ON=true;mus2Vol(1,.4);setTimeout(()=>{try{mus.pause()}catch(e){}},1800);}
 function duck(on){musVol(on?.12:1,.15);}
 
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
@@ -69,7 +79,8 @@ D.forEach(d=>{const i=new Image();i.src=still(d);});
 let started=false,motionOK=false;
 $('start').addEventListener('click',()=>{if(started)return;started=true;
   try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(r=>{motionOK=r==='granted';}).catch(()=>{});}else motionOK=!!window.DeviceMotionEvent;}catch(e){}
-  ac();musicInit();loadSfx();tone(880,.4,.05);vib(20);
+  window.M2ON=false;window.KEEPMUS=false;try{if(MG2)MG2.gain.value=0;}catch(e){}
+  ac();musicInit();mus2Init();loadSfx();tone(880,.4,.05);vib(20);
   try{mus.currentTime=0;musVol(1,.01);const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}
   runFlow();});
 
@@ -166,7 +177,7 @@ async function runWait(){const w=$('wait');['w1','w2','w3','w4'].forEach(i=>$(i)
   const c=$('crt');c.style.transition='none';c.style.opacity=0;c.classList.remove('on');void c.offsetWidth;c.style.transition='opacity .5s';c.style.opacity=1;await wait(550);}
 
 /* ---------- Live-Vorschauen in der Story ---------- */
-const LIVE={},LIVEDUR={1:2900,8:5600,15:1900,20:2600,16:6200,23:5200,11:4600,12:3000,17:11800,18:8200};
+const LIVE={},LIVEDUR={1:2900,7:1500,8:5600,15:1900,20:2600,16:6200,23:5200,11:4600,12:3000,17:11800,18:8200};
 LIVE[1]=(card,alive)=>{card.style.background='#fff3f3';card.innerHTML=`<div style="position:absolute;left:6%;width:88%;top:50%;transform:translateY(-50%)"><img src="voucher.png" style="width:100%;display:block"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>`;
   const cv=card.querySelector('canvas');requestAnimationFrame(()=>{const r=cv.getBoundingClientRect(),k=2;cv.width=r.width*k;cv.height=r.height*k;const g=cv.getContext('2d');g.scale(k,k);const W=r.width,H=r.height;
     g.fillStyle='#fff3f3';g.fillRect(0,0,W,H);
