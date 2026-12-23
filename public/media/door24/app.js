@@ -83,7 +83,7 @@ let si=0,stT=0,paused=false,raf=0,DUR=3400,curDur=3400,inScene=false,seqTok=0,sk
 const HAND='<svg class="hand" viewBox="0 0 24 24"><path fill="#000" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 6-5.5 6h-1.2c-1.7 0-3.2-.8-4.2-2.1L5 14.6a1.4 1.4 0 0 1 2.1-1.8L9 14.5z"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function buildBars(){$('bars').innerHTML=D.map(()=>'<i><b></b></i>').join('');}
-function setSlide(i){i=clamp(i,0,D.length-1);si=i;adv=false;const d=D[i];const card=$('card');
+function setSlide(i){if(SFXG)SFXG.gain.value=0;i=clamp(i,0,D.length-1);si=i;adv=false;const d=D[i];const card=$('card');
   [...$('bars').children].forEach((b,k)=>b.firstChild.style.width=k<i?'100%':'0');
   card.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
   card.classList.remove('in','go');void card.offsetWidth;
@@ -96,7 +96,7 @@ function setSlide(i){i=clamp(i,0,D.length-1);si=i;adv=false;const d=D[i];const c
   cap.innerHTML=`<div class="d">Türchen ${d[0]} · ${d[0]}. Dezember</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
   const v=card.querySelector('video');if(v){v.loop=false;v.play().catch(()=>{});}
   if(d[3]==='v'&&window.onVideoSlide)onVideoSlide(d);else if(window.offVideoSlide)offVideoSlide();
-  sfx('whoosh',.22,1.25);tone(1320,.12,.02);stT=pnow();}
+  stT=pnow();}
 function loop(){if(!paused&&!inScene){const p=Math.max(0,(pnow()-stT)/curDur);const b=$('bars').children[si];if(b)b.firstChild.style.width=Math.min(100,p*100)+'%';if(p>=1)next();}raf=requestAnimationFrame(loop);}
 function next(){if(adv||inScene)return;const day=D[si][0];
   if(SCENE_AFTER[day]&&!sceneDone[day]){runScene(SCENE_AFTER[day],++seqTok,day);return;}
@@ -111,7 +111,7 @@ function runStories(){show('story');buildBars();setSlide(0);if(!raf)raf=requestA
 /* Szenen (vollbild, zum Mitmachen) */
 let CAM=null;function stopCam(){try{CAM&&CAM.getTracks().forEach(t=>t.stop());}catch(e){}CAM=null;}
 const SCN={5:['Szene 1','Schüttel die Schneekugel'],12:['Szene 2','Photobooth'],20:['Szene 3','Revanche: Air Hockey'],last:['Türchen 24','Mein Peilsender']};
-function runScene(day,tok,from){inScene=true;paused=false;adv=false;const sc=$('scene');sc.innerHTML='';const L=document.createElement('div');L.className='act';sc.appendChild(L);
+function runScene(day,tok,from){if(SFXG)SFXG.gain.value=1;inScene=true;paused=false;adv=false;const sc=$('scene');sc.innerHTML='';const L=document.createElement('div');L.className='act';sc.appendChild(L);
   const t=SCN[day];const st=el(`<div class="stitle" style="color:${day===12?'#1c1c1e':'#fff'}"><small>${t[0]}</small><b>${t[1]}</b></div>`);sc.appendChild(st);
   const p2=el('<div class="pill2"></div>');sc.appendChild(p2);
   sc.classList.add('on');sfx('whoosh',.5,.9);
@@ -137,12 +137,12 @@ async function runStats(){cleanupCard();show('stats');duck(false);await wait(500
   await wait(2600);runOff();}
 
 /* ---------- Abschalten ---------- */
-async function runOff(){const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[0]}" style="background-image:url(${still(d)})"></div>`).join('')+'<div class="t24">24</div>';
+async function runOff(){if(SFXG)SFXG.gain.value=1;const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[0]}" style="background-image:url(${still(d)})"></div>`).join('')+'<div class="t24">24</div>';
   show('off');const q=$('offq');q.style.opacity=1;q.textContent='Und jetzt?';thunk();await wait(1300);
   q.style.opacity=0;await wait(350);q.textContent='Jetzt braucht’s keinen Kalender mehr.';q.style.opacity=1;
   musVol(0,1.2);await wait(900);
   const tiles=[...m.children].slice(0,23);
-  for(let i=0;i<tiles.length;i++){tiles[i].classList.add('offd');thunk();await wait(Math.max(45,110-i*4));}
+  for(let i=0;i<tiles.length;i++){tiles[i].classList.add('offd');await wait(Math.max(45,110-i*4));}
   await wait(400);q.style.opacity=0;await wait(300);
   q.textContent='Ab jetzt zählt nur noch eins.';q.style.opacity=1;beat();await wait(1500);
   const t=m.lastChild;const r=t.getBoundingClientRect();t.style.transform=`translate(${innerWidth/2-r.left-r.width/2}px,${innerHeight/2-r.top-r.height/2}px) scale(${Math.max(innerWidth/r.width,innerHeight/r.height)*1.2})`;

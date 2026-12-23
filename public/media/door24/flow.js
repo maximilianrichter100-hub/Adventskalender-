@@ -49,9 +49,9 @@ function tapOnce(el){return new Promise(r=>{const f=()=>{el.removeEventListener(
 
 /* Tage-Zähler */
 async function runCount(){show('count');const n=$('cn'),l=$('cl');n.textContent='1';l.textContent='Tage';l.style.opacity=0;
-  for(let i=1;i<=23;i++){n.textContent=i;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');tone(600+i*28,.05,.04,'square');await wait(i<4?260:Math.max(55,170-i*7));}
-  thunk();l.textContent='Tage sind schon rum.';l.style.opacity=1;await wait(1500);
-  l.style.opacity=0;await wait(250);n.textContent='1';n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');beat();l.textContent='bleibt noch. Und so fing alles an:';l.style.opacity=1;await wait(1800);}
+  for(let i=1;i<=23;i++){n.textContent=i;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');await wait(i<4?260:Math.max(55,170-i*7));}
+  l.textContent='Tage sind schon rum.';l.style.opacity=1;await wait(1500);
+  l.style.opacity=0;await wait(250);n.textContent='1';n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');l.textContent='bleibt noch. Und so fing alles an:';l.style.opacity=1;await wait(1800);}
 
 /* Intro-Film: Warum es den Kalender gibt */
 function runIntroFilm(){return new Promise(res=>{show('story');buildBars();$('bars').style.opacity=0;const card=$('card');card.classList.remove('in','go');void card.offsetWidth;
@@ -102,7 +102,7 @@ async function runFlow(){
   await playDays([13,14,15,16,17,18,19,20]);
   await scene(20,20);
   await playDays([21,22,23]);
-  cleanupCard();runOff();}
+  cleanupCard();await runFotobox();runOff();}
 
 /* ---------- Nach dem „Vorbei.“ ---------- */
 async function runAfter(){const c=$('crt');c.style.transition='opacity .6s';c.style.opacity=0;
@@ -151,3 +151,13 @@ window.onVideoSlide=d=>{const a=ac();const n=d[4];try{vSrc&&vSrc.stop();}catch(e
   const b=VBUF[n];if(!a||!b||b==='load')return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1;s.connect(g);g.connect(a.destination);
   const v=$('card').querySelector('video');try{if(v)v.currentTime=0;}catch(e){}s.start();vSrc=s;musVol(.28,.2);vT=setTimeout(()=>musVol(1,.6),4600);};
 window.offVideoSlide=()=>{try{vSrc&&vSrc.stop();}catch(e){}vSrc=null;clearTimeout(vT);musVol(1,.4);};
+
+/* ---------- Fotobox-Special: 24 Stunden davor ---------- */
+async function runFotobox(){const st=$('fbstrip'),cnt=$('fbcnt'),lab=$('fbl');st.classList.remove('out');st.querySelectorAll('.fbf').forEach(x=>x.classList.remove('dev'));lab.classList.remove('on');
+  show('fbx');if(SFXG)SFXG.gain.value=1;await wait(900);
+  for(const n of[3,2,1]){cnt.textContent=n;cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');await wait(520);}
+  cnt.textContent='';const fl=$('flash');fl.className='flash';void fl.offsetWidth;fl.className='flash on';$('fbx').appendChild(fl);noise(.12,4000,.22);
+  await wait(500);st.classList.add('out');noise(2.2,1200,.04,'bandpass');
+  await wait(1700);const fr=st.querySelectorAll('.fbf');fr[0].classList.add('dev');await wait(900);fr[1].classList.add('dev');
+  await wait(1000);lab.textContent='Gestern Abend bei mir: Koffer gepackt, Türchen fertig gebaut.';lab.classList.add('on');
+  await wait(3800);$('story').appendChild(fl);}
