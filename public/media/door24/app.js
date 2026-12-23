@@ -30,9 +30,12 @@ function mus2Init(){const a=ac();if(!a)return;if(!MG2){MG2=a.createGain();MG2.ga
   if(!RB){RB='load';fetch('m/roses10.mp3').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b,d=>RB=d,()=>{RB=null;})).catch(()=>{RB=null;});}
   try{const p=mus2.play();const stop=()=>{try{mus2.pause();mus2.currentTime=10;}catch(e){}};if(p)p.then(stop).catch(()=>{});else stop();}catch(e){}}
 function mus2Vol(v,s){if(MG2&&AC){MG2.gain.cancelScheduledValues(AC.currentTime);MG2.gain.setTargetAtTime(v,AC.currentTime,s||.25);}else{try{mus2.volume=v}catch(e){}}}
+/* Position im Original-Song (Sekunden) und Springen mit kurzem Überblenden */
+function rosesPos(){if(!window.M2ON)return -1;if(RSRC&&RB&&AC){return 10+((AC.currentTime-RST+ROFF)%RB.duration);}try{return mus2.paused?-1:mus2.currentTime;}catch(e){return -1;}}
+function rosesSeek(t){if(!window.M2ON)return;mus2Vol(0,.12);setTimeout(()=>{if(RSRC&&RB&&AC){try{RSRC.stop();}catch(e){}const s=AC.createBufferSource();s.buffer=RB;s.loop=true;s.connect(MG2);const off=Math.max(0,t-10);s.start(0,off);RSRC=s;window.RST=AC.currentTime;window.ROFF=off;}else{try{mus2.currentTime=t;}catch(e){}}mus2Vol(1,.15);},420);}
 function toRoses(){if(window.M2ON)return;window.KEEPMUS=true;const a=ac();try{if(a&&a.state!=='running')a.resume();}catch(e){}
   if(MG&&AC){MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(0,AC.currentTime,.35);}
-  if(a&&RB&&RB!=='load'){try{RSRC=a.createBufferSource();RSRC.buffer=RB;RSRC.loop=true;RSRC.connect(MG2);RSRC.start();}catch(e){RSRC=null;}}
+  if(a&&RB&&RB!=='load'){try{RSRC=a.createBufferSource();RSRC.buffer=RB;RSRC.loop=true;RSRC.connect(MG2);RSRC.start();window.RST=a.currentTime;window.ROFF=0;}catch(e){RSRC=null;}}
   if(!RSRC){try{if(mus2.currentTime<9||mus2.currentTime>12)mus2.currentTime=10;const p=mus2.play();if(p)p.catch(()=>{});}catch(e){}}
   window.M2ON=true;mus2Vol(1,.4);setTimeout(()=>{try{mus.pause()}catch(e){}},1800);}
 function duck(on){musVol(on?.12:1,.15);}

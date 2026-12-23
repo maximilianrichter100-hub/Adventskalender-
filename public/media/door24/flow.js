@@ -159,7 +159,7 @@ async function runFotobox(){const st=$('fbstrip'),cnt=$('fbcnt'),lab=$('fbl');
   cnt.textContent='';const fl=$('flash');fl.className='flash';void fl.offsetWidth;fl.className='flash on';$('fbx').appendChild(fl);noise(.12,4000,.22);
   await wait(400);st.classList.add('out');toRoses();
   await wait(2300);st.querySelectorAll('.fbf').forEach(x=>x.classList.add('dev'));
-  await wait(1100);lab.textContent='Links: ich, 24 Stunden davor. Rechts: du, heute.';lab.classList.add('on');
+  await wait(900);
   const nx=$('fbnext');nx.classList.add('on');await new Promise(r=>{nx.onclick=()=>{tone(660,.06,.04);r();};});nx.classList.remove('on');$('story').appendChild(fl);}
 
 /* ---------- Florida-Video mit den Affen, ab hier läuft „Roses“ ---------- */
