@@ -360,13 +360,13 @@ ACTS[5]=h=>{if(window.parent===window)return ACTS.snowLocal(h);let ack=false;
 
 /* Finale – Peilsender: Das letzte Türchen ist ein Live-Tracker */
 ACTS.last=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 46%,#06240f,#000 75%)';
-  const W=L.clientWidth,H=L.clientHeight,S=Math.min(W*.86,H*.5);
-  const box=el(`<div style="position:absolute;left:50%;top:44%;width:${S}px;height:${S}px;margin:-${S/2}px 0 0 -${S/2}px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #30d15855,0 0 60px #30d15833 inset">
+  const W=L.clientWidth,H=L.clientHeight,S=Math.min(W*.8,H*.4);
+  const box=el(`<div style="position:absolute;left:50%;top:36%;width:${S}px;height:${S}px;margin:-${S/2}px 0 0 -${S/2}px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #30d15855,0 0 60px #30d15833 inset">
     <canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>`);L.appendChild(box);
-  const info=el(`<div style="position:absolute;left:0;right:0;top:calc(44% + ${S/2+18}px);text-align:center;font-family:ui-monospace,Menlo,monospace;color:#30d158">
-    <div class="st" style="font-size:13px;letter-spacing:.18em">PEILSENDER BEREIT</div><div class="sg" style="margin:10px auto 0;width:180px;height:6px;border-radius:3px;background:#30d15822;overflow:hidden"><i style="display:block;height:100%;width:0;background:#30d158;transition:width .3s"></i></div>
+  const info=el(`<div style="position:absolute;left:0;right:0;top:calc(36% + ${S/2+14}px);text-align:center;font-family:ui-monospace,Menlo,monospace;color:#30d158">
+    <div class="pst" style="font-size:13px;letter-spacing:.18em">PEILSENDER BEREIT</div><div class="sg" style="margin:10px auto 0;width:180px;height:6px;border-radius:3px;background:#30d15822;overflow:hidden"><i style="display:block;height:100%;width:0;background:#30d158;transition:width .3s"></i></div>
     <div class="co" style="font-size:12px;margin-top:10px;opacity:.7">—</div></div>`);L.appendChild(info);
-  const btn=el(`<div style="position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px;border-radius:50%;background:#30d158;color:#00210a;display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:.06em;text-align:center;line-height:1.1;box-shadow:0 0 0 10px #30d15833,0 0 40px #30d158aa;animation:brt 1.3s infinite;z-index:3">SENDER<br>AN</div>`);L.appendChild(btn);
+  const btn=el(`<div style="position:absolute;left:50%;top:36%;width:96px;height:96px;margin:-48px;border-radius:50%;background:#30d158;color:#00210a;display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:.06em;text-align:center;line-height:1.1;box-shadow:0 0 0 10px #30d15833,0 0 40px #30d158aa;animation:brt 1.3s infinite;z-index:3">SENDER<br>AN</div>`);L.appendChild(btn);
   const c=box.querySelector('canvas'),k=2;c.width=S*k;c.height=S*k;const g=c.getContext('2d');g.scale(k,k);
   let on=false,t0=0,lock=false,ping=0,blip={a:-.6,r:.62};
   const draw=()=>{if(!h.alive())return;const n=pnow();g.clearRect(0,0,S,S);const cx=S/2,cy=S/2;
@@ -383,7 +383,7 @@ ACTS.last=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 46%,#
       if(lock){g.strokeStyle=`rgba(255,59,48,${1-(n%1200)/1200})`;g.lineWidth=2;g.beginPath();g.arc(bx,by,9+(n%1200)/1200*30,0,7);g.stroke();
         g.fillStyle='#fff';g.font='700 13px -apple-system,Helvetica';g.textAlign='center';g.fillText('MAXI',bx,by-16);}}
     requestAnimationFrame(draw);};draw();
-  const st=info.querySelector('.st'),sg=info.querySelector('.sg i'),co=info.querySelector('.co');
+  const st=info.querySelector('.pst'),sg=info.querySelector('.sg i'),co=info.querySelector('.co');
   const typeTo=(el,txt)=>{el.textContent='';let i=0;const f=()=>{if(i<=txt.length){el.textContent=txt.slice(0,i++);if(i%2)tone(2200,.015,.02,'square');setTimeout(f,28);}};f();};
   tap(btn,async()=>{if(on)return;on=true;t0=pnow();btn.style.transition='all .5s';btn.style.transform='scale(0)';btn.style.opacity=0;noise(.6,800,.2,'lowpass');beat();vib(30);
     h.hint('Suche läuft …');typeTo(st,'SUCHE SIGNAL …');sg.style.width='20%';await wait(1500);if(!h.alive())return;
