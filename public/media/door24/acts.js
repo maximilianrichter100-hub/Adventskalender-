@@ -119,7 +119,7 @@ ACTS[10]=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 45%,#4
   const wh=wrap.querySelector('.wh');let ang=0,spinning=false,sy;
   const spin=(pow)=>{if(spinning)return;spinning=true;const target=ang+360*(4+pow*3)+Math.random()*360;const t0=pnow(),dur=3600,a0=ang;let lastSeg=-1;
     const f=()=>{const p=clamp((pnow()-t0)/dur,0,1),e=1-Math.pow(1-p,4);ang=a0+(target-a0)*e;wh.style.transform=`rotate(${ang}deg)`;const s=Math.floor(((ang%360)+360)%360/36);if(s!==lastSeg){lastSeg=s;tone(1800,.03,.04,'square');}
-      if(p<1)requestAnimationFrame(f);else{const k=1+Math.floor(Math.random()*10);const st=el(`<img src="${IMG('stickers/s'+k+'.png')}" class="pop" style="position:absolute;left:25%;width:50%;top:28%;filter:drop-shadow(0 10px 20px #0009);z-index:4">`);L.appendChild(st);sfx('star',.8);confetti(L,60);h.done('Neuer Sticker!');}};requestAnimationFrame(f);};
+      if(p<1)requestAnimationFrame(f);else{const k=window.FIXST||1+Math.floor(Math.random()*10);const st=el(`<img src="${IMG('stickers/s'+k+'.png')}" class="pop" style="position:absolute;left:25%;width:50%;top:28%;filter:drop-shadow(0 10px 20px #0009);z-index:4">`);L.appendChild(st);sfx('star',.8);confetti(L,60);h.done('Neuer Sticker!');}};requestAnimationFrame(f);};
   drag(wrap,{down:e=>{sy=e.clientY;},up:e=>{spin(clamp(Math.abs(e.clientY-sy)/200,0,1));}});
   h.hint('Am Rad drehen');};
 

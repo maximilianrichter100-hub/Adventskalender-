@@ -8,7 +8,7 @@ function toRoar(cue){roarInit();try{roar.currentTime=cue;const p=roar.play();if(
 function toHide(){try{const p=mus.play();if(p)p.catch(()=>{});}catch(e){}musVol(1,.5);roarVol(0,.5);setTimeout(()=>{try{roar.pause()}catch(e){}},2200);}
 
 /* ---------- Auto-Abspielen der eigenen Mini-Animationen ---------- */
-const AUTO={},AUTODUR={15:3000,20:3000,2:4200,3:8200,9:5000,13:4200,22:4200,4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
+const AUTO={},AUTODUR={7:2000,13:2600,15:3000,20:3000,2:4200,3:8200,9:5000,22:4200,4:3600,6:3600,10:5600,14:3800,16:4200,19:3800,21:3600,23:3800};
 function pe(el,type,x,y){try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'}));}catch(e){}}
 function ctr(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy];}
 async function swipe(el,x0,y0,x1,y1,ms=420,n=12){pe(el,'pointerdown',x0,y0);for(let i=1;i<=n;i++){await wait(ms/n);pe(el,'pointermove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);}pe(el,'pointerup',x1,y1);}
@@ -21,10 +21,10 @@ function runAuto(day,card,alive){const L=document.createElement('div');L.classNa
 AUTO[4]=(L,at)=>{at(500,()=>clickEl(L.querySelectorAll('#items>div')[0]));at(1100,()=>clickEl(L.querySelectorAll('#items>div')[1]));};
 AUTO[6]=(L,at)=>{at(700,()=>clickEl(L.querySelector('.door').parentNode.parentNode.children[1]));};
 AUTO[7]=(L,at)=>{at(300,()=>{const c=L.lastElementChild;const r=c.getBoundingClientRect();swipe(c,r.left+20,r.top+40,r.right-20,r.bottom-60,900,20).then(()=>swipe(c,r.right-30,r.top+60,r.left+30,r.bottom-40,900,20));});};
-AUTO[8]=(L,at)=>{at(900,()=>{const st=L.querySelector('.stub');const[x,y]=ctr(st);swipe(st,x,y,x,y+170,450,10);});};
+AUTO.x8=(L,at)=>{at(900,()=>{const st=L.querySelector('.stub');const[x,y]=ctr(st);swipe(st,x,y,x,y+170,450,10);});};
 AUTO[10]=(L,at)=>{at(500,()=>{const w=L.querySelector('.wh').parentNode;const[x,y]=ctr(w,.5,.35);swipe(w,x,y,x,y+170,250,6);});};
-window.FIXQ=['Zum Glück sind die 24 Tage jetzt vorbei.','Dein Maxi'];
-AUTO[11]=(L,at)=>{const ck=()=>L.children[0];at(500,()=>clickEl(ck()));at(800,()=>clickEl(ck()));at(1100,()=>clickEl(ck()));};
+window.FIXST=9;window.FIXQ=['Zum Glück sind die 24 Tage jetzt vorbei.','Dein Maxi'];
+AUTO.x11=(L,at)=>{const ck=()=>L.children[0];at(500,()=>clickEl(ck()));at(800,()=>clickEl(ck()));at(1100,()=>clickEl(ck()));};
 AUTO[14]=(L,at)=>{at(1300,()=>clickEl([...L.querySelectorAll('.op>div')].find(d=>d.textContent==='Pizza')));};
 AUTO.x15=(L,at)=>{const o=i=>L.lastElementChild.children[i];at(500,()=>clickEl(o(0)));at(850,()=>clickEl(o(1)));at(1200,()=>clickEl(o(2)));};
 AUTO[16]=(L,at)=>{at(900,()=>clickEl(L.lastElementChild));};

@@ -260,3 +260,4 @@ img{-webkit-user-drag:none;user-select:none}
 .fbrow .fbf img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
 .fbt{text-align:center;font:800 15px Georgia,'Times New Roman',serif;color:#1c1c3a;letter-spacing:.02em;margin-top:8px}
 .fbstrip .fbd{color:#4a4a5a;margin-top:2px}
+@keyframes mIn{from{opacity:0;transform:scale(.6) translateY(10px)}}
