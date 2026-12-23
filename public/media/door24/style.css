@@ -253,3 +253,10 @@ img{-webkit-user-drag:none;user-select:none}
 .fbl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;font-size:18px;font-weight:700;opacity:0;transition:opacity .8s;padding:0 30px}
 .fbl.on{opacity:1}
 .fbcnt.pop{animation:cnp .3s cubic-bezier(.2,1.6,.4,1)}
+
+.fbstrip{background:#f7a8c0 !important;padding:8px 8px 10px !important}
+.fbrow{display:flex;gap:6px;margin-bottom:6px}
+.fbrow .fbf{flex:1;margin:0;aspect-ratio:4/5}
+.fbrow .fbf img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.fbt{text-align:center;font:800 15px Georgia,'Times New Roman',serif;color:#1c1c3a;letter-spacing:.02em;margin-top:8px}
+.fbstrip .fbd{color:#4a4a5a;margin-top:2px}

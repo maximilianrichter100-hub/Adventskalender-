@@ -417,3 +417,27 @@ ACTS[20]=h=>{const{L}=h;L.style.background='radial-gradient(circle at 50% 50%,#1
     up:()=>{if(!d0||state!=='aim'){d0=null;return;}const dx=d0.cx-d0.sx,dy=d0.cy-d0.sy;d0=null;const m=Math.hypot(dx,dy);if(m<15)return;
       const s=Math.min(20,m/7+8);pk.vx=dx/m*s;pk.vy=dy/m*s;if(pk.vy>-4)pk.vy=-6;state='fly';thunk();}});
   h.hint('Nach oben wischen – ab ins Tor!');};
+
+/* Szene 2 – Photobooth: erst unser Streifen, dann zwei neue Fotos von ihr */
+window.HER=[];
+ACTS[12]=h=>{const{L}=h;L.style.background='#f7a8c0';L.style.color='#1c1c1e';
+  const old=el(`<div style="position:absolute;left:50%;top:15%;bottom:18%;transform:translateX(-50%) rotate(-2deg);transition:all .7s cubic-bezier(.5,0,.2,1);box-shadow:0 20px 50px #0005"><img src="strip_old.jpg" style="height:100%;display:block"></div>`);L.appendChild(old);
+  const box=el(`<div style="position:absolute;left:7%;right:7%;top:15%;opacity:0;transition:opacity .5s;pointer-events:none">
+    <div style="text-align:center;font:800 13px -apple-system,Helvetica;letter-spacing:.18em;color:#7a1033">JETZT ZWEI NEUE – NUR DU</div>
+    <div class="fr" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;background:#fff;padding:10px;border-radius:6px;box-shadow:0 14px 34px #0004">
+     <div class="f" style="aspect-ratio:4/5;background:#eee;position:relative;overflow:hidden"></div><div class="f" style="aspect-ratio:4/5;background:#eee;position:relative;overflow:hidden"></div></div></div>`);L.appendChild(box);
+  const fr=box.querySelectorAll('.f');requestAnimationFrame(()=>{const H=L.clientHeight*.62;fr.forEach(f=>{f.style.height=(H/2-20)+'px';f.style.aspectRatio='auto';});});
+  const cnt=el(`<div style="position:absolute;inset:0;display:grid;place-items:center;font:800 110px -apple-system,Helvetica;color:#fff;text-shadow:0 6px 30px #0009;pointer-events:none;z-index:5"></div>`);L.appendChild(cnt);
+  const btn=el(`<div style="position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:#ff3b30;box-shadow:0 6px 20px #0004;opacity:0;transition:opacity .4s;pointer-events:none"></div>`);L.appendChild(btn);
+  setTimeout(()=>{if(!h.alive())return;old.style.transform='translateX(-50%) translateY(-120%) rotate(-8deg)';old.style.opacity=0;box.style.opacity=1;btn.style.opacity=1;btn.style.pointerEvents='auto';h.hint('Auslöser drücken');},2600);
+  let busy=false;
+  tap(btn,async()=>{if(busy)return;busy=true;btn.style.opacity=.4;let st=null;
+    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:720,height:900},audio:false});CAM=st;}catch(e){st=null;}if(!h.alive()){stopCam();return;}
+    const shoot=async(frame,k)=>{let v=null;if(st){v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)';frame.innerHTML='';frame.appendChild(v);try{await v.play();}catch(e){}}
+      for(const n of[3,2,1]){cnt.textContent=n;cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');tone(880,.12,.06);await wait(750);}cnt.textContent='';
+      $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');noise(.12,4000,.25);
+      let url;if(st&&v){const c=document.createElement('canvas');const vw=v.videoWidth||480,vh=v.videoHeight||600;const tw=vw,th=Math.min(vh,vw*5/4);c.width=tw;c.height=th;const g=c.getContext('2d');g.translate(tw,0);g.scale(-1,1);g.drawImage(v,0,(vh-th)/2,tw,th,0,0,tw,th);url=c.toDataURL('image/jpeg',.85);}
+      else url=null;HER[k]=url;
+      frame.innerHTML=url?`<img src="${url}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;display:grid;place-items:center;font:600 13px -apple-system;color:#999">ohne Kamera</div>`;};
+    await shoot(fr[0],0);if(!h.alive()){stopCam();return;}await wait(400);await shoot(fr[1],1);stopCam();btn.style.display='none';
+    h.done(HER[0]?'Gespeichert – kommt am Ende in den Streifen':'Ohne Kamera – dann eben unser alter Streifen',2600);});};

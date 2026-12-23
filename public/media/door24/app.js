@@ -105,7 +105,7 @@ function prev(){if(inScene)return;setSlide(si>0?si-1:0);}
 const sceneDone={};
 let pdT=0,pdX=0;
 $('story').addEventListener('pointerdown',e=>{if(inScene)return;pdT=pnow();pdX=e.clientX;paused=true;});
-$('story').addEventListener('pointerup',e=>{if(inScene)return;const held=pnow()-pdT;paused=false;if(held<250&&pdX>innerWidth*.3&&window.skipNow)skipNow();});
+$('story').addEventListener('pointerup',e=>{if(inScene)return;paused=false;});
 function runStories(){show('story');buildBars();setSlide(0);if(!raf)raf=requestAnimationFrame(loop);}
 
 /* Szenen (vollbild, zum Mitmachen) */
@@ -140,7 +140,7 @@ async function runStats(){cleanupCard();show('stats');duck(false);await wait(500
 async function runOff(){if(SFXG)SFXG.gain.value=1;const m=$('mos');m.innerHTML=D.map(d=>`<div data-n="${d[0]}" style="background-image:url(${still(d)})"></div>`).join('')+'<div class="t24">24</div>';
   show('off');const q=$('offq');q.style.opacity=1;q.textContent='Und jetzt?';thunk();await wait(1300);
   q.style.opacity=0;await wait(350);q.textContent='Jetzt braucht’s keinen Kalender mehr.';q.style.opacity=1;
-  musVol(0,1.2);await wait(900);
+  if(!window.KEEPMUS)musVol(0,1.2);await wait(900);
   const tiles=[...m.children].slice(0,23);
   for(let i=0;i<tiles.length;i++){tiles[i].classList.add('offd');await wait(Math.max(45,110-i*4));}
   await wait(400);q.style.opacity=0;await wait(300);
@@ -148,7 +148,7 @@ async function runOff(){if(SFXG)SFXG.gain.value=1;const m=$('mos');m.innerHTML=D
   const t=m.lastChild;const r=t.getBoundingClientRect();t.style.transform=`translate(${innerWidth/2-r.left-r.width/2}px,${innerHeight/2-r.top-r.height/2}px) scale(${Math.max(innerWidth/r.width,innerHeight/r.height)*1.2})`;
   sfx('whoosh',.6,.8);await wait(700);
   $('crt').classList.add('on');await wait(500);
-  try{mus.pause()}catch(e){}
+  if(!window.KEEPMUS)try{mus.pause()}catch(e){}
   finishFinale();await runWait();if(window.runAfter){await runAfter();}else goHome(true);
   await wait(400);$('crt').classList.remove('on');$('crt').style.opacity=1;$('crt').style.transition='opacity 1s';requestAnimationFrame(()=>{$('crt').style.opacity=0;setTimeout(()=>{$('crt').style.transition='';$('crt').style.opacity='';},1100);});}
 
@@ -166,14 +166,20 @@ async function runWait(){const w=$('wait');['w1','w2','w3','w4'].forEach(i=>$(i)
   const c=$('crt');c.style.transition='none';c.style.opacity=0;c.classList.remove('on');void c.offsetWidth;c.style.transition='opacity .5s';c.style.opacity=1;await wait(550);}
 
 /* ---------- Live-Vorschauen in der Story ---------- */
-const LIVE={},LIVEDUR={1:3800,17:13500,18:8200};
-LIVE[1]=(card,alive)=>{card.style.background='#fff3f3';card.innerHTML=`<img src="voucher.png" style="position:absolute;left:6%;width:88%;top:50%;transform:translateY(-50%) scale(.7) rotate(-4deg);opacity:0;transition:all .7s cubic-bezier(.2,1.5,.4,1)">`;const im=card.querySelector('img');setTimeout(()=>{if(alive()){im.style.transform='translateY(-50%) rotate(-2deg)';im.style.opacity=1;}},250);};
+const LIVE={},LIVEDUR={1:3600,12:3000,17:14500,18:8200};
+LIVE[1]=(card,alive)=>{card.style.background='#fff3f3';card.innerHTML=`<div style="position:absolute;left:6%;width:88%;top:50%;transform:translateY(-50%)"><img src="voucher.png" style="width:100%;display:block"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>`;
+  const cv=card.querySelector('canvas');requestAnimationFrame(()=>{const r=cv.getBoundingClientRect(),k=2;cv.width=r.width*k;cv.height=r.height*k;const g=cv.getContext('2d');g.scale(k,k);const W=r.width,H=r.height;
+    const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#c9ccd3');gr.addColorStop(.5,'#f1f2f5');gr.addColorStop(1,'#aeb3bc');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#8e939b';g.font='800 18px -apple-system,Helvetica';g.textAlign='center';g.fillText('Rubbeln …',W/2,H/2+6);
+    g.globalCompositeOperation='destination-out';g.lineWidth=H*.32;g.lineCap='round';const N=7,t0=pnow(),dur=1700;let lp=null;
+    const step=()=>{if(!alive())return;const p=Math.min(1,(pnow()-t0)/dur);const u=p*N;const row=Math.floor(u),fx=u-row;const x=row%2?W*(1-fx):W*fx,y=H*(.08+row/(N-1)*.84);if(lp){g.beginPath();g.moveTo(lp[0],lp[1]);g.lineTo(x,y);g.stroke();}lp=[x,y];
+      if(p<1)requestAnimationFrame(step);else{cv.style.transition='opacity .4s';cv.style.opacity=0;}};setTimeout(step,250);});};
+LIVE[12]=(card)=>{card.style.background='#f7a8c0';card.innerHTML=`<div style="position:absolute;inset:4% 0;display:flex;justify-content:center"><img class="kb" src="strip_old.jpg" style="height:100%;box-shadow:0 10px 30px #0004"></div>`;};
 // 17 – Wer von uns beiden: „Wer ist der beste Mensch der Welt?“
-LIVE[17]=(card,alive)=>{const BOX={a_oben:[.0554,.054,.5086,1],m_oben:[.5023,.0723,.8961,1],a_unten:[.0554,.3311,.5091,1],m_wartet:[.5023,.3044,.9092,1]};
+const SIGNS17=(card,alive)=>{const BOX={a_oben:[.0554,.054,.5086,1],m_oben:[.5023,.0723,.8961,1],a_unten:[.0554,.3311,.5091,1],m_wartet:[.5023,.3044,.9092,1]};
   const SIGN={A:{cx:.2994,cy:.1252,w:.128,h:.117,r:7},M:{cx:.7969,cy:.142,w:.126,h:.12,r:-7}};
   card.style.background='#1a0d0d';
   card.innerHTML=`<div style="position:absolute;inset:0;background:url(wv_bg.jpg) center/cover;filter:blur(18px) brightness(.55);transform:scale(1.2)"></div>
-   <div class="wq" style="position:absolute;left:8%;right:8%;top:9%;background:#fff;color:#1c1c1e;border-radius:18px;padding:14px 12px;text-align:center;font-family:ui-rounded,'SF Pro Rounded',-apple-system;font-weight:800;font-size:calc(19px*var(--cs,1));line-height:1.2;box-shadow:0 10px 30px #0006;transform:scale(.6);opacity:0;transition:all .5s cubic-bezier(.2,1.5,.4,1)">Wer ist der beste<br>Mensch der Welt?</div>
+   <div class="wq" style="position:absolute;left:8%;right:8%;top:9%;background:#fff;color:#1c1c1e;border-radius:18px;padding:14px 12px;text-align:center;font-family:ui-rounded,'SF Pro Rounded',-apple-system;font-weight:800;font-size:calc(19px*var(--cs,1));line-height:1.2;box-shadow:0 10px 30px #0006;transform:scale(.6);opacity:0;transition:all .5s cubic-bezier(.2,1.5,.4,1)">Wer ist die Beste?</div>
    <div class="wst" style="position:absolute;left:-34%;right:-34%;top:29%;aspect-ratio:1752/1314;background:url(wv_bg.jpg) center/cover;transition:transform 2.2s ease-in"></div>
    <div class="wres" style="position:absolute;left:0;right:0;bottom:7%;text-align:center;font-family:ui-rounded,'SF Pro Rounded',-apple-system;font-weight:900;font-size:calc(34px*var(--cs,1));color:#fff;text-shadow:0 4px 20px #000a;opacity:0;transform:scale(1.6);transition:all .45s cubic-bezier(.2,1.5,.4,1)">Eindeutig.</div>`;
   card.style.setProperty('--cs',(card.getBoundingClientRect().width/300).toFixed(3));
@@ -188,12 +194,21 @@ LIVE[17]=(card,alive)=>{const BOX={a_oben:[.0554,.054,.5086,1],m_oben:[.5023,.07
   setTimeout(()=>{if(!alive())return;show('A','a_oben');show('M','m_oben');nm.A.style.opacity=1;nm.M.style.opacity=1;st.style.transition='transform .3s';st.style.transform='scale(1.02)';
     noise(.6,6000,.18,'highpass');cheer();confetti(card,120,['#ff3b30','#fff','#ffd60a','#34c759']);vib([40,40,40]);
     const r=card.querySelector('.wres');r.style.opacity=1;r.style.transform='none';},2650);
-  setTimeout(()=>{if(!alive())return;const ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;background:#0b0b0f;opacity:0;transition:opacity .5s;z-index:5;padding:9% 7%;display:flex;flex-direction:column;font-family:-apple-system,Helvetica';card.appendChild(ov);
-    ov.innerHTML=`<div style="text-align:center"><div style="font-size:calc(11px*var(--cs,1));font-weight:700;letter-spacing:.2em;color:#ffffff80">IHR ERGEBNIS</div><div style="font-size:calc(52px*var(--cs,1));font-weight:800;letter-spacing:-.05em;line-height:1">15<span style="font-size:.45em;color:#ffffff80"> / 20</span></div><div style="font-size:calc(14px*var(--cs,1));font-weight:700;margin-top:4px">gleich · 4er-Serie · Perfektes Team</div></div>
-    <div style="font-size:calc(11px*var(--cs,1));font-weight:700;letter-spacing:.16em;color:#ff9f0a;margin:8% 0 3%;text-align:center">… UND HAT FÜR DISKUSSIONEN GESORGT</div><div class="bb" style="display:flex;flex-direction:column;gap:6px"></div>`;
-    requestAnimationFrame(()=>ov.style.opacity=1);
-    const msgs=['bei manchen Fragen dachte ich mir: wie bitte 🥺','Ich kann auch kochen 👉👈','Und wo räumst du immer auf?','Und wie oft verfährst du dich mit Navi?','Und seit wann klaue ICH DIE BETTDECKE','I WISH'];
-    const bb=ov.querySelector('.bb');msgs.forEach((m,k)=>setTimeout(()=>{if(!alive())return;const d=document.createElement('div');d.textContent=m;d.style.cssText='align-self:flex-start;max-width:88%;background:#262628;color:#fff;border-radius:16px;padding:7px 11px;font-size:calc(13.5px*var(--cs,1));line-height:1.3;transform:scale(.6);opacity:0;transform-origin:left bottom;transition:all .35s cubic-bezier(.2,1.5,.4,1)';bb.appendChild(d);requestAnimationFrame(()=>{d.style.transform='none';d.style.opacity=1;});},900+k*700));},6200);};
+};
+LIVE[17]=(card,alive)=>{if(SFXG)SFXG.gain.value=1;card.style.background='#0b0b0f';card.style.setProperty('--cs',(card.getBoundingClientRect().width/300).toFixed(3));
+  card.innerHTML=`<div style="position:absolute;inset:0;display:flex;flex-direction:column;font-family:-apple-system,Helvetica">
+   <div style="display:flex;align-items:center;gap:8px;padding:9% 6% 4%;border-bottom:.5px solid #ffffff1f"><img src="../door17/av_a.jpg" style="width:calc(30px*var(--cs));height:calc(30px*var(--cs));border-radius:50%;object-fit:cover"><b style="font-size:calc(15px*var(--cs))">Angelina</b><span class="ty" style="font-size:calc(11px*var(--cs));color:#34c759;margin-left:auto;opacity:0">schreibt …</span></div>
+   <div class="res" style="margin:4% 6% 0;background:#1c1c1e;border-radius:14px;padding:3% 4%;text-align:center;opacity:0;transform:scale(.8);transition:all .4s cubic-bezier(.2,1.5,.4,1)"><div style="font-size:calc(11px*var(--cs));color:#ffffff80;letter-spacing:.12em;font-weight:700">WER VON UNS BEIDEN · ERGEBNIS</div><div style="font-size:calc(22px*var(--cs));font-weight:800;margin-top:2px">15 gleich · Perfektes Team</div></div>
+   <div class="bb" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:4% 5% 8%"></div></div>
+   <div class="disc" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#0b0b0fe6;opacity:0;transition:opacity .4s;font:800 calc(28px*var(--cs)) -apple-system,Helvetica;letter-spacing:-.03em;padding:0 10%">Hat für Diskussionen gesorgt.</div>`;
+  const msgs=['Damit hast es noch mal gerettet','bei manchen Fragen dachte ich mir wie bitte 🥺','Ich kann auch kochen 👉👈','Und wo räumst du immer auf','Und wie oft verfährst du dich mit navi','Und seit wann klaue ICH DIE BETTDECKE','I WISH'];
+  const bb=card.querySelector('.bb'),ty=card.querySelector('.ty');
+  const at=(ms,f)=>setTimeout(()=>{if(alive())f();},ms);
+  at(250,()=>{const r=card.querySelector('.res');r.style.opacity=1;r.style.transform='none';tone(1046,.15,.05);});
+  msgs.forEach((m,k)=>{const t=700+k*620;at(t-380,()=>{ty.style.opacity=1;for(let i=0;i<4;i++)setTimeout(()=>noise(.02,4500,.05,'highpass'),i*70);});
+    at(t,()=>{ty.style.opacity=0;const d=document.createElement('div');d.textContent=m;d.style.cssText='align-self:flex-start;max-width:86%;background:#262628;color:#fff;border-radius:16px 16px 16px 4px;padding:6px 10px;font-size:calc(13px*var(--cs));line-height:1.3;transform:scale(.5);opacity:0;transform-origin:left bottom;transition:all .3s cubic-bezier(.2,1.6,.4,1)';bb.appendChild(d);requestAnimationFrame(()=>{d.style.transform='none';d.style.opacity=1;});tone(1568,.06,.05);setTimeout(()=>tone(2093,.08,.04),60);vib(8);});});
+  at(5400,()=>{card.querySelector('.disc').style.opacity=1;thunk();});
+  at(7400,()=>{card.innerHTML='';card.style.background='#1a0d0d';SIGNS17(card,alive);});};
 // 18 – Puzzle: ich löse es für dich
 LIVE[18]=(card,alive)=>{const C=3,R=4,N=12;card.style.background='#fff4f4';
   card.innerHTML=`<div style="position:absolute;top:6%;left:0;right:0;text-align:center;color:#d0021b;font-family:'Snell Roundhand','Bradley Hand',cursive;font-size:calc(24px*var(--cs,1));line-height:1.15" class="pt">Zu knifflig?<br>Ich lös es für dich.</div>

@@ -8,7 +8,7 @@ function toRoar(cue){roarInit();try{roar.currentTime=cue;const p=roar.play();if(
 function toHide(){try{const p=mus.play();if(p)p.catch(()=>{});}catch(e){}musVol(1,.5);roarVol(0,.5);setTimeout(()=>{try{roar.pause()}catch(e){}},2200);}
 
 /* ---------- Auto-Abspielen der eigenen Mini-Animationen ---------- */
-const AUTO={},AUTODUR={2:4200,3:8200,9:4200,13:4200,22:4200,4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
+const AUTO={},AUTODUR={15:3000,20:3000,2:4200,3:8200,9:5000,13:4200,22:4200,4:3600,6:3600,7:3400,8:3600,10:5600,11:3800,14:3800,15:4000,16:4200,19:3800,21:3600,23:3800,20:4200};
 function pe(el,type,x,y){try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'}));}catch(e){}}
 function ctr(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy];}
 async function swipe(el,x0,y0,x1,y1,ms=420,n=12){pe(el,'pointerdown',x0,y0);for(let i=1;i<=n;i++){await wait(ms/n);pe(el,'pointermove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);}pe(el,'pointerup',x1,y1);}
@@ -26,12 +26,12 @@ AUTO[10]=(L,at)=>{at(500,()=>{const w=L.querySelector('.wh').parentNode;const[x,
 window.FIXQ=['Zum Glück sind die 24 Tage jetzt vorbei.','Dein Maxi'];
 AUTO[11]=(L,at)=>{const ck=()=>L.children[0];at(500,()=>clickEl(ck()));at(800,()=>clickEl(ck()));at(1100,()=>clickEl(ck()));};
 AUTO[14]=(L,at)=>{at(1300,()=>clickEl([...L.querySelectorAll('.op>div')].find(d=>d.textContent==='Pizza')));};
-AUTO[15]=(L,at)=>{const o=i=>L.lastElementChild.children[i];at(500,()=>clickEl(o(0)));at(850,()=>clickEl(o(1)));at(1200,()=>clickEl(o(2)));};
+AUTO.x15=(L,at)=>{const o=i=>L.lastElementChild.children[i];at(500,()=>clickEl(o(0)));at(850,()=>clickEl(o(1)));at(1200,()=>clickEl(o(2)));};
 AUTO[16]=(L,at)=>{at(900,()=>clickEl(L.lastElementChild));};
 AUTO[19]=(L,at)=>{const f=i=>L.lastElementChild.children[i];at(400,()=>clickEl(f(0)));at(700,()=>clickEl(f(1)));at(1000,()=>clickEl(f(2)));};
 AUTO[21]=(L,at)=>{at(1900,()=>{const c=L.lastElementChild;const[x,y]=ctr(c);swipe(c,x,y,x+240,y-20,420,10);});};
 AUTO[23]=(L,at)=>{for(let i=0;i<5;i++)at(500+i*240,()=>clickEl(L.querySelector('[style*="brt"]')));};
-AUTO[20]=()=>{};
+
 // 20 – kleines Rink: ein Schuss, Tor
 function AUTO20(h){const{L}=h;L.style.background='#e9f2fb';const c=document.createElement('canvas');L.appendChild(c);const r=L.getBoundingClientRect(),k=2,W=r.width,H=r.height;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
   const GW=W*.38;let pk={x:W*.35,y:H*.8},vx=W*.0042,vy=-H*.0105,mx=W/2,t0=pnow(),goal=false;const av=new Image();av.src='../ranking/maxi.png';const aa=new Image();aa.src='../ranking/angelina.png';
@@ -60,7 +60,7 @@ function runIntroFilm(){return new Promise(res=>{show('story');buildBars();$('ba
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;cap.innerHTML='<div class="d">1. Dezember</div><div class="h">Warum es diesen Kalender gibt</div><div class="x">So hat alles angefangen.</div>';cap.classList.add('in');
   const v=card.querySelector('video');let done=false;const fin=()=>{if(done)return;done=true;res();};
   v.addEventListener('ended',fin);v.play().catch(()=>{});setTimeout(fin,30000);
-  let pd=0;const st=$('story');const down=()=>{pd=pnow();};const up=e=>{if(pnow()-pd<250&&e.clientX>innerWidth*.3){st.removeEventListener('pointerup',up);fin();}};st.addEventListener('pointerdown',down);st.addEventListener('pointerup',up);});}
+  });}
 
 /* Normale Story-Abschnitte */
 var skipNow=null;
@@ -102,14 +102,10 @@ async function runFlow(){
   await playDays([13,14,15,16,17,18,19,20]);
   await scene(20,20);
   await playDays([21,22,23]);
-  cleanupCard();await runFotobox();runOff();}
+  cleanupCard();await runFotobox();await runFlorida();runOff();}
 
 /* ---------- Nach dem „Vorbei.“ ---------- */
 async function runAfter(){const c=$('crt');c.style.transition='opacity .6s';c.style.opacity=0;
-  // Video (falls vorhanden)
-  const ok=await fetch('rc/finale.mp4',{method:'HEAD'}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('video')).catch(()=>false);
-  if(ok){show('vid');const v=$('vidEl');v.src='rc/finale.mp4';v.muted=false;try{musVol(0,.2);roarVol(0,.2);await v.play();}catch(e){v.muted=true;v.play().catch(()=>{});}
-    await new Promise(r=>{v.onended=r;$('vidSkip').onclick=r;setTimeout(()=>$('vidSkip').classList.add('on'),4000);});try{v.pause()}catch(e){}}
   // Peilsender → Rubbellos mit Code → Code eingeben
   show('story');await scene('last','last');
   await runScratchCode();
@@ -144,20 +140,24 @@ window.lockedHome=async()=>{let ok=false;try{ok=sessionStorage.getItem('am-ok')=
 window.runAfter=runAfter;
 
 /* ---------- Videos: die ersten Sekunden mit Originalton, Musik leiser dahinter ---------- */
-const VIDS=['day3'],VBUF={};
+const VIDS=['day3','day9'],VBUF={};
 function loadVidAudio(n){const a=ac();if(!a||VBUF[n])return;VBUF[n]='load';fetch(`rc/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b,d=>VBUF[n]=d,()=>{VBUF[n]=null;})).catch(()=>{VBUF[n]=null;});}
 let vSrc=null,vT=0;
-window.onVideoSlide=d=>{const a=ac();const n=d[4];if(n!=='day3'){window.offVideoSlide();return;}try{vSrc&&vSrc.stop();}catch(e){}clearTimeout(vT);
+window.onVideoSlide=d=>{const a=ac();const n=d[4];if(n!=='day3'&&n!=='day9'){window.offVideoSlide();return;}if(SFXG)SFXG.gain.value=1;try{vSrc&&vSrc.stop();}catch(e){}clearTimeout(vT);
   const b=VBUF[n];if(!a||!b||b==='load')return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1;s.connect(g);g.connect(a.destination);
-  const v=$('card').querySelector('video');try{if(v)v.currentTime=0;}catch(e){}s.start();vSrc=s;musVol(.28,.2);vT=setTimeout(()=>musVol(1,.6),7600);};
+  const v=$('card').querySelector('video');try{if(v)v.currentTime=0;}catch(e){}s.start();vSrc=s;musVol(.28,.2);vT=setTimeout(()=>musVol(1,.6),n==='day3'?7600:4600);};
 window.offVideoSlide=()=>{try{vSrc&&vSrc.stop();}catch(e){}vSrc=null;clearTimeout(vT);musVol(1,.4);};
 
-/* ---------- Fotobox-Special: 24 Stunden davor ---------- */
-async function runFotobox(){const st=$('fbstrip'),cnt=$('fbcnt'),lab=$('fbl');st.classList.remove('out');st.querySelectorAll('.fbf').forEach(x=>x.classList.remove('dev'));lab.classList.remove('on');
-  show('fbx');if(SFXG)SFXG.gain.value=1;await wait(900);
-  for(const n of[3,2,1]){cnt.textContent=n;cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');await wait(520);}
+/* ---------- Fotobox: der neue Streifen wird gedruckt ---------- */
+async function runFotobox(){const st=$('fbstrip'),cnt=$('fbcnt'),lab=$('fbl');
+  const her=(window.HER||[]);const hs=[0,1].map(k=>her[k]||null);
+  st.innerHTML=`<div class="fbrow"><div class="fbf"><img src="fb1.jpg"></div><div class="fbf">${hs[0]?`<img src="${hs[0]}">`:'<img src="strip_old.jpg" style="object-position:100% 8%">'}</div></div>
+    <div class="fbrow"><div class="fbf"><img src="fb2.jpg"></div><div class="fbf">${hs[1]?`<img src="${hs[1]}">`:'<img src="strip_old.jpg" style="object-position:100% 92%">'}</div></div>
+    <div class="fbt">LONG-DISTANCE PHOTOBOOTH</div><div class="fbd">24.12.2026 · DE ♥ USA</div>`;
+  st.classList.remove('out');lab.classList.remove('on');show('fbx');if(SFXG)SFXG.gain.value=1;await wait(700);
+  for(const n of[3,2,1]){cnt.textContent=n;cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');tone(880,.1,.05);await wait(480);}
   cnt.textContent='';const fl=$('flash');fl.className='flash';void fl.offsetWidth;fl.className='flash on';$('fbx').appendChild(fl);noise(.12,4000,.22);
-  await wait(500);st.classList.add('out');noise(2.2,1200,.04,'bandpass');
-  await wait(1700);const fr=st.querySelectorAll('.fbf');fr[0].classList.add('dev');await wait(900);fr[1].classList.add('dev');
-  await wait(1000);lab.textContent='Gestern Abend bei mir: Koffer gepackt, Türchen fertig gebaut.';lab.classList.add('on');
-  await wait(3800);$('story').appendChild(fl);}
+  await wait(400);st.classList.add('out');noise(2.2,1200,.05,'bandpass');
+  await wait(2300);st.querySelectorAll('.fbf').forEach(x=>x.classList.add('dev'));
+  await wait(1100);lab.textContent='Links: ich, 24 Stunden davor. Rechts: du, heute.';lab.classList.add('on');
+  await wait(3600);$('story').appendChild(fl);}
