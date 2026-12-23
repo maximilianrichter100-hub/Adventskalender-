@@ -82,7 +82,7 @@ function hrAt(p){const A=.2;if(p<A){const f=eIO(p/A);return{pos:along(CAR,f),z:l
   const z=f<.22?lz(48,2.5,eIO(f/.22)):f<.72?2.5:lz(2.5,34,eIO((f-.72)/.28));return{pos,z,car:1,fly:f};}
 function startHR(fin){let D=12000;
   if(fin){const p=window.rosesPos?rosesPos():-1;
-    if(p>0){const g=DROPS.map(d=>d-p).filter(x=>x>=9.5&&x<=17)[0];if(g)D=g*1000;else{rosesSeek(109.0-12-.45);D=12000;}}}
+    if(p>0){const g=DROPS.map(d=>d-p).filter(x=>x>=9.5&&x<=20)[0];if(g)D=g*1000;}}
   HR={t0:pnow(),dur:D,fin:!!fin};HP.length=0;tone(660,.08,.04);}
 function trail(st,col,w){g.beginPath();st.forEach((p,i)=>{const q=proj([p[1],p[0]]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.lineJoin='round';g.lineCap='round';g.strokeStyle='#fff';g.lineWidth=w+5;g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke();}
 function drawHearts(n){if(!HR)return;const p=clamp((n-HR.t0)/HR.dur,0,1),s=hrAt(p);

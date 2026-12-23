@@ -7,7 +7,7 @@ import { setFinaleDone } from '../../lib/finale'
 import { sfx, unlockAudio } from './sfx'
 
 const SnowGlobe3D = lazy(() => import('./SnowGlobe3D'))
-const V = 22
+const V = 23
 
 /** Die echte 3D-Schneekugel aus Türchen 5 – als Szene im Rückblick. */
 function SnowScene({ onDone }) {
