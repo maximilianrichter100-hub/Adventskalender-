@@ -5,7 +5,7 @@ import { useMusic } from '../../context/MusicContext'
 import { isTestMode } from '../../lib/time'
 import { setFinaleDone } from '../../lib/finale'
 
-const V = 6
+const V = 7
 
 /** Tür 24 – Rückblick aller Türchen, danach schaltet sich der Kalender ab und es bleibt nur der Countdown. */
 export default function FinaleDoor() {

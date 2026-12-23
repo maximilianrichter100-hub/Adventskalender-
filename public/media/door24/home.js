@@ -103,5 +103,5 @@ function goHome(fromFinale){homeOn=true;show('home');document.body.style.backgro
   if(fromFinale){beat();vib(30);}}
 setInterval(()=>{if(homeOn)tick();},1000);
 $('again').addEventListener('click',()=>{homeOn=false;started=false;document.body.style.background='#000';show('start');});
-if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('scene')){started=true;ac();loadSfx();show('story');const d=Q.get('scene');runScene(d==='last'?'last':+d,++seqTok);}else if(Q.has('seq')){started=true;ac();loadSfx();show('story');$('story').classList.add('cine');qi=+Q.get('seq');step();}else show('start');
+if(Q.has('home'))goHome(false);else if(Q.has('stats')){started=true;ac();runStats();}else if(Q.has('scene')){started=true;ac();loadSfx();show('story');const d=Q.get('scene');runScene(d==='last'?'last':+d,++seqTok);}else if(Q.has('slide')){started=true;ac();loadSfx();runStories();setSlide(+Q.get('slide')-1);}else show('start');
 $('home').addEventListener('scroll',()=>{document.querySelector('.mtop').style.opacity=$('home').scrollTop>80?0:1;},{passive:true});

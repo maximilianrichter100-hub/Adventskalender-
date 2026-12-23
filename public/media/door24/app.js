@@ -74,40 +74,39 @@ $('start').addEventListener('click',()=>{if(started)return;started=true;
   runIntro();});
 
 async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];ls.forEach(l=>l.className=l.className.replace(/ ?(on|out)/g,''));
-  for(let i=0;i<ls.length;i++){ls[i].classList.add('on');await wait(i===ls.length-1?2300:1950);ls[i].classList.replace('on','out');await wait(260);}
+  for(let i=0;i<ls.length;i++){ls[i].classList.add('on');await wait(2600);ls[i].classList.replace('on','out');await wait(300);}
   runStories();}
 
-/* ---------- Aftermovie ---------- */
-const CUT=3200;
-const SEQ=[['c','Woche 1','Der Anfang'],1,2,3,4,['s',5],6,7,['c','Woche 2','Mittendrin'],8,9,10,11,['s',12],13,['c','Woche 3','Fast geschafft'],14,15,16,17,18,19,['s',20],['c','Die letzten Tage','Noch drei Mal schlafen'],21,22,23,['c','Und morgen?','Ein letztes Geschenk'],['s','last']];
-let qi=0,seqTok=0,skipT=0,adv=false,cutAlt=0;
-function pill(txt,ok){const p=$('pill');p.classList.remove('on','ok');if(!txt)return;p.innerHTML=txt;p.classList.toggle('ok',!!ok);p.classList.add('on');}
+/* ---------- Stories (wie gehabt) + 4 Szenen ---------- */
+const SCENE_AFTER={5:5,12:12,20:20,23:'last'};
+let si=0,stT=0,paused=false,raf=0,DUR=4300,seqTok=0,skipT=0,adv=false,inScene=false;
 const HAND='<svg class="hand" viewBox="0 0 24 24"><path fill="#000" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 6-5.5 6h-1.2c-1.7 0-3.2-.8-4.2-2.1L5 14.6a1.4 1.4 0 0 1 2.1-1.8L9 14.5z"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function softFlash(){const f=$('flash');f.className='flash';void f.offsetWidth;f.className='flash soft';}
-function showCard(d){const card=$('card');
+function buildBars(){$('bars').innerHTML=D.map(()=>'<i><b></b></i>').join('');}
+function setSlide(i){i=clamp(i,0,D.length-1);si=i;const d=D[i];const card=$('card');
+  [...$('bars').children].forEach((b,k)=>b.firstChild.style.width=k<i?'100%':'0');
   card.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
-  card.className='card';void card.offsetWidth;
+  card.classList.remove('in','go');void card.offsetWidth;
   card.innerHTML=d[3]==='v'?`<video class="m" poster="${still(d)}" src="rc/${d[4]}.mp4" muted playsinline autoplay loop preload="auto"></video>`:`<img class="m kb" src="${still(d)}" alt="">`;
-  card.className='card '+((cutAlt++%2)?'cut2':'cut');
+  card.classList.add('in');
   $('sbg').style.backgroundImage=`url(${still(d)})`;
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;
-  cap.innerHTML=`<div class="num">${String(d[0]).padStart(2,'0')}</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
+  cap.innerHTML=`<div class="d">Türchen ${d[0]} · ${d[0]}. Dezember</div><div class="h">${d[1]}</div><div class="x">${d[2]}</div>`;cap.classList.add('in');
   const v=card.querySelector('video');if(v)v.play().catch(()=>{});
-  softFlash();thunk();}
-function runStories(){show('story');$('story').classList.add('cine');qi=0;step();}
-async function step(){const tok=++seqTok;adv=false;clearTimeout(skipT);$('skip').classList.remove('on');
-  if(qi>=SEQ.length){runStats();return;}
-  const it=SEQ[qi];
-  if(Array.isArray(it)&&it[0]==='c'){$('chs').textContent=it[1];$('chb').textContent=it[2];const c=$('chap');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');beat();vib(15);
-    await wait(2000);if(tok!==seqTok)return;c.classList.remove('on');qi++;step();return;}
-  if(Array.isArray(it)&&it[0]==='s'){const day=it[1];if(day!=='last'){showCard(D[day-1]);await wait(2200);if(tok!==seqTok)return;}runScene(day,tok);return;}
-  showCard(D[it-1]);await wait(CUT);if(tok!==seqTok)return;qi++;step();}
+  tone(1320,.12,.02);stT=pnow();}
+function loop(){if(!paused&&!inScene){const p=Math.max(0,(pnow()-stT)/DUR);const b=$('bars').children[si];if(b)b.firstChild.style.width=Math.min(100,p*100)+'%';if(p>=1)fwd();}raf=requestAnimationFrame(loop);}
+function fwd(){if(inScene)return;const day=D[si][0];if(SCENE_AFTER[day]!==undefined&&!sceneDone[day]){sceneDone[day]=true;runScene(SCENE_AFTER[day],++seqTok);return;}nextSlide();}
+function nextSlide(){if(si<D.length-1){$('card').classList.add('go');setTimeout(()=>setSlide(si+1),180);stT=pnow()+180;}else{cancelAnimationFrame(raf);raf=0;runStats();}}
+function prev(){setSlide(si>0?si-1:0);}
+let sceneDone={};let pdT=0,pdX=0;
+$('story').addEventListener('pointerdown',e=>{if(inScene)return;pdT=pnow();pdX=e.clientX;paused=true;});
+$('story').addEventListener('pointerup',e=>{if(inScene)return;const held=pnow()-pdT;paused=false;stT+=held;if(held<250){if(pdX<innerWidth*.3)prev();else fwd();}});
+function runStories(){show('story');buildBars();sceneDone={};inScene=false;setSlide(0);if(!raf)raf=requestAnimationFrame(loop);}
 
 /* Szenen (vollbild, zum Mitmachen) */
 let CAM=null;function stopCam(){try{CAM&&CAM.getTracks().forEach(t=>t.stop());}catch(e){}CAM=null;}
 const SCN={5:['Szene 1','Schüttel die Schneekugel'],12:['Szene 2','Photobooth'],20:['Szene 3','Revanche: Air Hockey'],last:['Finale','Dein letztes Geschenk']};
-function runScene(day,tok){const sc=$('scene');sc.innerHTML='';const L=document.createElement('div');L.className='act';sc.appendChild(L);
+function runScene(day,tok){inScene=true;adv=false;const sc=$('scene');sc.innerHTML='';const L=document.createElement('div');L.className='act';sc.appendChild(L);
   const t=SCN[day];const st=el(`<div class="stitle" style="color:${day===12?'#1c1c1e':'#fff'}"><small>${t[0]}</small><b>${t[1]}</b></div>`);sc.appendChild(st);
   const p2=el('<div class="pill2"></div>');sc.appendChild(p2);
   sc.classList.add('on');sfx('whoosh',.5,.9);
@@ -119,13 +118,13 @@ function runScene(day,tok){const sc=$('scene');sc.innerHTML='';const L=document.
   skipT=setTimeout(()=>{if(tok===seqTok&&!fin)$('skip').classList.add('on');},day===20?25000:15000);
   requestAnimationFrame(()=>L.classList.add('on'));
   setTimeout(()=>{if(tok!==seqTok)return;try{ACTS[day](h);}catch(e){console.error(e);h.done();}},700);}
-function endScene(){stopCam();const sc=$('scene');sc.classList.remove('on');setTimeout(()=>{if(!sc.classList.contains('on'))sc.innerHTML='';},700);qi++;step();}
-function next(){if(adv)return;adv=true;if($('scene').classList.contains('on')){seqTok++;endScene();}else{qi++;step();}}
+function endScene(){stopCam();const sc=$('scene');sc.classList.remove('on');setTimeout(()=>{if(!sc.classList.contains('on'))sc.innerHTML='';},700);inScene=false;duck(false);nextSlide();}
+function next(){if(adv)return;adv=true;if(inScene){seqTok++;endScene();}}
 function cleanupCard(){stopCam();const c=$('card');c.querySelectorAll('video').forEach(v=>{try{v.pause();}catch(e){}});}
 $('skip').addEventListener('click',()=>{$('skip').classList.remove('on');sfx('whoosh',.3);next();});
 
 /* ---------- Zahlen ---------- */
-async function runStats(){cleanupCard();$('story').classList.remove('cine');show('stats');duck(false);await wait(500);$('shd').classList.add('on');
+async function runStats(){cleanupCard();show('stats');duck(false);await wait(500);$('shd').classList.add('on');
   const rs=[...document.querySelectorAll('#stats .r')];rs.forEach(r=>r.classList.remove('on'));
   for(const r of rs){const last=r.classList.contains('last');await wait(last?1300:800);r.classList.add('on');tone(last?660:990,.25,.04);
     const b=r.querySelector('b'),v=+b.dataset.v,f=b.dataset.f,t0=pnow();
