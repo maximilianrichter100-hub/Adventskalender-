@@ -67,7 +67,7 @@ export default function App() {
   return (
     <HashRouter>
       <MusicProvider>
-        <AppProvider initialIntroDone={startsOnDoor}>
+        <AppProvider initialIntroDone={true}>
           <Shell />
         </AppProvider>
       </MusicProvider>

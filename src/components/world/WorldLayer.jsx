@@ -1,3 +1,4 @@
+import { isFinaleDone } from '../../lib/finale'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
@@ -35,6 +36,19 @@ export default function WorldLayer({ active }) {
   const navigate = useNavigate()
   const app = useApp()
   const music = useMusic()
+  // Ohne Start-Intro: Musik beim ersten Antippen in der Winterwelt starten (nur einmal, nicht nach dem Finale)
+  useEffect(() => {
+    let done = false
+    const go = (e) => {
+      if (done) return
+      done = true
+      window.removeEventListener('pointerdown', go, true)
+      if (!/^#\/tag\//.test(window.location.hash) && !isFinaleDone()) music.play()
+    }
+    window.addEventListener('pointerdown', go, true)
+    return () => window.removeEventListener('pointerdown', go, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const now = useNow(30000)
   const [world, setWorld] = useState(() => {
     const w = load('world', 0)
