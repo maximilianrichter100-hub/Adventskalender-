@@ -55,7 +55,7 @@ async function runCount(){show('count');const n=$('cn'),l=$('cl');n.textContent=
 
 /* Intro-Film: Warum es den Kalender gibt */
 function runIntroFilm(){return new Promise(res=>{show('story');buildBars();$('bars').style.opacity=0;const card=$('card');card.classList.remove('in','go');void card.offsetWidth;
-  card.innerHTML='<div style="position:absolute;inset:0;background:#fdf1f1"></div><video class="m" src="rc/intro.mp4?v=2" muted playsinline autoplay preload="auto" style="object-fit:contain;object-position:center"></video>';card.classList.add('in');
+  card.innerHTML='<div style="position:absolute;inset:0;background:#fdf1f1"></div><video class="m" src="rc/intro.mp4?v=3" muted playsinline autoplay preload="auto" style="object-fit:contain;object-position:center"></video>';card.classList.add('in');
   $('sbg').style.backgroundImage='url(rc/intro_bg.jpg)';
   const cap=$('cap');cap.classList.remove('in');void cap.offsetWidth;cap.innerHTML='<div class="d">1. Dezember</div><div class="h">Warum es diesen Kalender gibt</div><div class="x">So hat alles angefangen.</div>';cap.classList.add('in');
   const v=card.querySelector('video');let done=false;const fin=()=>{if(done)return;done=true;res();};

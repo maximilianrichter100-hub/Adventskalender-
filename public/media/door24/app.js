@@ -83,7 +83,7 @@ D.forEach(d=>{const i=new Image();i.src=still(d);});
 /* ---------- Start ---------- */
 let started=false,motionOK=false;
 $('start').addEventListener('click',()=>{if(started)return;started=true;
-  try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(r=>{motionOK=r==='granted';}).catch(()=>{});}else motionOK=!!window.DeviceMotionEvent;}catch(e){}
+  let motAsk=Promise.resolve();try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){motAsk=DeviceMotionEvent.requestPermission().then(r=>{motionOK=r==='granted';}).catch(()=>{});}else motionOK=!!window.DeviceMotionEvent;}catch(e){}
   window.M2ON=false;window.KEEPMUS=false;try{if(MG2)MG2.gain.value=0;if(RSRC){RSRC.stop();RSRC=null;}mus2.pause();}catch(e){}
   ac();musicInit();mus2Init();loadSfx();tone(880,.4,.05);vib(20);
   try{mus.currentTime=0;musVol(1,.01);const pp=mus.play();if(pp)pp.catch(()=>{});}catch(e){}
@@ -91,7 +91,7 @@ $('start').addEventListener('click',()=>{if(started)return;started=true;
   /* Kamera gleich am Anfang erlauben lassen, damit später nichts mehr dazwischenfunkt */
   let camAsk=Promise.resolve();
   try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)camAsk=navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}).then(s=>{s.getTracks().forEach(t=>t.stop());}).catch(()=>{});}catch(e){}
-  Promise.race([camAsk,new Promise(r=>setTimeout(r,15000))]).then(()=>{audioFix();setTimeout(audioFix,500);runFlow();});});
+  Promise.race([Promise.all([motAsk,camAsk]),new Promise(r=>setTimeout(r,60000))]).then(()=>{audioFix();setTimeout(audioFix,500);setTimeout(runFlow,900);});});
 
 async function runIntro(){show('intro');const ls=[...document.querySelectorAll('#intro .l')];ls.forEach(l=>l.className=l.className.replace(/ ?(on|out)/g,''));
   for(let i=0;i<ls.length;i++){ls[i].classList.add('on');thunk();await wait(1600);ls[i].classList.replace('on','out');await wait(220);}
