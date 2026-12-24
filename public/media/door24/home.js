@@ -163,13 +163,13 @@ function rateBox(o,close){const b=document.createElement('div');b.className='rbo
   b.innerHTML=`<button class="rx" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <small>Kurze Frage</small><b>Wie viele Sterne gibst du dem Kalender?</b>
     <div class="rst">${[...Array(10)].map(()=>'<i><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></i>').join('')}</div>
-    <div class="rnum"><span>10</span> / 10</div>
-    <input type="range" min="1" max="10" step="1" value="10" class="rsl">
+    <div class="rnum"><span>0</span> / 10</div>
+    <input type="range" min="0" max="10" step="1" value="0" class="rsl">
     <button class="rgo">Bewerten</button>`;
   o.appendChild(b);requestAnimationFrame(()=>b.classList.add('on'));
   const sl=b.querySelector('.rsl'),stars=[...b.querySelectorAll('.rst i')],num=b.querySelector('.rnum span');
-  const upd=()=>{const v=+sl.value;stars.forEach((s,i)=>s.classList.toggle('on',i<v));num.textContent=v;sl.style.setProperty('--p',((v-1)/9*100)+'%');};
-  let lastV=10;sl.addEventListener('input',()=>{upd();if(+sl.value!==lastV){lastV=+sl.value;tone(500+lastV*70,.05,.04);vib(8);}});upd();
+  const upd=()=>{const v=+sl.value;stars.forEach((s,i)=>s.classList.toggle('on',i<v));num.textContent=v;sl.style.setProperty('--p',(v/10*100)+'%');b.querySelector('.rgo').disabled=v===0;};
+  let lastV=0;sl.addEventListener('input',()=>{upd();if(+sl.value!==lastV){lastV=+sl.value;tone(500+lastV*70,.05,.04);vib(8);}});upd();
   stars.forEach((s,i)=>s.addEventListener('click',()=>{sl.value=i+1;sl.dispatchEvent(new Event('input'));}));
   b.querySelector('.rx').onclick=close;
   b.querySelector('.rgo').onclick=()=>{const v=+sl.value;try{fetch('https://ntfy.sh/maxis-koffer-angelina-2512',{method:'POST',body:`Angelina hat den Adventskalender bewertet: ${v} von 10 Sternen`,headers:{Title:`Bewertung: ${v}/10`,Tags:'star'}}).catch(()=>{});}catch(e){}
